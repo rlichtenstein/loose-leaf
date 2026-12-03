@@ -1,0 +1,5 @@
+dist/
+test/page.html
+test/shots/
+test/*.txt
+__pycache__/

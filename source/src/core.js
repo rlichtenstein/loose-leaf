@@ -21,13 +21,15 @@ const PH = {
   BOUNCE: [5.2, 6.6, 8.2], BOUNCE_WIN: 12,
   // downpours push you down at this speed unless you have the umbrella
   RAIN_V: 2.6,
+  // snorkel: swimming
+  SWIM_RUN: 1.2, SWIM_ACC: 0.12, SWIM_UP: 0.28, SWIM_UPMAX: 2.4, SWIM_DOWN: 0.22, SWIM_DOWNMAX: 2.6, SWIM_G: 0.06, SWIM_SINK: 0.8, SWIM_EXIT: 4.6,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
-const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella' };
-const ALL_POWERS = ['erase', 'pencil', 'dash', 'flip', 'tape', 'plane', 'brush', 'magnet', 'card', 'spring', 'umbrella'];
+const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel' };
+const ALL_POWERS = ['erase', 'pencil', 'dash', 'flip', 'tape', 'plane', 'brush', 'magnet', 'card', 'spring', 'umbrella', 'snorkel', 'flashlight', 'mittens', 'balloon', 'boots'];
 
 /* Map legend
    #  solid paper stack      =  ruled line (stand on it, jump up through it)
@@ -1167,6 +1169,163 @@ const ROOMS7 = [
   ] },
 ];
 
+/* World 8: Bath Time.  ~ = water: you float on it like solid ground until you have the snorkel (4),
+   then you can dive in and swim.  Dry air pockets behind flooded tunnels hold most of the scraps. */
+const ROOMS8 = [
+  { id: 'bathmat', name: "The Bath Mat", paper: 'bathmat', cx: 1, cy: 1, cw: 1, ch: 1, map: [
+    '##############==..##',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#....*........====.#',
+    '#..#####...........#',
+    '#.............====.#',
+    '#..................#',
+    '..............====..',
+    '...@.......k........',
+    '#########~~#########',
+    '#########~~#########',
+  ] },
+  { id: 'basin', name: "The Sink", paper: 'basin', cx: 0, cy: 1, cw: 1, ch: 1, map: [
+    '#####==..###########',
+    '#..................#',
+    '#....====..........#',
+    '#..................#',
+    '######........*....#',
+    '#....#........#....#',
+    '#.*..#~~~~~~~~#.===#',
+    '###..#~~~~~~~~#....#',
+    '#~~~~~~~~~~~~~#.===.',
+    '#~~~~~~~~~~~~~#.....',
+    '#########~~#########',
+    '#########~~#########',
+  ] },
+  { id: 'medicine', name: "Medicine Cabinet", paper: 'medicine', cx: 0, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#.............4....#',
+    '#...........######.#',
+    '#..................#',
+    '#.................o#',
+    '#....######........#',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '#####....###########',
+    '#####....###########',
+  ] },
+  { id: 'towels', name: "Towel Rack", paper: 'towels', cx: 1, cy: 0, cw: 2, ch: 1, map: [
+    '########################################',
+    '#......................................#',
+    '#..........................*...........#',
+    '#.......................=======........#',
+    '#................................h.....#',
+    '#...............=====..................#',
+    '#......................................#',
+    '#........====..........................#',
+    '#.......................................',
+    '#.....k.................................',
+    '##############....######################',
+    '##############....######################',
+  ] },
+  { id: 'window', name: "Steamy Window", paper: 'window', cx: 3, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#....*.............#',
+    '#...####...........#',
+    '#..................#',
+    '#........====......#',
+    '#..................#',
+    '#..====............#',
+    '...................#',
+    '...........c.......#',
+    '######....##########',
+    '######....##########',
+  ] },
+  { id: 'shower', name: "The Shower", paper: 'shower', cx: 3, cy: 1, cw: 1, ch: 1, map: [
+    '######==..##########',
+    '#.............#....#',
+    '#.....====....#..*.#',
+    '#.............#~####',
+    '#.....====....#~####',
+    '#.............#~####',
+    '#..====.......#~####',
+    '#.............#~####',
+    '..............#~####',
+    '...k...c......#~####',
+    '#######~~~~~~~~~####',
+    '#######~~~~~~~~~####',
+  ] },
+  { id: 'tub', name: "The Bathtub", paper: 'tub', cx: 2, cy: 1, cw: 1, ch: 2, map: [
+    '####################',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '#..................#',
+    '....................',
+    '....................',
+    '#~~~~~~~~~~~~~~~~~~#',
+    '#######~~~~~~~~~~~~#',
+    '#.....#~~~~~~~~~~~~#',
+    '#*....#~~~~~~~~~~~~#',
+    '##...##~~~~~~~~~~~~#',
+    '#~~~~~~~~~~~~~~~~~~#',
+    '#~~~~~~~~~~~~#######',
+    '#~~~~~~~~~~~~#.....#',
+    '#~~~~~~###~~~#....*#',
+    '#~~~~~~###~~~#...###',
+    '~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~',
+    '####################',
+    '####################',
+  ] },
+  { id: 'drain', name: "Down the Drain", paper: 'drain', cx: 1, cy: 2, cw: 1, ch: 1, map: [
+    '#########~~#########',
+    '#......##~~#########',
+    '#.*....##~~#########',
+    '#.##...##~~#########',
+    '#~~~~~~##~~#########',
+    '###~~####~~#########',
+    '###~~####~~#########',
+    '###~~####~~#########',
+    '~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~',
+    '####################',
+    '####################',
+  ] },
+  { id: 'pipes', name: "Under the Sink", paper: 'pipes', cx: 0, cy: 2, cw: 1, ch: 1, map: [
+    '#########~~#########',
+    '#########~~#########',
+    '#.....###~~###.....#',
+    '#..*..###~~###..*..#',
+    '#.###.###~~###.###.#',
+    '#~~~~~###~~###~~~~~#',
+    '###~~####~~####~~###',
+    '###~~####~~####~~###',
+    '###~~~~~~~~~~~~~~~~~',
+    '###~~~~~~~~~~~~~~~~~',
+    '####################',
+    '####################',
+  ] },
+  { id: 'hamper', name: "Laundry Hamper", paper: 'hamper', cx: 3, cy: 2, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#..............*...#',
+    '#.............####.#',
+    '#..................#',
+    '#.........####.....#',
+    '#..................#',
+    '####..####.........#',
+    '~~~~~~#............#',
+    '~~~~~~#.....c......#',
+    '####################',
+    '####################',
+  ] },
+];
+
 const WORLDS = [
   { id: 'sketchbook', name: 'The Sketchbook', rooms: ROOMS },
   { id: 'desk', name: 'The Desk', rooms: ROOMS2 },
@@ -1175,6 +1334,7 @@ const WORLDS = [
   { id: 'library', name: 'The Library', rooms: ROOMS5 },
   { id: 'toybox', name: 'The Toy Box', rooms: ROOMS6 },
   { id: 'backyard', name: 'Backyard at Night', rooms: ROOMS7 },
+  { id: 'bath', name: 'Bath Time', rooms: ROOMS8 },
 ];
 
 function buildWorld(rooms) {
@@ -1228,7 +1388,7 @@ function newPlayer() {
   return { x: 0, y: 0, w: PH.PW, h: PH.PHT, vx: 0, vy: 0, face: 1, onGround: false, gk: '', coyote: 0, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashDir: 1, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0,
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: 0,
-    zipB: null, hangB: null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, soaked: false,
+    zipB: null, hangB: null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, soaked: false, swim: false,
     hp: PH.MAXHP, maxHp: PH.MAXHP, inv: 0, kb: 0, safeX: 0, safeY: 0, landT: 0 };
 }
 
@@ -1277,7 +1437,7 @@ function respawn(s) {
   p.x = sp.x; p.y = sp.y; p.vx = p.vy = 0; p.hp = p.maxHp; p.dashT = 0; p.eraseT = 0; p.inv = 0; p.kb = 0;
   p.safeX = p.x; p.safeY = p.y; p.onGround = false; p.jumpBuf = 0; p.pencil = true; p.airDash = true;
   p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.color = 0;
-  p.zipB = null; p.hangB = null; p.zipT = 0; p.boltCD = 0; p.lastBolt = null; p.doorLock = null; p.bounce = 0; p.groundT = 99; p.bounceOK = false;
+  p.zipB = null; p.hangB = null; p.zipT = 0; p.boltCD = 0; p.lastBolt = null; p.doorLock = null; p.bounce = 0; p.groundT = 99; p.bounceOK = false; p.swim = false;
   // never respawn inside a layer block
   if (overlapsCode(s, p.x, p.y, p.w, p.h, s.layer === 0 ? TL.LA : TL.LB)) s.layer = 1 - s.layer;
   s.plats.length = 0; s.room = -1; trackRoom(s);
@@ -1292,6 +1452,7 @@ function tileAt(s, tx, ty) {
 }
 function solidCode(s, c) {
   if (c >= TL.PO && c <= TL.PV) return !(s.powers.brush && s.p.color === c - TL.PO + 1);
+  if (c === TL.WATER) return !s.powers.snorkel; // paper floats: water is solid ground until you can swim
   return c === TL.SOLID || c === TL.GLOSS || c === TL.ICE || c === TL.SCRIBBLE || c === TL.PERF || (c === TL.LA && s.layer === 0) || (c === TL.LB && s.layer === 1);
 }
 function overlapsCode(s, x, y, w, h, code) {
@@ -1364,6 +1525,9 @@ function moveY(s, dy) {
   p.y = ny; p.onGround = landed; p.gk = gk;
 }
 
+/* snorkel: is the middle of the doodle in water? */
+function inWater(s) { const p = s.p; return tileAt(s, Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) === TL.WATER; }
+
 /* standing only on things you can drop through: one-way ledges or a pencil line (nothing solid underfoot) */
 function onOneWay(s) {
   const p = s.p;
@@ -1383,7 +1547,7 @@ function wallAt(s, side) {
   const p = s.p, probe = side > 0 ? p.x + p.w + 0.5 : p.x - 0.5, tx = Math.floor(probe / T);
   if (side > 0 ? tx * T - (p.x + p.w) > 0.6 : p.x - (tx + 1) * T > 0.6) return false;
   const c = tileAt(s, tx, Math.floor((p.y + p.h / 2) / T));
-  return c !== TL.GLOSS && c !== TL.ICE && solidCode(s, c);
+  return c !== TL.GLOSS && c !== TL.ICE && c !== TL.WATER && solidCode(s, c);
 }
 
 function eraseBox(p) {
@@ -1454,7 +1618,7 @@ function updateSafe(s) {
   if (!(p.onGround && p.gk === 'tile' && p.dashT === 0 && p.kb === 0)) return;
   const by = Math.floor((p.y + p.h + 1) / T);
   const l = tileAt(s, Math.floor(p.x / T), by), r = tileAt(s, Math.floor((p.x + p.w - 0.001) / T), by);
-  const ok = c => c === TL.SOLID || c === TL.ONEWAY || c === TL.GLOSS || c === TL.ICE;
+  const ok = c => c === TL.SOLID || c === TL.ONEWAY || c === TL.GLOSS || c === TL.ICE || (c === TL.WATER && !s.powers.snorkel);
   if (ok(l) && ok(r) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKE)) { p.safeX = p.x; p.safeY = p.y; }
 }
 
@@ -1569,6 +1733,11 @@ function step(s, inp) {
   // a downpour shoves you down: no jumping, climbing, gliding or drawing until you have the umbrella
   const soaked = !s.powers.umbrella && overlapsCode(s, p.x, p.y, p.w, p.h, TL.RAIN);
   p.soaked = soaked;
+  // snorkel: swimming. Hold jump to swim up, hold down to dive; let go and you drift down slowly
+  const swim = !!s.powers.snorkel && inWater(s);
+  if (swim && !p.swim) ev(s, 'dive');
+  if (!swim && p.swim && p.vy < 0 && inp.jump) { p.vy = -PH.SWIM_EXIT; p.jumpHeld = true; ev(s, 'surface'); } // leap out at the surface
+  p.swim = swim;
 
   // ink dash
   if (inp.dash && s.powers.dash && p.kb === 0) {
@@ -1583,7 +1752,10 @@ function step(s, inp) {
   if (p.dashT > 0) p.vx = p.dashDir * PH.DASH_V;
   else if (p.kb > 0) { p.kb--; p.vx *= 0.94; }
   else if (p.kickT > 0) p.kickT--;
-  else if (p.glide) {
+  else if (swim) {
+    const target = steer * PH.SWIM_RUN;
+    if (p.vx < target) p.vx = Math.min(target, p.vx + PH.SWIM_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.SWIM_ACC);
+  } else if (p.glide) {
     const target = steer * PH.GLIDE_RUN;
     if (p.vx < target) p.vx = Math.min(target, p.vx + PH.GLIDE_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.GLIDE_ACC * 0.5);
   } else {
@@ -1595,7 +1767,7 @@ function step(s, inp) {
 
   // sticky tape: jump off a wall. Holding toward the wall hops up it; anything else leaps away.
   let drew = false;
-  if (s.powers.tape && p.jumpBuf > 0 && !p.onGround && p.coyote === 0 && p.kb === 0 && !soaked) {
+  if (s.powers.tape && p.jumpBuf > 0 && !p.onGround && p.coyote === 0 && p.kb === 0 && !soaked && !swim) {
     let side = p.wallDir || (p.wallCoyote > 0 ? p.lastWall : 0);
     if (!side && p.dashT === 0) side = wallAt(s, 1) ? 1 : wallAt(s, -1) ? -1 : 0;
     if (side) {
@@ -1608,7 +1780,7 @@ function step(s, inp) {
   }
 
   // pencil: jumping in midair draws a ledge under your feet and you stop on it; jump again to keep going
-  const canDraw = s.powers.pencil && p.pencil && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked;
+  const canDraw = s.powers.pencil && p.pencil && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked && !swim;
   if (inp.jumpP && canDraw) {
     s.plats.length = 0;
     s.plats.push({ x: p.x + p.w / 2 - PH.PLAT_W / 2, y: p.y + p.h, w: PH.PLAT_W, t: PH.PLAT_T, max: PH.PLAT_T });
@@ -1619,13 +1791,19 @@ function step(s, inp) {
 
   // paper airplane: hold jump while falling to glide
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && inp.jump && !drew && !soaked && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
   // vertical speed
   if (p.dashT > 0) p.vy = 0;
   else if (drew) { /* already launched this tick */ }
+  else if (swim) {
+    if (inp.jump) p.vy = Math.max(p.vy - PH.SWIM_UP, -PH.SWIM_UPMAX);
+    else if (inp.down) p.vy = Math.min(p.vy + PH.SWIM_DOWN, PH.SWIM_DOWNMAX);
+    else p.vy = p.vy < PH.SWIM_SINK ? Math.min(p.vy + PH.SWIM_G, PH.SWIM_SINK) : Math.max(p.vy - 0.3, PH.SWIM_SINK);
+    p.jumpBuf = 0; p.jumpHeld = false; p.coyote = 0;
+  }
   else if (p.wallDir) p.vy = Math.min(p.vy + PH.G, PH.CLING_SLIDE);
   else if (p.glide) p.vy = windy ? Math.max(p.vy - PH.WIND_LIFT, -PH.WIND_MAX) : Math.min(p.vy + PH.GLIDE_G, PH.GLIDE_FALL);
   else {

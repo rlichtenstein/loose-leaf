@@ -41,6 +41,10 @@ const STAGE_SETS = {
     { name: 'tools from worlds 1-6', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'umbrella'] },
     { name: '+umbrella', powers: { umbrella: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
+  8: [
+    { name: 'tools from worlds 1-7', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'snorkel'] },
+    { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+  ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
     { name: '+library card', powers: { card: 1 }, expect: ['s1', 's3', 's4', 's6', 's7', 's9', 's10', 's11'] },
@@ -155,6 +159,13 @@ function scripts(P) {
     }
     for (const dir of [-1, 1]) out.push({ dir, jump: 0, adir: dir, aAt: 0, mag: { z0: 6, walk: 1 } });
   }
+  if (P.snorkel) {
+    // swim: one way for t1 ticks (rising, sinking or diving), then another way until you land somewhere
+    for (const d1 of [-1, 0, 1]) for (const v1 of [-1, 0, 1]) for (const t1 of [18, 50, 110]) for (const d2 of [-1, 0, 1]) for (const v2 of [-1, 1]) {
+      if (t1 === 110 && v1 === 0) continue;
+      out.push({ dir: d1, swim: { d1, v1, t1, d2, v2 } });
+    }
+  }
   if (P.spring) {
     // bounce nb times in a row (jumping the moment you land), then steer, maybe draw and jump off the line
     for (const nb of [1, 2]) for (const dir of [0, -1, 1]) for (const fdir of [-1, 0, 1]) for (const aAt of [0, 14, 24]) for (const pen of [-1, 18, 28]) {
@@ -184,7 +195,7 @@ function setup(s, st) {
   Object.assign(p, { x: st.x, y: st.y, vx: 0, vy: 0, face: 1, onGround: true, gk: 'tile', coyote: 6, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0, hp: 4, inv: 0, kb: 0, safeX: st.x, safeY: st.y, landT: 0,
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: st.color || 0,
-    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false });
+    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false });
   if (st.bolt) { p.onGround = false; p.coyote = 0; }
   s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
   s.room = world.cellRoom[Math.floor((st.y + 7) / (C.RH * T)) * world.GW + Math.floor((st.x + 6) / (C.RW * T))];
@@ -203,7 +214,12 @@ function run(s, st, sc, found) {
     const inp = { l: 0, r: 0, jump: 0, jumpP: 0, dash: 0, flip: 0, erase: 0 };
     let d = sc.dir || 0;
     const landed = p.onGround && !lastG; lastG = p.onGround;
-    if (sc.spring) {
+    if (sc.swim) {
+      const w = sc.swim, ph2 = f >= w.t1;
+      d = ph2 ? w.d2 : w.d1; const v = ph2 ? w.v2 : w.v1;
+      if (v < 0) inp.jump = 1; else if (v > 0) inp.down = 1;
+      if (v < 0 && (f === 0 || f === w.t1)) inp.jumpP = 1;
+    } else if (sc.spring) {
       const sp = sc.spring;
       inp.jump = 1;
       if (f === 0) inp.jumpP = 1;
@@ -286,6 +302,7 @@ function run(s, st, sc, found) {
     if (sc.hang && sc.zipNow !== undefined && f > 2 && !p.zipB && p.hangB === st.bolt) return null;
     if (sc.flipStand) { if (f >= 2 && p.onGround && p.gk === 'tile') return { x: p.x, y: p.y, layer: s.layer, color: p.color }; continue; }
     if (sc.spring && (finalT < 0 || f - finalT < 3)) continue;
+    if (sc.swim && f < sc.swim.t1 + 8) continue;
     if (airborne && p.onGround && p.gk === 'tile' && p.dashT === 0) return { x: p.x, y: p.y, layer: s.layer, color: p.color };
     if (!airborne && p.onGround && Math.abs(p.vx) < 0.01 && f > 20 && !inp.dash && p.dashT === 0) { if (++still > 4) return { x: p.x, y: p.y, layer: s.layer, color: p.color, ground: 1 }; }
   }

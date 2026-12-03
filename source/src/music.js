@@ -150,6 +150,19 @@ const TRACKS = {
     drums: { div: 4, vol: 0.9, seq: 'A A A A A A A F B B B B B B B F', pats: {
       A: 'k.h.t.hhk.h.t.h.', B: 'k.hht.h.k.hht.hh', F: 'k.h.t.h.k.t.rrrr' } },
   },
+  bubbles: {
+    title: 'Bubble Bath', bpm: 108, div: 2, barLen: 8, swing: 0.08,
+    chords: 'G Em C D G Em Am D C D Bm Em Am D G D',
+    lead: { inst: 'pluck', vol: 0.33, notes: `
+      B4 . D5 G5 B5 . G5 . | E5 . G5 . B5 - - . | C6 . B5 A5 G5 . E5 . | F#5 - - . A5 . D5 . |
+      G5 . B5 . D6 . B5 . | G5 . E5 . B4 - - . | C5 . E5 . A5 . C6 . | B5 - A5 . F#5 - - . |
+      E5 . G5 . C6 - B5 . | A5 . F#5 . D5 - - . | D5 . F#5 . B5 . A5 . | G5 - - . E5 . B4 . |
+      C5 . E5 . A5 . G5 . | F#5 . A5 . D6 - C6 . | B5 - - . G5 . D5 . | F#5 . A5 . C6 . A5 . ` },
+    bass: { inst: 'bass', vol: 0.22, bar: 'R . F . O . F .' },
+    arp: { inst: 'box', vol: 0.06, bar: 'O . T . F . T .' },
+    drums: { div: 4, vol: 0.5, seq: 'A A A A A A A F A A A A A A A F', pats: {
+      A: 'k...t.h.k.r.t.h.', F: 'k...t.h.k.t.rrrr' } },
+  },
 };
 TRACKS.finale = Object.assign({}, TRACKS.high, { title: 'Paper Planes Waltz (reprise)', bpm: 120, drums: null });
 
