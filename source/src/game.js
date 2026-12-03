@@ -3490,7 +3490,7 @@
     });
     const secs = Math.round(s.time / 60), mm = Math.floor(secs / 60), ss = String(secs % 60).padStart(2, '0');
     $('stats').innerHTML = `<span>Time: <b>${mm}:${ss}</b></span><span>Crumpled: <b>${s.deaths}</b> ${s.deaths === 1 ? 'time' : 'times'}</span><span>Scraps: <b>${world.scrapN} / ${world.scrapN}</b></span>`;
-    $('btnNext').hidden = last; $('btnAgain').hidden = !final;
+    $('btnNext').hidden = last; $('btnAgain').hidden = false; $('btnAgain').classList.toggle('primary', final);
     $('sheetEnd').hidden = false;
     Music.want('finale');
     setTimeout(() => (final ? $('btnAgain') : last ? $('btnLook') : $('btnNext')).focus(), 30);
@@ -3513,7 +3513,9 @@
     else { armRestart(true); setTimeout(() => { if (restartArmed && performance.now() - restartArmed >= 4900) armRestart(false); }, 5000); }
   });
   $('btnGotIt').addEventListener('click', closePower);
-  $('btnAgain').addEventListener('click', () => { $('sheetEnd').hidden = true; saveGame(); openTitle(); }); // never wipes your saves
+  $('btnAgain').addEventListener('click', () => { $('sheetEnd').hidden = true; saveGame(); Music.stop(); openTitle(); }); // never wipes your saves
+  // from the pause menu: save, then back to the title page to pick any world you have reached
+  $('btnTitle').addEventListener('click', () => { if (!s) return; saveGame(); $('sheetMenu').hidden = true; Music.muffle(false); Music.stop(); openTitle(); });
   $('btnNext').addEventListener('click', () => { if (unlocked(wi + 1)) enterWorld(wi + 1, true); });
   // level select on the title screen: jump straight into any world (handy for testing)
   // a world counts as reached once you have finished the one before it (or already played it)
