@@ -35,7 +35,9 @@
     { solid: '#6f7c9c', spikes: 'thorns', enemy: 'night', mapBg: '#e6eaf4', fireflies: true },
     { solid: '#b7d6e0', spikes: 'urchins', enemy: 'bath', mapBg: '#eef7fa' },
     { solid: '#a08a72', spikes: 'nails', enemy: 'attic', mapBg: '#f1ebe1', dark: true, dust: true },
+    { solid: '#e9eff6', spikes: 'holly', enemy: 'snow', mapBg: '#f3f7fb', snowfall: true, snowcap: true },
   ];
+  const SNOW = ['snowdoor', 'icepond', 'sled', 'pines', 'snowman', 'fort', 'icicles', 'summit', 'igloo', 'glacier'];
   const ATTIC = ['hatch', 'boxes', 'rafters', 'trunk', 'roundwin', 'chimney', 'wardrobe', 'cobwebs', 'horse', 'oldlamp'];
   const BATH = ['bathmat', 'basin', 'medicine', 'towels', 'window', 'shower', 'tub', 'drain', 'pipes', 'hamper'];
   const NIGHT = ['porch', 'lawn', 'pond', 'shed', 'sandbox', 'garden', 'doghouse', 'treehouse', 'rooftop', 'moonhill'];
@@ -59,7 +61,7 @@
 
   /* ================= the drawing (the picture you are rebuilding) ================= */
   const PIC = { W: 240, H: 150, C: 4, R: 3 };
-  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4]]; // scrap id -> piece of each world's picture
+  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4], [3, 8, 0, 6, 11, 1, 9, 4, 10, 2, 7, 5]]; // scrap id -> piece of each world's picture
   function buildPieces(seed) {
     const r = mulberry(seed), cw = PIC.W / PIC.C, ch = PIC.H / PIC.R, V = [];
     for (let i = 0; i <= PIC.C; i++) {
@@ -93,7 +95,7 @@
     }
     return { polys, boxes };
   }
-  const PIECES = [buildPieces(4242), buildPieces(9157), buildPieces(2718), buildPieces(6151), buildPieces(3319), buildPieces(8086), buildPieces(7777), buildPieces(8808), buildPieces(9393)];
+  const PIECES = [buildPieces(4242), buildPieces(9157), buildPieces(2718), buildPieces(6151), buildPieces(3319), buildPieces(8086), buildPieces(7777), buildPieces(8808), buildPieces(9393), buildPieces(1010)];
   const piecePath = (i, w) => { const p = new Path2D(), poly = PIECES[w].polys[i]; p.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) p.lineTo(poly[k][0], poly[k][1]); p.closePath(); return p; };
 
   function crayon(c, path, color, o) {
@@ -631,7 +633,52 @@
     // signature heart
     c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
   }
-  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9];
+  function paintPicture10(c) {
+    // a snow day in the yard
+    const g = c.createLinearGradient(0, 0, 0, 110); g.addColorStop(0, '#9cc3e6'); g.addColorStop(1, '#e3eef8'); c.fillStyle = g; c.fillRect(0, 0, PIC.W, PIC.H);
+    c.fillStyle = 'rgba(255,250,225,.9)'; c.beginPath(); c.arc(206, 26, 12, 0, 7); c.fill();
+    c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(0, 96); c.quadraticCurveTo(60, 70, 130, 90); c.quadraticCurveTo(190, 72, 240, 88); c.lineTo(240, 150); c.lineTo(0, 150); c.closePath(); c.fill();
+    const pine = (px, py, k) => {
+      c.fillStyle = '#6b4a32'; c.fillRect(px - 1.5 * k, py, 3 * k, 6 * k);
+      for (let i = 0; i < 3; i++) { const w = (12 - i * 3) * k, ty = py - i * 7 * k; c.fillStyle = '#3f7a5a'; c.beginPath(); c.moveTo(px - w, ty); c.lineTo(px, ty - 11 * k); c.lineTo(px + w, ty); c.closePath(); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.stroke(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(px - w * 0.5, ty - 5.5 * k); c.lineTo(px, ty - 11 * k); c.lineTo(px + w * 0.5, ty - 5.5 * k); c.closePath(); c.fill(); }
+    };
+    pine(152, 92, 1); pine(176, 90, 1.25); pine(232, 92, 1.1);
+    // the house, with a warm window and snow on the roof
+    c.fillStyle = '#c96a4a'; c.fillRect(0, 44, 44, 76); c.strokeStyle = COL.graphite; c.lineWidth = 1.1; c.strokeRect(0, 44, 44, 76);
+    c.fillStyle = '#7a4a3a'; c.beginPath(); c.moveTo(-4, 46); c.lineTo(22, 24); c.lineTo(50, 46); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-4, 46); c.lineTo(22, 24); c.lineTo(50, 46); c.lineTo(46, 49); c.quadraticCurveTo(22, 40, 0, 49); c.closePath(); c.fill();
+    c.fillStyle = '#ffd56b'; c.fillRect(12, 62, 18, 16); c.strokeRect(12, 62, 18, 16); c.beginPath(); c.moveTo(21, 62); c.lineTo(21, 78); c.moveTo(12, 70); c.lineTo(30, 70); c.stroke();
+    // the snowy ground
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, 116); c.quadraticCurveTo(120, 106, 240, 118); c.lineTo(240, 150); c.lineTo(0, 150); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(110,150,190,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 116); c.quadraticCurveTo(120, 106, 240, 118); c.stroke();
+    // a snowman in a red scarf
+    const ball = (x, y, r) => { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,110,140,.9)'; c.lineWidth = 1; c.stroke(); };
+    ball(72, 104, 13); ball(72, 84, 10); ball(72, 68, 7.5);
+    c.strokeStyle = '#6b4a32'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(63, 84); c.lineTo(52, 76); c.moveTo(81, 84); c.lineTo(93, 77); c.stroke();
+    c.fillStyle = COL.graphite; for (const [ex, ey] of [[69.5, 66], [74.5, 66], [72, 81], [72, 86], [72, 100], [72, 106]]) { c.beginPath(); c.arc(ex, ey, 1.1, 0, 7); c.fill(); }
+    c.fillStyle = '#ff8c2e'; c.beginPath(); c.moveTo(72, 68); c.lineTo(80, 69.5); c.lineTo(72, 70.5); c.closePath(); c.fill();
+    c.fillStyle = '#d64538'; c.fillRect(64, 74, 16, 3.4); c.fillRect(75, 74, 3.4, 10);
+    c.fillStyle = COL.graphite; c.fillRect(66, 58, 12, 3); c.fillRect(68, 50, 8, 9);
+    // a snow fort of packed blocks
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 4 - row % 2; i++) { const bx = 168 + i * 12 + (row % 2) * 6, by = 104 - row * 8; c.fillStyle = '#f7fbff'; c.fillRect(bx, by, 12, 8); c.strokeStyle = 'rgba(80,120,160,.6)'; c.lineWidth = 0.8; c.strokeRect(bx, by, 12, 8); }
+    // a red sled
+    c.fillStyle = '#d64538'; rrect(c, 104, 118, 30, 6, 2); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 1; c.stroke();
+    c.strokeStyle = '#6b4a32'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(102, 127); c.lineTo(134, 127); c.quadraticCurveTo(140, 127, 138, 121); c.stroke();
+    // the doodle in a bobble hat and red mittens, holding a snowball
+    c.fillStyle = COL.hilite; c.fillRect(124, 96, 13, 15); c.strokeStyle = COL.graphite; c.lineWidth = 1.2; c.strokeRect(124.6, 96.6, 11.8, 13.8);
+    c.fillStyle = COL.graphite; c.fillRect(128.5, 100.5, 1.5, 2.2); c.fillRect(132, 100.5, 1.5, 2.2);
+    c.lineWidth = 0.9; c.beginPath(); c.arc(131, 104.4, 2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.fillStyle = '#3f7be0'; c.beginPath(); c.moveTo(123, 97); c.quadraticCurveTo(130.5, 86, 138, 97); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(130.5, 88.5, 2.4, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#d64538'; c.beginPath(); c.ellipse(122, 105, 2.4, 3, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(140, 102, 2.4, 3, 0, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(143, 97, 3.4, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,110,140,.9)'; c.stroke();
+    // falling snow
+    const sr = mulberry(1010);
+    for (let i = 0; i < 46; i++) { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(sr() * 240, sr() * 140, 0.7 + sr() * 1.1, 0, 7); c.fill(); }
+    // signature heart
+    c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
+  }
+  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9, paintPicture10];
   const picCanvases = [];
   function picture(w) {
     if (!picCanvases[w]) {
@@ -693,6 +740,17 @@
     rack: [['note', 6, 1.9, 'paintings drying, do not touch'], ['splat', 30, 6]],
     loft: [['note', 2, 1.9, 'so much glitter']],
     kiln: [['note', 5.6, 1.9, 'hot air rises'], ['note', 5.6, 2.85, 'only violet gets in']],
+    // world 10: snow day
+    snowdoor: [['note', 1.5, 1.9, 'snow day! 12 more scraps'], ['note', 1.5, 2.85, 'bundle up, it is cold out here'], ['note', 9.4, 7.2, 'holly is prickly']],
+    icepond: [['note', 4.4, 1.2, 'the pond is frozen solid']],
+    sled: [['note', 7, 1.9, 'wheee!'], ['sledge', 3.6, 9.3]],
+    pines: [['note', 8.6, 1.2, 'shhh, the woods are asleep']],
+    snowman: [['note', 12.6, 4.9, 'too slippery to climb'], ['snowman', 16.5, 10]],
+    fort: [['note', 1.4, 1.9, 'no grown-ups allowed'], ['note', 13.4, 1.9, 'the snow fort']],
+    icicles: [['note', 7, 1.2, 'the top of the cave'], ['note', 7, 18.2, 'icicle cave'], ['note', 6.4, 19.9, 'ice all the way up...']],
+    summit: [['note', 6.6, 1.2, 'the top of the hill!']],
+    igloo: [['note', 14.2, 2.9, 'brrr!']],
+    glacier: [['note', 1.5, 1.2, 'the big ice wall'], ['note', 1.5, 18.9, 'way, way up there...']],
     // world 9: the attic
     hatch: [['note', 1.5, 1.9, 'the attic! 12 more scraps'], ['note', 1.5, 2.85, 'it is so dark up here'], ['note', 5.2, 7.3, 'shadows everywhere...']],
     boxes: [['note', 5.6, 1.2, 'something is hidden in the shadows'], ['web', 19, 1, 30, 1]],
@@ -764,7 +822,7 @@
   };
   function paintPaper(c, r) {
     const x = r.px, y = r.py, w = r.pw, h = r.ph, st = r.paper;
-    c.fillStyle = { ruled: '#f7f5ee', graph: '#f1f5f0', dots: '#f8f4ea', blank: '#fbf9f3', kraft: '#e4d2ad', wood: '#ecd7ae', sticky: '#fbf4d2', cup: '#dde6ee', keys: '#e3e4e9', coffee: '#ecd7ae', fan: '#e8dcc5', lamp: '#2a3354', shelf: '#e2c79c', tray: '#eceef3', cork: '#cfa678', easel: '#f5f0e6', construction: '#fbeee6', cabinet: '#ecdfc9', clay: '#ddd3c8', sinktile: '#eef4f7', crayonbox: '#f7ecbf', scissors: '#eaf1fb', rack: '#f4f0e7', glitter: '#3a2b57', kiln: '#ecd0b2', backsplash: '#f3f6f4', chrome: '#dfe4ea', fridgedoor: '#f5f7f6', freezer: '#e1f0f7', crisper: '#e8f3e3', pantry: '#ecdcbf', fridgetop: '#efede7', wallpaper: '#efe6d6', reading: '#e1e9d8', shelves: '#eadcc3', kids: '#fdf3e1', catalog: '#dcc39b', atlas: '#efe2c0', archive: '#2d2b33', balcony: '#ece2d0', dome: '#1f2a4a', vault: '#24372e', toybox: '#efd6ae', trainset: '#eef3e6', plush: '#fbe6ee', marbles: '#eaf2fb', jackbox: '#fbf0dd', blocks: '#f4efe4', dollhouse: '#fbeef0', toyshelf: '#ead2a8', kite: '#eef7ff', rocket: '#1d2140', porch: '#2a2433', lawn: '#1b2a3a', pond: '#14263a', shed: '#2b2522', sandbox: '#26283a', garden: '#1d2a26', doghouse: '#2c2128', treehouse: '#20261f', rooftop: '#1a2140', moonhill: '#1c2140', bathmat: '#e3f2f6', basin: '#e8f2f5', medicine: '#eef2f2', towels: '#f7eff1', window: '#e6eef4', shower: '#dceef3', tub: '#eaf5f8', drain: '#26323c', pipes: '#2c3640', hamper: '#efe6d6', hatch: '#e4d6bd', boxes: '#e8d8bc', rafters: '#e0d0b4', trunk: '#e6d5ba', roundwin: '#dcd2c4', chimney: '#dcc2b2', wardrobe: '#e2d3bf', cobwebs: '#ddd3c4', horse: '#e8dac2', oldlamp: '#e5d6bb' }[st] || '#f7f5ee';
+    c.fillStyle = { ruled: '#f7f5ee', graph: '#f1f5f0', dots: '#f8f4ea', blank: '#fbf9f3', kraft: '#e4d2ad', wood: '#ecd7ae', sticky: '#fbf4d2', cup: '#dde6ee', keys: '#e3e4e9', coffee: '#ecd7ae', fan: '#e8dcc5', lamp: '#2a3354', shelf: '#e2c79c', tray: '#eceef3', cork: '#cfa678', easel: '#f5f0e6', construction: '#fbeee6', cabinet: '#ecdfc9', clay: '#ddd3c8', sinktile: '#eef4f7', crayonbox: '#f7ecbf', scissors: '#eaf1fb', rack: '#f4f0e7', glitter: '#3a2b57', kiln: '#ecd0b2', backsplash: '#f3f6f4', chrome: '#dfe4ea', fridgedoor: '#f5f7f6', freezer: '#e1f0f7', crisper: '#e8f3e3', pantry: '#ecdcbf', fridgetop: '#efede7', wallpaper: '#efe6d6', reading: '#e1e9d8', shelves: '#eadcc3', kids: '#fdf3e1', catalog: '#dcc39b', atlas: '#efe2c0', archive: '#2d2b33', balcony: '#ece2d0', dome: '#1f2a4a', vault: '#24372e', toybox: '#efd6ae', trainset: '#eef3e6', plush: '#fbe6ee', marbles: '#eaf2fb', jackbox: '#fbf0dd', blocks: '#f4efe4', dollhouse: '#fbeef0', toyshelf: '#ead2a8', kite: '#eef7ff', rocket: '#1d2140', porch: '#2a2433', lawn: '#1b2a3a', pond: '#14263a', shed: '#2b2522', sandbox: '#26283a', garden: '#1d2a26', doghouse: '#2c2128', treehouse: '#20261f', rooftop: '#1a2140', moonhill: '#1c2140', bathmat: '#e3f2f6', basin: '#e8f2f5', medicine: '#eef2f2', towels: '#f7eff1', window: '#e6eef4', shower: '#dceef3', tub: '#eaf5f8', drain: '#26323c', pipes: '#2c3640', hamper: '#efe6d6', hatch: '#e4d6bd', boxes: '#e8d8bc', rafters: '#e0d0b4', trunk: '#e6d5ba', roundwin: '#dcd2c4', chimney: '#dcc2b2', wardrobe: '#e2d3bf', cobwebs: '#ddd3c4', horse: '#e8dac2', oldlamp: '#e5d6bb', snowdoor: '#dde8f2', icepond: '#d8e6f2', sled: '#dfeaf5', pines: '#d6e4f0', snowman: '#dde9f4', fort: '#dbe8f4', icicles: '#c9d6e6', summit: '#d3e2f2', igloo: '#d6e5f3', glacier: '#cfdfef' }[st] || '#f7f5ee';
     c.fillRect(x, y, w, h);
     const rr = mulberry(r.x0 * 7 + r.y0 * 13 + 1);
     c.fillStyle = st === 'kraft' ? 'rgba(90,60,30,.10)' : 'rgba(80,70,50,.05)';
@@ -1018,6 +1076,28 @@
       for (let i = 0; i < w * h / 130; i++) { c.fillStyle = `rgba(255,240,210,${0.2 + rr() * 0.6})`; c.beginPath(); c.arc(x + rr() * w, y + rr() * h, 0.5 + rr() * 0.9, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(255,170,90,.35)'; c.beginPath(); c.arc(x + 46, y + 38, 16, 0, 7); c.fill();
       c.strokeStyle = 'rgba(255,210,150,.4)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(x + 46, y + 38, 26, 6, -0.3, 0, 7); c.stroke();
+    } else if (SNOW.includes(st)) {
+      // a pale winter sky, then a touch for each place
+      const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(150,185,225,.35)'); g.addColorStop(1, 'rgba(255,255,255,.4)'); c.fillStyle = g; c.fillRect(x, y, w, h);
+      if (st === 'icicles') {
+        c.fillStyle = 'rgba(60,90,130,.12)'; for (let i = 0; i < 24; i++) { c.beginPath(); c.arc(x + rr() * w, y + rr() * h, 8 + rr() * 18, 0, 7); c.fill(); }
+        c.fillStyle = 'rgba(170,210,235,.4)'; for (let gx = x + 6; gx < x + w; gx += 14 + rr() * 10) { const len = 10 + rr() * 22; c.beginPath(); c.moveTo(gx - 4, y); c.lineTo(gx, y + len); c.lineTo(gx + 4, y); c.closePath(); c.fill(); }
+      } else {
+        const base = y + h - 30;
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(x, base);
+        for (let gx = 0; gx <= w; gx += 16) c.lineTo(x + gx, base - 22 - Math.sin(gx / 55 + r.x0) * 14);
+        c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); c.fill();
+        if (st === 'pines' || st === 'sled' || st === 'snowman' || st === 'icepond') {
+          for (let i = 0; i < 6; i++) { const px2 = x + 20 + rr() * (w - 40), py2 = base - 20 - rr() * 30, k = 0.7 + rr() * 0.6; c.fillStyle = 'rgba(60,110,85,.18)'; c.beginPath(); c.moveTo(px2 - 12 * k, py2); c.lineTo(px2, py2 - 30 * k); c.lineTo(px2 + 12 * k, py2); c.closePath(); c.fill(); }
+        }
+        if (st === 'snowdoor') {
+          c.strokeStyle = 'rgba(160,110,90,.2)'; c.lineWidth = 1; for (let gy = y + 8; gy < base - 4; gy += 9) { c.beginPath(); c.moveTo(x, gy); c.lineTo(x + 120, gy); c.stroke(); }
+          c.fillStyle = 'rgba(140,90,60,.25)'; c.fillRect(x + 50, base - 70, 40, 66); c.fillStyle = 'rgba(255,214,107,.45)'; c.fillRect(x + 58, base - 62, 24, 18);
+        }
+        if (st === 'icepond') { c.strokeStyle = 'rgba(120,170,210,.35)'; c.lineWidth = 0.8; for (let i = 0; i < 8; i++) { const sx = x + 20 + rr() * (w - 60), sy = y + h - 22 + rr() * 6; c.beginPath(); c.ellipse(sx, sy, 14 + rr() * 16, 2.4, (rr() - 0.5) * 0.4, 0, Math.PI * 1.4); c.stroke(); } }
+        if (st === 'summit' || st === 'glacier') { c.fillStyle = 'rgba(255,250,220,.55)'; c.beginPath(); c.arc(x + w * 0.78, y + 30, 14, 0, 7); c.fill(); }
+        if (st === 'igloo') { c.strokeStyle = 'rgba(140,200,180,.25)'; c.lineWidth = 6; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x, y + 24 + k * 9); c.quadraticCurveTo(x + w / 2, y + 4 + k * 9, x + w, y + 26 + k * 9); c.stroke(); } }
+      }
     } else if (ATTIC.includes(st)) {
       if (st === 'chimney') {
         // old sooty bricks
@@ -1234,6 +1314,16 @@
           c.fillStyle = pc[i % pc.length]; c.beginPath(); c.arc(px2, py2 + 6, 2.6, 0, 7); c.fill();
           c.strokeStyle = 'rgba(46,45,53,.6)'; c.lineWidth = 0.7; c.stroke();
         }
+      } else if (d[0] === 'snowman') {
+        // a little snowman standing on the ground at x, y
+        for (const [oy, rd] of [[-9, 9], [-24, 7], [-35, 5]]) { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(x, y + oy, rd, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,110,140,.55)'; c.lineWidth = 0.8; c.stroke(); }
+        c.fillStyle = 'rgba(46,45,53,.8)'; c.beginPath(); c.arc(x - 1.8, y - 36, 0.8, 0, 7); c.arc(x + 1.8, y - 36, 0.8, 0, 7); c.fill();
+        c.fillStyle = '#ff8c2e'; c.beginPath(); c.moveTo(x, y - 34.5); c.lineTo(x + 5, y - 33.8); c.lineTo(x, y - 33); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(214,69,56,.85)'; c.fillRect(x - 6, y - 30.5, 12, 2.4);
+        c.strokeStyle = 'rgba(107,74,50,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 6, y - 24); c.lineTo(x - 13, y - 29); c.moveTo(x + 6, y - 24); c.lineTo(x + 13, y - 29); c.stroke();
+      } else if (d[0] === 'sledge') {
+        c.fillStyle = 'rgba(214,69,56,.75)'; rrect(c, x, y, 26, 5, 2); c.fill();
+        c.strokeStyle = 'rgba(107,74,50,.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - 2, y + 8); c.lineTo(x + 26, y + 8); c.quadraticCurveTo(x + 31, y + 8, x + 29, y + 3); c.stroke();
       } else if (d[0] === 'web') {
         drawWeb(c, x, y, d[3] || 34, d[4] || 0);
       } else if (d[0] === 'rhorse') {
@@ -1296,6 +1386,15 @@
       if (at(tx, ty + 1) !== 1) { c.lineWidth = 1.3; sketchLine(c, x, y + T - 0.5, x + T, y + T - 0.5, er, 0.6); }
       if (at(tx - 1, ty) !== 1) { c.lineWidth = 1.4; sketchLine(c, x + 0.6, y, x + 0.6, y + T, er, 0.6); }
       if (at(tx + 1, ty) !== 1) { c.lineWidth = 1.4; sketchLine(c, x + T - 0.6, y, x + T - 0.6, y + T, er, 0.6); }
+    }
+    if (theme().snowcap) {
+      // snow piled on every top surface
+      for (let ty = r.y0; ty < r.y0 + r.th; ty++) for (let tx = r.x0; tx < r.x0 + r.tw; tx++) {
+        if (at(tx, ty) !== 1 || at(tx, ty - 1) === 1 || at(tx, ty - 1) === TL.ICE) continue;
+        const x = tx * T, y = ty * T, er = mulberry(tx * 131 + ty * 977), b1 = er() * 1.5, b2 = er() * 1.5;
+        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x, y + 3.5); c.quadraticCurveTo(x + 4, y - 2 - b1, x + 8, y + 0.5); c.quadraticCurveTo(x + 12, y - 2 - b2, x + T, y + 3.5); c.lineTo(x + T, y + 4.5); c.lineTo(x, y + 4.5); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(110,150,190,.6)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x, y + 3.5); c.quadraticCurveTo(x + 4, y - 2 - b1, x + 8, y + 0.5); c.quadraticCurveTo(x + 12, y - 2 - b2, x + T, y + 3.5); c.stroke();
+      }
     }
   }
   function paintRulers(c, r) {
@@ -1369,6 +1468,19 @@
           c.fillStyle = 'rgba(196,234,248,.97)'; c.fill(); c.strokeStyle = '#4f7f98'; c.lineWidth = 0.9; c.stroke();
           c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(bx + T / 6 - 0.4, tip + 2.5); c.lineTo(bx + 1.5, y + T - 1.5); c.stroke();
         }
+        continue;
+      }
+      if (theme().spikes === 'holly') {
+        // prickly holly leaves with red berries, poking out of the snow
+        for (const [lx, ang] of [[x + 4.5, -0.5], [x + 11.5, 0.5]]) {
+          c.save(); c.translate(lx, y + 13); c.rotate(ang);
+          c.fillStyle = '#2f7a46'; c.beginPath(); c.moveTo(0, 2);
+          for (const [px2, py2] of [[-2.4, 0.5], [-3.8, -1.8], [-2, -3.4], [-3, -5.8], [0, -8.4], [3, -5.8], [2, -3.4], [3.8, -1.8], [2.4, 0.5]]) c.lineTo(px2, py2);
+          c.closePath(); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.stroke();
+          c.restore();
+        }
+        c.fillStyle = '#d64538'; for (const [bx, by] of [[x + 7, y + 12.5], [x + 9.2, y + 12], [x + 8.1, y + 14]]) { c.beginPath(); c.arc(bx, by, 1.4, 0, 7); c.fill(); }
+        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + 8, y + T - 1, 8, 2, 0, 0, 7); c.fill();
         continue;
       }
       if (theme().spikes === 'nails') {
@@ -1639,6 +1751,15 @@
       c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(7, 0.2); c.lineTo(7, 1.6); c.moveTo(7, 6.4); c.lineTo(7, 12); c.arc(5.6, 12, 1.4, 0, Math.PI); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.7; c.beginPath(); c.arc(7, 6.4, 4.4, Math.PI * 1.15, Math.PI * 1.5); c.stroke();
+    } else if (pw === 'mittens') {
+      // a pair of red mittens
+      for (const [ox, rot, th] of [[4.3, -0.25, -3], [9.7, 0.25, 3]]) {
+        c.save(); c.translate(ox, 6.6); c.rotate(rot);
+        c.fillStyle = '#d64538'; rrect(c, -2.8, -5.2, 5.6, 8, 2.6); c.fill(); c.stroke();
+        c.beginPath(); c.ellipse(th, -0.4, 1.4, 2.2, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#ffffff'; c.fillRect(-3, 2.6, 6, 2.6); c.strokeRect(-3, 2.6, 6, 2.6);
+        c.restore();
+      }
     } else if (pw === 'flashlight') {
       // a red flashlight, shining
       c.fillStyle = 'rgba(255,236,140,.9)'; c.beginPath(); c.moveTo(9.6, 5.2); c.lineTo(14, 1.4); c.lineTo(14, 12.6); c.lineTo(9.6, 8.8); c.closePath(); c.fill();
@@ -1880,6 +2001,42 @@
       c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.beginPath(); c.moveTo(cx - 3, e.y + e.h - 0.5); c.lineTo(cx + 3, e.y + e.h - 0.5); c.stroke();
     }
   }
+  function drawSnow(c, camX, camY, VW, VH, frame) {
+    // snow drifting down outdoors
+    world.rooms.forEach((r, ri) => {
+      if (r.paper === 'icicles' || r.px >= camX + VW || r.px + r.pw <= camX || r.py >= camY + VH || r.py + r.ph <= camY) return;
+      const rr = mulberry(ri * 811 + 3), n = Math.round(r.pw * r.ph / 2400);
+      c.fillStyle = 'rgba(255,255,255,.9)';
+      for (let i = 0; i < n; i++) {
+        const bx = rr() * r.pw, sp = 0.25 + rr() * 0.35, ph = rr() * r.ph, sz = 0.7 + rr() * 1.1, sw = rr() * 6.28;
+        const fy = r.py + ((ph + frame * sp) % r.ph), fx = r.px + bx + Math.sin(frame * 0.02 + sw) * 6;
+        c.beginPath(); c.arc(fx, fy, sz, 0, 7); c.fill();
+      }
+    });
+  }
+  function drawSnowEnemy(c, e, frame) {
+    const f = e.type === 'crawl' ? (e.vx > 0 ? 1 : -1) : (Math.sin(e.t * 0.05) > 0 ? 1 : -1);
+    if (e.type === 'crawl') {
+      // a grumpy rolling snowball, filling its 12x8 box
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, rot = e.x * 0.3;
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(cx, cy, 5.9, 4, 0, 0, 7); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.stroke();
+      c.strokeStyle = 'rgba(110,160,205,.7)'; c.lineWidth = 0.6;
+      for (let i = 0; i < 3; i++) { const a = rot + i * 2.1; c.beginPath(); c.moveTo(cx + Math.cos(a) * 1.5, cy + Math.sin(a) * 1); c.lineTo(cx + Math.cos(a) * 4.8, cy + Math.sin(a) * 3.2); c.stroke(); }
+      const fx = cx + f * 1.8;
+      c.fillStyle = COL.graphite; c.fillRect(fx - 1.7, cy - 1.3, 1, 1.3); c.fillRect(fx + 0.7, cy - 1.3, 1, 1.3);
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.moveTo(fx - 2.1, cy - 2.4); c.lineTo(fx - 0.6, cy - 1.8); c.moveTo(fx + 2.1, cy - 2.4); c.lineTo(fx + 0.6, cy - 1.8); c.stroke();
+    } else {
+      // a spinning snowflake with little eyes, inside its 10x10 box
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a0 = frame * 0.04;
+      c.strokeStyle = '#6fa9d6'; c.lineWidth = 1.3; c.lineCap = 'round';
+      for (let i = 0; i < 3; i++) { const a = a0 + i * Math.PI / 3; c.beginPath(); c.moveTo(cx - Math.cos(a) * 4.6, cy - Math.sin(a) * 4.6); c.lineTo(cx + Math.cos(a) * 4.6, cy + Math.sin(a) * 4.6); c.stroke(); }
+      c.lineWidth = 0.8;
+      for (let i = 0; i < 6; i++) { const a = a0 + i * Math.PI / 3, ex = cx + Math.cos(a) * 3.2, ey = cy + Math.sin(a) * 3.2; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex + Math.cos(a + 0.8) * 1.6, ey + Math.sin(a + 0.8) * 1.6); c.moveTo(ex, ey); c.lineTo(ex + Math.cos(a - 0.8) * 1.6, ey + Math.sin(a - 0.8) * 1.6); c.stroke(); }
+      c.lineCap = 'butt';
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, cy, 2.3, 0, 7); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.stroke();
+      c.fillStyle = COL.graphite; c.fillRect(cx - 1.2 + f * 0.3, cy - 0.6, 0.8, 0.9); c.fillRect(cx + 0.4 + f * 0.3, cy - 0.6, 0.8, 0.9);
+    }
+  }
   function drawWeb(c, x, y, size, dir) {
     // a cobweb fanning out of a corner (dir 1 for a right-hand corner)
     c.save(); c.translate(x, y); c.scale(dir ? -1 : 1, 1);
@@ -2079,6 +2236,7 @@
     if (theme().enemy === 'night') { drawNightEnemy(c, e, frame); return; }
     if (theme().enemy === 'bath') { drawBathEnemy(c, e, frame); return; }
     if (theme().enemy === 'attic') { drawAtticEnemy(c, e, frame); return; }
+    if (theme().enemy === 'snow') { drawSnowEnemy(c, e, frame); return; }
     const f = e.type === 'crawl' ? (e.vx > 0 ? 1 : -1) : (Math.sin(e.t * 0.05) > 0 ? 1 : -1);
     if (e.type === 'crawl') {
       c.fillStyle = COL.bug; c.fillRect(e.x, e.y, e.w, e.h);
@@ -2149,11 +2307,20 @@
     c.stroke();
     c.restore();
     if (p.wallDir) {
-      // a strip of tape holds the doodle to the wall
+      // a strip of tape holds the doodle to the wall (a red mitten grips the ice)
       const tx = p.wallDir > 0 ? p.x + p.w : p.x;
-      c.save(); c.translate(tx, p.y + 6); c.rotate(0.3 * p.wallDir);
-      c.fillStyle = 'rgba(240,226,170,.95)'; c.fillRect(-2.2, -4.5, 4.4, 9);
-      c.strokeStyle = 'rgba(120,100,50,.7)'; c.lineWidth = 0.6; c.strokeRect(-2.2, -4.5, 4.4, 9); c.restore();
+      const icy = tileAt(s, Math.floor((p.wallDir > 0 ? p.x + p.w + 1 : p.x - 1) / T), Math.floor((p.y + p.h / 2) / T)) === TL.ICE;
+      c.save(); c.translate(tx, p.y + 6);
+      if (icy) {
+        c.fillStyle = '#d64538'; rrect(c, -2.6, -4.4, 5.2, 7.2, 2.4); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.stroke();
+        c.beginPath(); c.ellipse(-p.wallDir * 2.4, -0.4, 1.3, 2, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#ffffff'; c.fillRect(-2.8, 2.6, 5.6, 2); c.strokeRect(-2.8, 2.6, 5.6, 2);
+      } else {
+        c.rotate(0.3 * p.wallDir);
+        c.fillStyle = 'rgba(240,226,170,.95)'; c.fillRect(-2.2, -4.5, 4.4, 9);
+        c.strokeStyle = 'rgba(120,100,50,.7)'; c.lineWidth = 0.6; c.strokeRect(-2.2, -4.5, 4.4, 9);
+      }
+      c.restore();
     }
     if (s.powers.flashlight && theme().dark && !p.swim) {
       // the flashlight, held out in front
@@ -2298,7 +2465,8 @@
     lobby: 'quiet', reading: 'quiet', stacks: 'quiet', kids: 'quiet', catalog: 'quiet', atlas: 'quiet', archive: 'under', rare: 'under', balcony: 'breeze', dome: 'breeze',
     counter: 'coldsnap', toaster: 'coldsnap', door: 'coldsnap', crisper: 'coldsnap', cereal: 'coldsnap', spice: 'coldsnap', freezer: 'under', icetray: 'under', fridgetop: 'breeze', jars: 'breeze',
     bathmat: 'bubbles', basin: 'bubbles', medicine: 'bubbles', towels: 'bubbles', window: 'bubbles', shower: 'bubbles', tub: 'bubbles', drain: 'under', pipes: 'under', hamper: 'quiet',
-    hatch: 'dusty', boxes: 'dusty', rafters: 'dusty', trunk: 'dusty', roundwin: 'dusty', chimney: 'under', wardrobe: 'dusty', cobwebs: 'dusty', horse: 'dusty', oldlamp: 'dusty' };
+    hatch: 'dusty', boxes: 'dusty', rafters: 'dusty', trunk: 'dusty', roundwin: 'dusty', chimney: 'under', wardrobe: 'dusty', cobwebs: 'dusty', horse: 'dusty', oldlamp: 'dusty',
+    snowdoor: 'snowday', icepond: 'snowday', sled: 'snowday', pines: 'snowday', snowman: 'snowday', fort: 'snowday', icicles: 'coldsnap', summit: 'snowday', igloo: 'snowday', glacier: 'snowday' };
   const roomMusic = () => { if (s && world.rooms[s.room]) Music.want(MUSIC_OF[world.rooms[s.room].id]); };
   const SFX = (function () {
     let ac = null, out = null, nb = null;
@@ -2499,7 +2667,7 @@
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -2523,6 +2691,11 @@
     // swimming leaves a trail of bubbles; floating on deep water without a snorkel gets explained once
     if (s.p.swim && !s.dead && s.frame % 22 === 0) { burst(s.p.x + s.p.w / 2 + s.p.face * 4, s.p.y + 3, 1, { cols: ['rgba(255,255,255,.95)', 'rgba(200,235,255,.95)'], kind: 'bubble', size: 1.2 + Math.random(), sp: 0.2, a0: -Math.PI / 2 - 0.3, spread: 0.6, g: -0.03, life: 50 }); if (Math.random() < 0.3) SFX.play('bubble'); }
     if (!s.powers.snorkel && !waterHinted && s.p.onGround && tileAt(s, Math.floor((s.p.x + s.p.w / 2) / T), Math.floor((s.p.y + s.p.h + 1) / T)) === TL.WATER) { waterHinted = true; SFX.play('drip'); toast('The water is too deep to dive into, so you float on top. You need something to breathe with.', 3200); }
+    // trying to tape onto ice in the snow gets explained once
+    if (theme().snowcap && !s.powers.mittens && !iceHinted && !s.dead && !s.p.onGround && (held.left || held.right)) {
+      const p = s.p, side = held.left ? Math.floor((p.x - 1) / T) : Math.floor((p.x + p.w + 1) / T);
+      if (tileAt(s, side, Math.floor((p.y + p.h / 2) / T)) === TL.ICE) { iceHinted = true; toast('Tape will not stick to ice. You need a better grip.', 2800); }
+    }
     // pushing into a shadow wall without a light gets explained once
     if (!s.powers.flashlight && !shadowHinted && !s.dead && (held.left || held.right)) {
       const p = s.p, side = held.left ? Math.floor((p.x - 1) / T) : Math.floor((p.x + p.w + 1) / T);
@@ -2628,6 +2801,7 @@
     }
     if (theme().fireflies && !REDUCED) drawFireflies(c, camX, camY, VW, VH, frame);
     if (theme().dust && !REDUCED) drawDust(c, camX, camY, VW, VH, frame);
+    if (theme().snowfall && !REDUCED) drawSnow(c, camX, camY, VW, VH, frame);
     for (const e of world.ents) {
       if (e.x > camX + VW + 16 || e.x + e.w < camX - 16 || e.y > camY + VH + 16 || e.y + e.h < camY - 16) continue;
       if (e.k === 'scrap' && !s.got.has('s' + e.id)) drawScrapItem(c, e, frame);
@@ -2690,12 +2864,15 @@
   function renderKeys() {
     const P = s ? s.powers : {};
     const items = [['← →', 'move', true], ['Space', 'jump', true], ['↓', 'drop through a ledge', true], ['X', 'erase', P.erase], ['Space', 'in midair: draw', P.pencil], ['V', 'dash', P.dash], ['F', 'flip', P.flip]];
-    if (toolSeen('tape')) items.push(['Space', 'on a wall: climb', P.tape]);
+    // climbing and gliding always show; other tools only in the world that hands them out (the pause menu lists them all)
+    const here = (k) => (TOOLS_BY_WORLD[wi] || []).includes(k);
+    if (toolSeen('tape')) items.push(['Space', P.mittens ? 'on a wall or ice: climb' : 'on a wall: climb', P.tape]);
+    if (here('mittens') && !P.mittens) items.push(['Space', 'on ice: climb', false]);
     if (toolSeen('plane')) items.push(['Hold Space', 'glide', P.plane]);
-    if (toolSeen('magnet')) items.push(['V', 'near a bolt: zip', P.magnet]);
-    if (toolSeen('card')) items.push(['← →', 'into a door: travel', P.card]);
-    if (toolSeen('spring')) items.push(['Space ×3', 'bounce higher', P.spring]);
-    if (toolSeen('snorkel')) items.push(['Space / ↓', 'in water: swim', P.snorkel]);
+    if (here('magnet')) items.push(['V', 'near a bolt: zip', P.magnet]);
+    if (here('card')) items.push(['← →', 'into a door: travel', P.card]);
+    if (here('spring')) items.push(['Space ×3', 'bounce higher', P.spring]);
+    if (here('snorkel')) items.push(['Space / ↓', 'in water: swim', P.snorkel]);
     items.push(['Esc', 'pause & map', true]);
     $('keys').innerHTML = items.map(([k, l, on]) => `<span class="${on ? '' : 'dim'}"><kbd>${k}</kbd>${on ? l : '???'}</span>`).join('');
   }
@@ -2726,6 +2903,7 @@
     flip: { name: 'Page Flip', how: 'Flip to the back of the page. Blue ink blocks are solid on the front, red pencil blocks are solid on the back. You can flip in midair.', kb: 'Press F to flip.', touch: 'Tap Flip.' },
     tape: { name: 'Sticky Tape', how: 'Push against a wall while you are in the air and you stick to it, sliding down slowly. Keep holding toward the wall and press jump to hop up it. Push away and jump to leap off. Tape will not stick to shiny plastic.', kb: 'Hold ← or → into a wall, then press Space to climb.', touch: 'Hold the arrow toward a wall, then tap Jump to climb.' },
     brush: { name: 'The Paintbrush', how: 'Walk into a paint pot to paint yourself its color. Then you can walk straight through wet paint walls of that same color. Walls of the other colors stay solid, so think about which pot to visit next.', kb: 'Walk into a paint pot to change color.', touch: 'Walk into a paint pot to change color.' },
+    mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
     snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
     umbrella: { name: 'The Umbrella', how: 'Downpours are falling all over the backyard. Without cover, the rain shoves you straight down, so you cannot jump, climb, glide or draw your way up through it. With your umbrella, the rain cannot touch you. It opens by itself whenever you step into a downpour.', kb: 'Nothing to press. Just walk into the rain.', touch: 'Nothing to press. Just walk into the rain.' },
@@ -2788,6 +2966,7 @@
       ...(toolSeen('tape') ? [[P.tape, 'Climb a wall', t ? 'hold the arrow into a wall, tap Jump' : 'hold ← or → into a wall, press Space']] : []),
       ...(toolSeen('plane') ? [[P.plane, 'Glide', 'hold jump while you fall']] : []),
       ...(toolSeen('brush') ? [[P.brush, 'Paint', 'walk into a paint pot, then through walls of that color']] : []),
+      ...(toolSeen('mittens') ? [[P.mittens, 'Climb ice', t ? 'hold the arrow into an ice wall, tap Jump' : 'hold ← or → into an ice wall, press Space']] : []),
       ...(toolSeen('flashlight') ? [[P.flashlight, 'Flashlight', 'always on: shadows melt away in its light, shadow floors too']] : []),
       ...(toolSeen('snorkel') ? [[P.snorkel, 'Swim', t ? 'in water, hold Jump to swim up and ↓ to dive' : 'in water, hold Space to swim up and ↓ to dive']] : []),
       ...(toolSeen('umbrella') ? [[P.umbrella, 'Umbrella', 'keeps the rain off, so you can jump and climb through downpours']] : []),
@@ -2896,7 +3075,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; }
 
   function openTitle() {
     screen = 'title';

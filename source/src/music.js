@@ -150,6 +150,19 @@ const TRACKS = {
     drums: { div: 4, vol: 0.9, seq: 'A A A A A A A F B B B B B B B F', pats: {
       A: 'k.h.t.hhk.h.t.h.', B: 'k.hht.h.k.hht.hh', F: 'k.h.t.h.k.t.rrrr' } },
   },
+  snowday: {
+    title: 'Snow Day!', bpm: 120, div: 2, barLen: 8, swing: 0.1,
+    chords: 'D Bm G A D Bm Em A G A F#m Bm Em A D D',
+    lead: { inst: 'box', vol: 0.27, notes: `
+      F#5 . A5 . D6 - A5 . | B5 . F#5 . D5 - - . | G5 . B5 . D6 . B5 . | A5 - - . E5 . C#5 . |
+      D5 . F#5 . A5 . D6 . | F#5 - D5 . B4 - - . | E5 . G5 . B5 . G5 . | A5 - - . C#6 . E6 . |
+      D6 . B5 . G5 . B5 . | C#6 . A5 . E5 . A5 . | F#5 . A5 . C#6 - A5 . | B5 - - . F#5 . D5 . |
+      E5 . G5 . B5 . E6 . | C#6 . A5 . E5 . C#5 . | D5 - F#5 - A5 - D6 . | D6 . A5 . F#5 . D5 . ` },
+    bass: { inst: 'bass', vol: 0.22, bar: 'R . F . R . F .' },
+    comp: { inst: 'chk', vol: 0.07, bar: '. X . X . X . X' },
+    drums: { div: 4, vol: 0.6, seq: 'A A A A A A A F A A A A A A A F', pats: {
+      A: 'k.hhh.hhk.hhh.hh', F: 'k.hhh.hhk.t.rrrr' } },
+  },
   dusty: {
     title: 'Dust and Moonbeams', bpm: 92, div: 2, barLen: 6, swing: 0,
     chords: 'Am F C G Am F E E F G C Am Dm E Am Am',
