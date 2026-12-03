@@ -150,6 +150,18 @@ const TRACKS = {
     drums: { div: 4, vol: 0.9, seq: 'A A A A A A A F B B B B B B B F', pats: {
       A: 'k.h.t.hhk.h.t.h.', B: 'k.hht.h.k.hht.hh', F: 'k.h.t.h.k.t.rrrr' } },
   },
+  dusty: {
+    title: 'Dust and Moonbeams', bpm: 92, div: 2, barLen: 6, swing: 0,
+    chords: 'Am F C G Am F E E F G C Am Dm E Am Am',
+    lead: { inst: 'box', vol: 0.26, notes: `
+      A4 - C5 - E5 - | F5 - - - C5 - | E5 - G5 - C6 - | B5 - - - G5 - |
+      A5 - E5 - C5 - | A4 - C5 - F5 - | G#5 - - - E5 - | B4 - - - - - |
+      C5 - F5 - A5 - | B5 - D6 - B5 - | C6 - G5 - E5 - | A5 - - - E5 - |
+      F5 - A5 - D6 - | B5 - G#5 - E5 - | A5 - - - C6 - | A5 - E5 - A4 - ` },
+    bass: { inst: 'bass', vol: 0.21, bar: 'R - - F - -' },
+    arp: { inst: 'pluck', vol: 0.06, bar: 'R F O F T F' },
+    drums: { div: 2, vol: 0.32, seq: 'A A A F A A A F A A A F A A A F', pats: { A: 'k.....', F: 'k...r.' } },
+  },
   bubbles: {
     title: 'Bubble Bath', bpm: 108, div: 2, barLen: 8, swing: 0.08,
     chords: 'G Em C D G Em Am D C D Bm Em Am D G D',

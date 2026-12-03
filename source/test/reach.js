@@ -45,6 +45,10 @@ const STAGE_SETS = {
     { name: 'tools from worlds 1-7', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'snorkel'] },
     { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
+  9: [
+    { name: 'tools from worlds 1-8', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1 }, W1), expect: ['s0', 's2', 's3', 's4', 'flashlight'] },
+    { name: '+flashlight', powers: { flashlight: 1 }, expect: ['s1', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+  ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
     { name: '+library card', powers: { card: 1 }, expect: ['s1', 's3', 's4', 's6', 's7', 's9', 's10', 's11'] },
