@@ -502,12 +502,14 @@ const PH = {
   RAIN_V: 2.6,
   // snorkel: swimming
   SWIM_RUN: 1.2, SWIM_ACC: 0.12, SWIM_UP: 0.28, SWIM_UPMAX: 2.4, SWIM_DOWN: 0.22, SWIM_DOWNMAX: 2.6, SWIM_G: 0.06, SWIM_SINK: 0.8, SWIM_EXIT: 4.6,
+  // balloon: float straight up while you hold jump, for FLOAT_T ticks per landing
+  FLOAT_V: 1.8, FLOAT_ACC: 0.22, FLOAT_T: 100, FLOAT_RUN: 0.9,
 };
 const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16 };
 const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
-const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens' };
+const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon' };
 const ALL_POWERS = ['erase', 'pencil', 'dash', 'flip', 'tape', 'plane', 'brush', 'magnet', 'card', 'spring', 'umbrella', 'snorkel', 'flashlight', 'mittens', 'balloon', 'boots'];
 
 /* Map legend
@@ -2131,6 +2133,163 @@ const ROOMS10 = [
   ] },
 ];
 
+/* World 11: Birthday Party.  The balloon (7): hold jump in the air to float straight up until its puff runs out;
+   it fills again when you land on solid ground.  G = shiny gloss, so the tall chutes need the balloon. */
+const ROOMS11 = [
+  { id: 'partyhall', name: "The Party", paper: 'partyhall', cx: 1, cy: 2, cw: 1, ch: 1, map: [
+    '##############..==##',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#.............====.#',
+    '#....*.............#',
+    '...####.......====..',
+    '.@.####..k..........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'presents', name: "Pile of Presents", paper: 'presents', cx: 0, cy: 2, cw: 1, ch: 1, map: [
+    '###==..#############',
+    '#..................#',
+    '#..====............#',
+    '#..................#',
+    '#..====.....*......#',
+    '#..........###.....#',
+    '#..====....###.....#',
+    '#.........#####....#',
+    '#..====...#####.....',
+    '#.......#########...',
+    '####################',
+    '####################',
+  ] },
+  { id: 'cake', name: "The Cake Table", paper: 'cake', cx: 2, cy: 2, cw: 1, ch: 1, map: [
+    '#####==..###########',
+    '#..................#',
+    '#....====..........#',
+    '#............*.....#',
+    '#....====...###....#',
+    '#..........#####...#',
+    '#....====..#####...#',
+    '#.........#######..#',
+    '.....====.#######...',
+    '..........#######...',
+    '####################',
+    '####################',
+  ] },
+  { id: 'games', name: "Party Games", paper: 'games', cx: 3, cy: 2, cw: 1, ch: 1, map: [
+    '####====############',
+    '#..................#',
+    '#...====...........#',
+    '#..................#',
+    '#...====...........#',
+    '#..............*...#',
+    '#...====......###..#',
+    '#..................#',
+    '....====...====....#',
+    '...........^^...c..#',
+    '####################',
+    '####################',
+  ] },
+  { id: 'balloons', name: "Balloon Bunch", paper: 'balloons', cx: 0, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#.........7........#',
+    '#.......####.......#',
+    '#...........====...#',
+    '#..................#',
+    '#......====........#',
+    '#..................#',
+    '#...........====....',
+    '#.........c.........',
+    '###....#############',
+    '###....#############',
+  ] },
+  { id: 'pinata', name: "The Piñata", paper: 'pinata', cx: 1, cy: 1, cw: 1, ch: 1, map: [
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '....................',
+    '....c...k...........',
+    '##############....##',
+    '##############....##',
+  ] },
+  { id: 'streamers', name: "Streamers", paper: 'streamers', cx: 2, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#...h..............#',
+    '#..................#',
+    '#.....====.........#',
+    '#..................#',
+    '#..========....##..#',
+    '#..................#',
+    '.............o......',
+    '....................',
+    '#####....###########',
+    '#####....###########',
+  ] },
+  { id: 'curtains', name: "The Tall Window", paper: 'curtains', cx: 3, cy: 0, cw: 1, ch: 2, map: [
+    '####################',
+    '#..................#',
+    '#...*..............#',
+    '#..####............#',
+    '#.........====.....#',
+    '#..................#',
+    '#.....====.....*...#',
+    '#..............#####',
+    '..........====.....#',
+    '...k...............#',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '#..................G',
+    '#..................G',
+    '...................G',
+    '..........k........G',
+    '####....###########G',
+    '####....###########G',
+  ] },
+  { id: 'lights', name: "String Lights", paper: 'lights', cx: 2, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#..*.......*....*..#',
+    '#.####....###..###.#',
+    '#..................#',
+    '#.......h..........#',
+    '#.............o....#',
+    '#..................#',
+    '#..................#',
+    '....................',
+    '.........^^.........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'ceiling', name: "Up by the Ceiling", paper: 'ceiling', cx: 0, cy: 0, cw: 2, ch: 1, map: [
+    '########################################',
+    '#......................................#',
+    '#..*...............................*...#',
+    '#.####...........................#####.#',
+    '#...........................h..........#',
+    '#.....................*................#',
+    '#..........====.....####...............#',
+    '#......................................#',
+    '#...======..............................',
+    '#...........^^^....................k....',
+    '###########################G...G########',
+    '###########################G...G########',
+  ] },
+];
+
 const WORLDS = [
   { id: 'sketchbook', name: 'The Sketchbook', rooms: ROOMS },
   { id: 'desk', name: 'The Desk', rooms: ROOMS2 },
@@ -2142,6 +2301,7 @@ const WORLDS = [
   { id: 'bath', name: 'Bath Time', rooms: ROOMS8 },
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
+  { id: 'party', name: 'Birthday Party', rooms: ROOMS11 },
 ];
 
 function buildWorld(rooms) {
@@ -2194,7 +2354,7 @@ function buildWorld(rooms) {
 function newPlayer() {
   return { x: 0, y: 0, w: PH.PW, h: PH.PHT, vx: 0, vy: 0, face: 1, onGround: false, gk: '', coyote: 0, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashDir: 1, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0,
-    wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: 0,
+    wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, float: false, air: PH.FLOAT_T, color: 0,
     zipB: null, hangB: null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, soaked: false, swim: false,
     hp: PH.MAXHP, maxHp: PH.MAXHP, inv: 0, kb: 0, safeX: 0, safeY: 0, landT: 0 };
 }
@@ -2243,7 +2403,7 @@ function respawn(s) {
   if (s.book >= 0) { const b = w.ents.find(e => e.k === 'book' && e.id === s.book); if (b) sp = { x: b.sx, y: b.sy }; }
   p.x = sp.x; p.y = sp.y; p.vx = p.vy = 0; p.hp = p.maxHp; p.dashT = 0; p.eraseT = 0; p.inv = 0; p.kb = 0;
   p.safeX = p.x; p.safeY = p.y; p.onGround = false; p.jumpBuf = 0; p.pencil = true; p.airDash = true;
-  p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.color = 0;
+  p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.float = false; p.air = PH.FLOAT_T; p.color = 0;
   p.zipB = null; p.hangB = null; p.zipT = 0; p.boltCD = 0; p.lastBolt = null; p.doorLock = null; p.bounce = 0; p.groundT = 99; p.bounceOK = false; p.swim = false;
   // never respawn inside a layer block
   if (overlapsCode(s, p.x, p.y, p.w, p.h, s.layer === 0 ? TL.LA : TL.LB)) s.layer = 1 - s.layer;
@@ -2563,6 +2723,9 @@ function step(s, inp) {
   else if (swim) {
     const target = steer * PH.SWIM_RUN;
     if (p.vx < target) p.vx = Math.min(target, p.vx + PH.SWIM_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.SWIM_ACC);
+  } else if (p.float) {
+    const target = steer * PH.FLOAT_RUN;
+    if (p.vx < target) p.vx = Math.min(target, p.vx + PH.AIRACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.AIRACC);
   } else if (p.glide) {
     const target = steer * PH.GLIDE_RUN;
     if (p.vx < target) p.vx = Math.min(target, p.vx + PH.GLIDE_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.GLIDE_ACC * 0.5);
@@ -2597,9 +2760,15 @@ function step(s, inp) {
     ev(s, 'draw');
   }
 
+  // balloon: hold jump in the air once you stop rising and it floats you straight up, until its puff runs out
+  const wasFloat = p.float;
+  p.float = !!s.powers.balloon && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && p.air > 0 && (p.float || p.vy >= 0);
+  if (p.float) p.air--;
+  if (p.float && !wasFloat) ev(s, 'float');
+  if (!p.float && wasFloat && p.air <= 0) ev(s, 'deflate');
   // paper airplane: hold jump while falling to glide
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
@@ -2612,6 +2781,7 @@ function step(s, inp) {
     else p.vy = p.vy < PH.SWIM_SINK ? Math.min(p.vy + PH.SWIM_G, PH.SWIM_SINK) : Math.max(p.vy - 0.3, PH.SWIM_SINK);
     p.jumpBuf = 0; p.jumpHeld = false; p.coyote = 0;
   }
+  else if (p.float) { p.vy = Math.max(p.vy - PH.FLOAT_ACC, -PH.FLOAT_V); p.jumpHeld = false; }
   else if (p.wallDir) p.vy = Math.min(p.vy + PH.G, PH.CLING_SLIDE);
   else if (p.glide) p.vy = windy ? Math.max(p.vy - PH.WIND_LIFT, -PH.WIND_MAX) : Math.min(p.vy + PH.GLIDE_G, PH.GLIDE_FALL);
   else {
@@ -2637,9 +2807,9 @@ function step(s, inp) {
   if (p.onGround) {
     p.groundT = wasGround ? p.groundT + 1 : 0;
     if (p.groundT > PH.BOUNCE_WIN) p.bounce = 0;
-    p.coyote = PH.COYOTE; p.wallDir = 0; p.glide = false; p.kickT = 0;
+    p.coyote = PH.COYOTE; p.wallDir = 0; p.glide = false; p.float = false; p.kickT = 0;
     if (p.dashT === 0) p.airDash = true;
-    if (p.gk === 'tile') p.pencil = true;
+    if (p.gk === 'tile') { p.pencil = true; p.air = PH.FLOAT_T; }
     if (!wasGround) { ev(s, 'land'); p.landT = 8; }
   } else { if (wasGround && p.vy >= 0) p.bounceOK = false; if (p.coyote > 0) p.coyote--; }
   if (p.dashT > 0 && --p.dashT === 0) p.vx = p.dashDir * PH.RUN;
@@ -2861,6 +3031,19 @@ const TRACKS = {
     comp: { inst: 'chk', vol: 0.08, bar: '. X . X . X . X' },
     drums: { div: 4, vol: 0.9, seq: 'A A A A A A A F B B B B B B B F', pats: {
       A: 'k.h.t.hhk.h.t.h.', B: 'k.hht.h.k.hht.hh', F: 'k.h.t.h.k.t.rrrr' } },
+  },
+  party: {
+    title: 'Party Time', bpm: 132, div: 2, barLen: 8, swing: 0.12,
+    chords: 'C F G C Am F G G C F G Em Am Dm G C',
+    lead: { inst: 'pluck', vol: 0.33, notes: `
+      E5 . G5 . C6 . G5 . | A5 . F5 . C5 - - . | B4 . D5 . G5 . B5 . | C6 - - . G5 . E5 . |
+      A5 . C6 . E6 . C6 . | A5 . F5 . A5 - - . | G5 . B5 . D6 . B5 . | G5 - - . F5 . D5 . |
+      E5 . G5 . C6 . E6 . | F6 . C6 . A5 . F5 . | D5 . G5 . B5 . D6 . | E6 - - . B5 . G5 . |
+      A5 . E5 . C5 . E5 . | F5 . A5 . D6 . F5 . | G5 - B5 - D6 - F6 . | E6 . C6 . G5 . C6 . ` },
+    bass: { inst: 'bass', vol: 0.24, bar: 'R . O . F . O .' },
+    comp: { inst: 'chk', vol: 0.08, bar: '. X . X . X . X' },
+    drums: { div: 4, vol: 0.85, seq: 'A A A B A A A F A A A B A A A F', pats: {
+      A: 'k.h.t.h.k.h.t.h.', B: 'k.h.t.hhk.k.t.h.', F: 'k.h.t.h.k.t.rrrr' } },
   },
   snowday: {
     title: 'Snow Day!', bpm: 120, div: 2, barLen: 8, swing: 0.1,
@@ -3149,7 +3332,9 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     { solid: '#b7d6e0', spikes: 'urchins', enemy: 'bath', mapBg: '#eef7fa' },
     { solid: '#a08a72', spikes: 'nails', enemy: 'attic', mapBg: '#f1ebe1', dark: true, dust: true },
     { solid: '#e9eff6', spikes: 'holly', enemy: 'snow', mapBg: '#f3f7fb', snowfall: true, snowcap: true },
+    { solid: '#f1c9d6', spikes: 'candles', enemy: 'party', mapBg: '#fff4f7', gloss: 'party', confetti: true },
   ];
+  const PARTY = ['partyhall', 'presents', 'cake', 'games', 'balloons', 'pinata', 'streamers', 'curtains', 'lights', 'ceiling'];
   const SNOW = ['snowdoor', 'icepond', 'sled', 'pines', 'snowman', 'fort', 'icicles', 'summit', 'igloo', 'glacier'];
   const ATTIC = ['hatch', 'boxes', 'rafters', 'trunk', 'roundwin', 'chimney', 'wardrobe', 'cobwebs', 'horse', 'oldlamp'];
   const BATH = ['bathmat', 'basin', 'medicine', 'towels', 'window', 'shower', 'tub', 'drain', 'pipes', 'hamper'];
@@ -3174,7 +3359,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
 
   /* ================= the drawing (the picture you are rebuilding) ================= */
   const PIC = { W: 240, H: 150, C: 4, R: 3 };
-  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4], [3, 8, 0, 6, 11, 1, 9, 4, 10, 2, 7, 5]]; // scrap id -> piece of each world's picture
+  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4], [3, 8, 0, 6, 11, 1, 9, 4, 10, 2, 7, 5], [9, 4, 11, 1, 7, 2, 10, 5, 0, 8, 3, 6]]; // scrap id -> piece of each world's picture
   function buildPieces(seed) {
     const r = mulberry(seed), cw = PIC.W / PIC.C, ch = PIC.H / PIC.R, V = [];
     for (let i = 0; i <= PIC.C; i++) {
@@ -3208,7 +3393,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     }
     return { polys, boxes };
   }
-  const PIECES = [buildPieces(4242), buildPieces(9157), buildPieces(2718), buildPieces(6151), buildPieces(3319), buildPieces(8086), buildPieces(7777), buildPieces(8808), buildPieces(9393), buildPieces(1010)];
+  const PIECES = [buildPieces(4242), buildPieces(9157), buildPieces(2718), buildPieces(6151), buildPieces(3319), buildPieces(8086), buildPieces(7777), buildPieces(8808), buildPieces(9393), buildPieces(1010), buildPieces(1111)];
   const piecePath = (i, w) => { const p = new Path2D(), poly = PIECES[w].polys[i]; p.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) p.lineTo(poly[k][0], poly[k][1]); p.closePath(); return p; };
 
   function crayon(c, path, color, o) {
@@ -3791,7 +3976,54 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     // signature heart
     c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
   }
-  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9, paintPicture10];
+  function paintPicture11(c) {
+    // the birthday party
+    c.fillStyle = '#fff1f5'; c.fillRect(0, 0, PIC.W, PIC.H);
+    const dc = ['rgba(255,140,198,.3)', 'rgba(127,198,255,.32)', 'rgba(255,213,74,.35)'];
+    for (let gy = 8, row = 0; gy < 124; gy += 16, row++) for (let gx = 8 + (row % 2) * 8; gx < 240; gx += 16) { c.fillStyle = dc[(row + gx / 16) % 3 | 0]; c.beginPath(); c.arc(gx, gy, 2.2, 0, 7); c.fill(); }
+    // bunting
+    const fc = ['#e2554b', '#3f7be0', '#f2c230', '#4bb36a', '#9b6ef0'];
+    for (const [x0, x1] of [[0, 120], [120, 240]]) {
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x0, 8); c.quadraticCurveTo((x0 + x1) / 2, 30, x1, 8); c.stroke();
+      for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8, fx = x0 + t * (x1 - x0), fy = 8 + 22 * 2 * t * (1 - t); c.fillStyle = fc[k % 5]; c.beginPath(); c.moveTo(fx - 5, fy); c.lineTo(fx + 5, fy); c.lineTo(fx, fy + 10); c.closePath(); c.fill(); c.stroke(); }
+    }
+    // the floor
+    c.fillStyle = '#e8c9a0'; c.fillRect(0, 124, 240, 26); c.strokeStyle = 'rgba(120,85,50,.35)'; for (let x = 0; x < 240; x += 26) { c.beginPath(); c.moveTo(x, 124); c.lineTo(x - 10, 150); c.stroke(); }
+    c.strokeStyle = COL.graphite; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, 124); c.lineTo(240, 124); c.stroke();
+    // the table and its cake
+    c.fillStyle = '#7fc6ff'; c.beginPath(); c.moveTo(56, 104); c.lineTo(184, 104); c.lineTo(184, 118);
+    for (let x = 184; x > 56; x -= 8) c.quadraticCurveTo(x - 4, 123, x - 8, 118);
+    c.closePath(); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#ffffff'; for (let x = 64; x < 180; x += 16) { c.beginPath(); c.arc(x, 110, 1.6, 0, 7); c.fill(); }
+    const tier = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); c.strokeStyle = COL.graphite; c.lineWidth = 1; c.strokeRect(x, y, w, h); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x, y); for (let k = 0; k <= w; k += 6) c.quadraticCurveTo(x + k + 3, y + 5, x + k + 6, y); c.lineTo(x + w, y); c.closePath(); c.fill(); };
+    tier(92, 90, 56, 14, '#ff8cc6'); tier(100, 79, 40, 11, '#ffd54a'); tier(108, 70, 24, 9, '#9be38f');
+    for (const cx of [113, 120, 127]) {
+      c.fillStyle = ['#7fc6ff', '#ff8cc6', '#e2554b'][(cx - 113) / 7]; c.fillRect(cx - 1.3, 61, 2.6, 9); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.strokeRect(cx - 1.3, 61, 2.6, 9);
+      c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(cx, 54); c.quadraticCurveTo(cx + 2.4, 58, cx, 60.5); c.quadraticCurveTo(cx - 2.4, 58, cx, 54); c.fill();
+    }
+    // presents
+    const gift = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); c.strokeStyle = COL.graphite; c.lineWidth = 1; c.strokeRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x + w / 2 - 2, y, 4, h); c.fillRect(x, y + h / 2 - 2, w, 4); c.strokeStyle = '#ffe27a'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x + w / 2 - 4, y - 2.5, 3.4, 2, -0.4, 0, 7); c.ellipse(x + w / 2 + 4, y - 2.5, 3.4, 2, 0.4, 0, 7); c.stroke(); };
+    gift(10, 104, 26, 20, '#e2554b'); gift(36, 110, 18, 14, '#4bb36a'); gift(16, 88, 16, 14, '#3f7be0');
+    // a bunch of balloons on the right
+    const bal = (x, y, col) => { c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x, y + 9); c.quadraticCurveTo(x + 4, y + 30, 206, 120); c.stroke(); c.fillStyle = col; c.beginPath(); c.ellipse(x, y, 7, 9, 0, 0, 7); c.fill(); c.lineWidth = 0.9; c.stroke(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x - 2.4, y - 3.4, 1.6, 2.6, -0.4, 0, 7); c.fill(); };
+    bal(196, 52, '#3f7be0'); bal(214, 60, '#f2c230'); bal(204, 72, '#9b6ef0'); bal(222, 80, '#4bb36a');
+    // the doodle in a party hat, floating up on a red balloon
+    c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.moveTo(170, 44); c.quadraticCurveTo(168, 34, 172, 26); c.stroke();
+    c.fillStyle = '#e2554b'; c.beginPath(); c.ellipse(172, 17, 8, 10, 0, 0, 7); c.fill(); c.lineWidth = 1; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(169, 13, 1.8, 3, -0.4, 0, 7); c.fill();
+    c.fillStyle = COL.hilite; c.fillRect(164, 44, 13, 15); c.strokeStyle = COL.graphite; c.lineWidth = 1.2; c.strokeRect(164.6, 44.6, 11.8, 13.8);
+    c.fillStyle = COL.graphite; c.fillRect(168.5, 48.5, 1.5, 2.2); c.fillRect(172, 48.5, 1.5, 2.2);
+    c.lineWidth = 0.9; c.beginPath(); c.arc(171, 52.6, 2.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.fillStyle = '#9b6ef0'; c.beginPath(); c.moveTo(164, 45); c.lineTo(166.5, 33); c.lineTo(170, 45); c.closePath(); c.fill(); c.lineWidth = 0.8; c.stroke();
+    c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(166.5, 33, 1.6, 0, 7); c.fill();
+    c.strokeStyle = COL.graphite; c.lineWidth = 0.9; c.beginPath(); c.moveTo(166, 58); c.lineTo(165, 62); c.moveTo(175, 58); c.lineTo(176, 62); c.stroke();
+    // confetti
+    const sr = mulberry(1111), cc = ['#e2554b', '#3f7be0', '#f2c230', '#4bb36a', '#9b6ef0', '#ff8cc6'];
+    for (let i = 0; i < 40; i++) { c.save(); c.translate(sr() * 240, 30 + sr() * 90); c.rotate(sr() * 6); c.fillStyle = cc[i % 6]; c.fillRect(-1.8, -0.9, 3.6, 1.8); c.restore(); }
+    // signature heart
+    c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
+  }
+  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9, paintPicture10, paintPicture11];
   const picCanvases = [];
   function picture(w) {
     if (!picCanvases[w]) {
@@ -3853,6 +4085,17 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     rack: [['note', 6, 1.9, 'paintings drying, do not touch'], ['splat', 30, 6]],
     loft: [['note', 2, 1.9, 'so much glitter']],
     kiln: [['note', 5.6, 1.9, 'hot air rises'], ['note', 5.6, 2.85, 'only violet gets in']],
+    // world 11: birthday party
+    partyhall: [['note', 1.5, 1.9, 'a birthday party! 12 more scraps'], ['note', 1.5, 2.85, 'and cake!'], ['gift', 11, 9.35]],
+    presents: [['note', 8, 1.2, 'so many presents!']],
+    cake: [['note', 10, 1.2, 'happy birthday!']],
+    games: [['note', 9, 1.2, 'pin the tail on the donkey'], ['note', 9.6, 7.2, 'careful, hot candles!']],
+    balloons: [['note', 12.6, 1.9, 'a balloon!']],
+    pinata: [['note', 12.6, 4.9, 'too tall and too shiny'], ['note', 12.6, 5.85, 'to climb'], ['pinata', 16, 7.2]],
+    streamers: [['note', 7, 1.2, 'streamers everywhere']],
+    curtains: [['note', 6.5, 1.2, 'the tall window'], ['note', 1.5, 18.9, 'way up there...']],
+    lights: [['note', 6.6, 5.2, 'float up to the lights']],
+    ceiling: [['note', 8, 1.2, 'up by the ceiling!'], ['note', 22.4, 8.2, 'balloons always end up here']],
     // world 10: snow day
     snowdoor: [['note', 1.5, 1.9, 'snow day! 12 more scraps'], ['note', 1.5, 2.85, 'bundle up, it is cold out here'], ['note', 9.4, 7.2, 'holly is prickly']],
     icepond: [['note', 4.4, 1.2, 'the pond is frozen solid']],
@@ -3935,7 +4178,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
   };
   function paintPaper(c, r) {
     const x = r.px, y = r.py, w = r.pw, h = r.ph, st = r.paper;
-    c.fillStyle = { ruled: '#f7f5ee', graph: '#f1f5f0', dots: '#f8f4ea', blank: '#fbf9f3', kraft: '#e4d2ad', wood: '#ecd7ae', sticky: '#fbf4d2', cup: '#dde6ee', keys: '#e3e4e9', coffee: '#ecd7ae', fan: '#e8dcc5', lamp: '#2a3354', shelf: '#e2c79c', tray: '#eceef3', cork: '#cfa678', easel: '#f5f0e6', construction: '#fbeee6', cabinet: '#ecdfc9', clay: '#ddd3c8', sinktile: '#eef4f7', crayonbox: '#f7ecbf', scissors: '#eaf1fb', rack: '#f4f0e7', glitter: '#3a2b57', kiln: '#ecd0b2', backsplash: '#f3f6f4', chrome: '#dfe4ea', fridgedoor: '#f5f7f6', freezer: '#e1f0f7', crisper: '#e8f3e3', pantry: '#ecdcbf', fridgetop: '#efede7', wallpaper: '#efe6d6', reading: '#e1e9d8', shelves: '#eadcc3', kids: '#fdf3e1', catalog: '#dcc39b', atlas: '#efe2c0', archive: '#2d2b33', balcony: '#ece2d0', dome: '#1f2a4a', vault: '#24372e', toybox: '#efd6ae', trainset: '#eef3e6', plush: '#fbe6ee', marbles: '#eaf2fb', jackbox: '#fbf0dd', blocks: '#f4efe4', dollhouse: '#fbeef0', toyshelf: '#ead2a8', kite: '#eef7ff', rocket: '#1d2140', porch: '#2a2433', lawn: '#1b2a3a', pond: '#14263a', shed: '#2b2522', sandbox: '#26283a', garden: '#1d2a26', doghouse: '#2c2128', treehouse: '#20261f', rooftop: '#1a2140', moonhill: '#1c2140', bathmat: '#e3f2f6', basin: '#e8f2f5', medicine: '#eef2f2', towels: '#f7eff1', window: '#e6eef4', shower: '#dceef3', tub: '#eaf5f8', drain: '#26323c', pipes: '#2c3640', hamper: '#efe6d6', hatch: '#e4d6bd', boxes: '#e8d8bc', rafters: '#e0d0b4', trunk: '#e6d5ba', roundwin: '#dcd2c4', chimney: '#dcc2b2', wardrobe: '#e2d3bf', cobwebs: '#ddd3c4', horse: '#e8dac2', oldlamp: '#e5d6bb', snowdoor: '#dde8f2', icepond: '#d8e6f2', sled: '#dfeaf5', pines: '#d6e4f0', snowman: '#dde9f4', fort: '#dbe8f4', icicles: '#c9d6e6', summit: '#d3e2f2', igloo: '#d6e5f3', glacier: '#cfdfef' }[st] || '#f7f5ee';
+    c.fillStyle = { ruled: '#f7f5ee', graph: '#f1f5f0', dots: '#f8f4ea', blank: '#fbf9f3', kraft: '#e4d2ad', wood: '#ecd7ae', sticky: '#fbf4d2', cup: '#dde6ee', keys: '#e3e4e9', coffee: '#ecd7ae', fan: '#e8dcc5', lamp: '#2a3354', shelf: '#e2c79c', tray: '#eceef3', cork: '#cfa678', easel: '#f5f0e6', construction: '#fbeee6', cabinet: '#ecdfc9', clay: '#ddd3c8', sinktile: '#eef4f7', crayonbox: '#f7ecbf', scissors: '#eaf1fb', rack: '#f4f0e7', glitter: '#3a2b57', kiln: '#ecd0b2', backsplash: '#f3f6f4', chrome: '#dfe4ea', fridgedoor: '#f5f7f6', freezer: '#e1f0f7', crisper: '#e8f3e3', pantry: '#ecdcbf', fridgetop: '#efede7', wallpaper: '#efe6d6', reading: '#e1e9d8', shelves: '#eadcc3', kids: '#fdf3e1', catalog: '#dcc39b', atlas: '#efe2c0', archive: '#2d2b33', balcony: '#ece2d0', dome: '#1f2a4a', vault: '#24372e', toybox: '#efd6ae', trainset: '#eef3e6', plush: '#fbe6ee', marbles: '#eaf2fb', jackbox: '#fbf0dd', blocks: '#f4efe4', dollhouse: '#fbeef0', toyshelf: '#ead2a8', kite: '#eef7ff', rocket: '#1d2140', porch: '#2a2433', lawn: '#1b2a3a', pond: '#14263a', shed: '#2b2522', sandbox: '#26283a', garden: '#1d2a26', doghouse: '#2c2128', treehouse: '#20261f', rooftop: '#1a2140', moonhill: '#1c2140', bathmat: '#e3f2f6', basin: '#e8f2f5', medicine: '#eef2f2', towels: '#f7eff1', window: '#e6eef4', shower: '#dceef3', tub: '#eaf5f8', drain: '#26323c', pipes: '#2c3640', hamper: '#efe6d6', hatch: '#e4d6bd', boxes: '#e8d8bc', rafters: '#e0d0b4', trunk: '#e6d5ba', roundwin: '#dcd2c4', chimney: '#dcc2b2', wardrobe: '#e2d3bf', cobwebs: '#ddd3c4', horse: '#e8dac2', oldlamp: '#e5d6bb', snowdoor: '#dde8f2', icepond: '#d8e6f2', sled: '#dfeaf5', pines: '#d6e4f0', snowman: '#dde9f4', fort: '#dbe8f4', icicles: '#c9d6e6', summit: '#d3e2f2', igloo: '#d6e5f3', glacier: '#cfdfef', partyhall: '#fff3f6', presents: '#fff6ea', cake: '#fdf2ff', games: '#f2f8ff', balloons: '#fff8e6', pinata: '#f4fff0', streamers: '#fff0f8', curtains: '#eef4ff', lights: '#2c2a4a', ceiling: '#f6f0ff' }[st] || '#f7f5ee';
     c.fillRect(x, y, w, h);
     const rr = mulberry(r.x0 * 7 + r.y0 * 13 + 1);
     c.fillStyle = st === 'kraft' ? 'rgba(90,60,30,.10)' : 'rgba(80,70,50,.05)';
@@ -4189,6 +4432,31 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       for (let i = 0; i < w * h / 130; i++) { c.fillStyle = `rgba(255,240,210,${0.2 + rr() * 0.6})`; c.beginPath(); c.arc(x + rr() * w, y + rr() * h, 0.5 + rr() * 0.9, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(255,170,90,.35)'; c.beginPath(); c.arc(x + 46, y + 38, 16, 0, 7); c.fill();
       c.strokeStyle = 'rgba(255,210,150,.4)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(x + 46, y + 38, 26, 6, -0.3, 0, 7); c.stroke();
+    } else if (PARTY.includes(st)) {
+      const dark = st === 'lights';
+      // party wallpaper: pastel polka dots, and bunting along the top
+      const dc = dark ? ['rgba(255,140,198,.12)', 'rgba(127,198,255,.12)', 'rgba(255,213,74,.12)'] : ['rgba(255,140,198,.2)', 'rgba(127,198,255,.22)', 'rgba(255,213,74,.25)'];
+      for (let gy = y + 10, row = 0; gy < y + h; gy += 22, row++) for (let gx = x + 10 + (row % 2) * 11, i = 0; gx < x + w; gx += 22, i++) { c.fillStyle = dc[(row + i) % 3]; c.beginPath(); c.arc(gx, gy, 3, 0, 7); c.fill(); }
+      const fc = ['rgba(226,85,75,.55)', 'rgba(63,123,224,.55)', 'rgba(242,194,48,.65)', 'rgba(79,191,90,.55)', 'rgba(155,110,240,.55)'];
+      if (!dark) for (let gx = x; gx < x + w - 10; gx += 80) {
+        c.strokeStyle = 'rgba(46,45,53,.3)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(gx, y + 18); c.quadraticCurveTo(gx + 40, y + 30, gx + 80, y + 18); c.stroke();
+        for (let k = 0; k < 6; k++) { const t = (k + 0.5) / 6, fx = gx + t * 80, fy = y + 18 + 24 * t * (1 - t); c.fillStyle = fc[k % 5]; c.beginPath(); c.moveTo(fx - 4.5, fy); c.lineTo(fx + 4.5, fy); c.lineTo(fx, fy + 9); c.closePath(); c.fill(); }
+      }
+      if (st === 'presents') for (let i = 0; i < 7; i++) { const bw = 18 + rr() * 22, bx = x + 20 + rr() * (w - 60), by = y + 50 + rr() * (h - 90); c.fillStyle = fc[i % 5].replace(/[\d.]+\)$/, '.18)'); c.fillRect(bx, by, bw, bw * 0.8); c.fillStyle = 'rgba(255,226,122,.35)'; c.fillRect(bx + bw / 2 - 2, by, 4, bw * 0.8); }
+      if (st === 'balloons' || st === 'ceiling') for (let i = 0; i < 8; i++) { const bx = x + 20 + rr() * (w - 40), by = y + 34 + rr() * (st === 'ceiling' ? 30 : h - 80); c.strokeStyle = 'rgba(46,45,53,.12)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(bx, by + 10); c.quadraticCurveTo(bx + 5, by + 24, bx, by + 40); c.stroke(); c.fillStyle = fc[i % 5].replace(/[\d.]+\)$/, '.2)'); c.beginPath(); c.ellipse(bx, by, 8, 10, 0, 0, 7); c.fill(); }
+      if (st === 'streamers') { const sc2 = ['rgba(255,140,198,.35)', 'rgba(127,198,255,.35)', 'rgba(255,213,74,.4)']; c.lineWidth = 4; for (let i = 0, gx = x + 16; gx < x + w; gx += 26 + rr() * 14, i++) { c.strokeStyle = sc2[i % 3]; c.beginPath(); c.moveTo(gx, y); for (let gy = 0; gy < h * 0.7; gy += 8) c.lineTo(gx + Math.sin(gy / 12 + i) * 5, y + gy); c.stroke(); } }
+      if (st === 'games') { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x + 200, y + 40, 70, 56); c.strokeStyle = 'rgba(46,45,53,.25)'; c.lineWidth = 1; c.strokeRect(x + 200, y + 40, 70, 56); c.fillStyle = 'rgba(160,140,130,.4)'; c.beginPath(); c.ellipse(x + 232, y + 72, 18, 10, 0, 0, 7); c.fill(); c.fillRect(x + 246, y + 56, 8, 14); c.fillRect(x + 220, y + 80, 3, 10); c.fillRect(x + 240, y + 80, 3, 10); }
+      if (st === 'curtains') { c.fillStyle = 'rgba(150,200,255,.35)'; c.fillRect(x + 60, y + 30, w - 120, h - 90); c.strokeStyle = 'rgba(120,90,60,.35)'; c.lineWidth = 3; c.strokeRect(x + 60, y + 30, w - 120, h - 90); c.fillStyle = 'rgba(226,85,75,.22)'; c.fillRect(x + 40, y + 24, 34, h - 70); c.fillRect(x + w - 74, y + 24, 34, h - 70); }
+      if (st === 'cake') { c.fillStyle = 'rgba(255,255,255,.4)'; for (let gx = x; gx < x + w; gx += 16) { c.beginPath(); c.arc(gx + 8, y + h - 36, 8, 0, Math.PI); c.fill(); } }
+      if (dark) {
+        // a string of glowing party lights
+        for (const ly of [y + 40, y + 120]) {
+          c.strokeStyle = 'rgba(200,200,220,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, ly);
+          for (let gx = 0; gx <= w; gx += 8) c.lineTo(x + gx, ly + Math.sin(gx / 40) * 8); c.stroke();
+          const bc = ['255,120,140', '120,190,255', '255,220,90', '140,230,140'];
+          for (let gx = 12, i = 0; gx < w; gx += 24, i++) { const bx = x + gx, by = ly + Math.sin(gx / 40) * 8 + 4, g2 = c.createRadialGradient(bx, by, 0, bx, by, 12); g2.addColorStop(0, `rgba(${bc[i % 4]},.45)`); g2.addColorStop(1, `rgba(${bc[i % 4]},0)`); c.fillStyle = g2; c.fillRect(bx - 12, by - 12, 24, 24); c.fillStyle = `rgb(${bc[i % 4]})`; c.beginPath(); c.ellipse(bx, by, 2.4, 3.4, 0, 0, 7); c.fill(); }
+        }
+      }
     } else if (SNOW.includes(st)) {
       // a pale winter sky, then a touch for each place
       const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(150,185,225,.35)'); g.addColorStop(1, 'rgba(255,255,255,.4)'); c.fillStyle = g; c.fillRect(x, y, w, h);
@@ -4336,7 +4604,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
     for (const d of list) {
       const x = r.px + d[1] * T, y = r.py + d[2] * T;
-      const ink = ['lamp', 'glitter', 'archive', 'dome', 'vault', 'rocket', 'drain', 'pipes', ...NIGHT].includes(r.paper) ? 'rgba(255,236,190,.8)' : COL.note;
+      const ink = ['lamp', 'glitter', 'archive', 'dome', 'vault', 'rocket', 'drain', 'pipes', 'lights', ...NIGHT].includes(r.paper) ? 'rgba(255,236,190,.8)' : COL.note;
       c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 0.9;
       if (d[0] === 'note') { c.font = '400 8.4px Kalam, "Comic Sans MS", cursive'; c.textBaseline = 'alphabetic'; c.fillText(d[3], x, y + 8); }
       else if (d[0] === 'arrow') {
@@ -4427,6 +4695,20 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
           c.fillStyle = pc[i % pc.length]; c.beginPath(); c.arc(px2, py2 + 6, 2.6, 0, 7); c.fill();
           c.strokeStyle = 'rgba(46,45,53,.6)'; c.lineWidth = 0.7; c.stroke();
         }
+      } else if (d[0] === 'gift') {
+        const gc = ['rgba(226,85,75,.75)', 'rgba(63,123,224,.75)', 'rgba(79,191,90,.75)'][Math.floor(x / 31) % 3];
+        c.fillStyle = gc; c.fillRect(x, y, 12, 10); c.fillStyle = 'rgba(255,226,122,.95)'; c.fillRect(x + 5, y, 2, 10); c.fillRect(x, y + 4, 12, 2);
+        c.strokeStyle = 'rgba(255,226,122,.95)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x + 4, y - 1.5, 2.2, 1.4, -0.4, 0, 7); c.ellipse(x + 8, y - 1.5, 2.2, 1.4, 0.4, 0, 7); c.stroke();
+      } else if (d[0] === 'pinata') {
+        // a striped donkey piñata hanging on a string
+        c.strokeStyle = 'rgba(46,45,53,.5)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x + 1, r.py); c.lineTo(x + 1, y - 6); c.stroke();
+        const pc = ['#ff8cc6', '#7fc6ff', '#ffd54a', '#9be38f'];
+        for (let i = 0; i < 4; i++) { c.fillStyle = pc[i]; c.fillRect(x - 8, y - 6 + i * 3, 18, 3); }
+        c.strokeStyle = 'rgba(46,45,53,.7)'; c.strokeRect(x - 8, y - 6, 18, 12);
+        c.fillStyle = pc[0]; c.fillRect(x + 8, y - 13, 6, 9); c.strokeRect(x + 8, y - 13, 6, 9);
+        c.fillStyle = pc[2]; c.fillRect(x + 8, y - 17, 2, 4); c.fillRect(x + 12, y - 17, 2, 4);
+        c.fillStyle = pc[1]; for (const lx of [x - 7, x - 3, x + 3, x + 7]) c.fillRect(lx, y + 6, 2.4, 6);
+        c.fillStyle = 'rgba(46,45,53,.8)'; c.fillRect(x + 11.5, y - 10.5, 1, 1);
       } else if (d[0] === 'snowman') {
         // a little snowman standing on the ground at x, y
         for (const [oy, rd] of [[-9, 9], [-24, 7], [-35, 5]]) { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(x, y + oy, rd, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,110,140,.55)'; c.lineWidth = 0.8; c.stroke(); }
@@ -4583,6 +4865,18 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
         }
         continue;
       }
+      if (theme().spikes === 'candles') {
+        // lit birthday candles
+        const cc = ['#ff8cc6', '#7fc6ff', '#ffd54a'];
+        for (let i = 0; i < 3; i++) {
+          const cx = x + 3 + i * 5;
+          c.fillStyle = cc[(tx + i) % 3]; c.fillRect(cx - 1.4, y + 7, 2.8, 9); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.strokeRect(cx - 1.4, y + 7, 2.8, 9);
+          c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(cx - 1.4, y + 10); c.lineTo(cx + 1.4, y + 9); c.moveTo(cx - 1.4, y + 13); c.lineTo(cx + 1.4, y + 12); c.stroke();
+          c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(cx, y + 1.6); c.quadraticCurveTo(cx + 2.1, y + 4.8, cx, y + 6.6); c.quadraticCurveTo(cx - 2.1, y + 4.8, cx, y + 1.6); c.fill();
+          c.fillStyle = '#fff3a0'; c.beginPath(); c.arc(cx, y + 5.2, 0.8, 0, 7); c.fill();
+        }
+        continue;
+      }
       if (theme().spikes === 'holly') {
         // prickly holly leaves with red berries, poking out of the snow
         for (const [lx, ang] of [[x + 4.5, -0.5], [x + 11.5, 0.5]]) {
@@ -4640,6 +4934,22 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     const W = world.W, tl = world.tiles, at = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= world.H) ? 1 : tl[ty * W + tx];
     for (let ty = r.y0; ty < r.y0 + r.th; ty++) for (let tx = r.x0; tx < r.x0 + r.tw; tx++) {
       if (at(tx, ty) !== 8) continue;
+      if (theme().gloss === 'party') {
+        // shiny striped party plastic
+        const x = tx * T, y = ty * T, col = ['#ff9fcf', '#8fcfff', '#ffd95e', '#a6e79a'][(tx + ty * 2) & 3];
+        c.fillStyle = col; c.fillRect(x, y, T, T);
+        c.save(); c.beginPath(); c.rect(x, y, T, T); c.clip();
+        c.fillStyle = 'rgba(255,255,255,.4)'; for (let k = -T; k < T; k += 8) { c.beginPath(); c.moveTo(x + k, y + T); c.lineTo(x + k + 3.5, y + T); c.lineTo(x + k + 3.5 + T, y); c.lineTo(x + k + T, y); c.closePath(); c.fill(); }
+        c.restore();
+        c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + 3, y + 3); c.lineTo(x + 3, y + 8); c.stroke();
+        c.strokeStyle = COL.graphite; c.lineWidth = 1.4; c.beginPath();
+        if (at(tx, ty - 1) !== 8) { c.moveTo(x, y + 0.7); c.lineTo(x + T, y + 0.7); }
+        if (at(tx, ty + 1) !== 8) { c.moveTo(x, y + T - 0.7); c.lineTo(x + T, y + T - 0.7); }
+        if (at(tx - 1, ty) !== 8) { c.moveTo(x + 0.7, y); c.lineTo(x + 0.7, y + T); }
+        if (at(tx + 1, ty) !== 8) { c.moveTo(x + T - 0.7, y); c.lineTo(x + T - 0.7, y + T); }
+        c.stroke();
+        continue;
+      }
       if (theme().gloss === 'toy') {
         // shiny plastic toy bricks, with studs on top
         const x = tx * T, y = ty * T, cols = [['#e2554b', '#a8322a'], ['#f2c230', '#b88a10'], ['#3f7be0', '#2a529c'], ['#4bb36a', '#2f7a46']], [col, dk] = cols[((tx >> 1) + ty * 3) & 3];
@@ -4864,6 +5174,12 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(7, 0.2); c.lineTo(7, 1.6); c.moveTo(7, 6.4); c.lineTo(7, 12); c.arc(5.6, 12, 1.4, 0, Math.PI); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.7; c.beginPath(); c.arc(7, 6.4, 4.4, Math.PI * 1.15, Math.PI * 1.5); c.stroke();
+    } else if (pw === 'balloon') {
+      // a red party balloon on a string
+      c.fillStyle = '#e2554b'; c.beginPath(); c.ellipse(7, 5.6, 4.6, 5.4, 0, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(6, 12); c.lineTo(7, 11); c.lineTo(8, 12); c.closePath(); c.fill(); c.stroke();
+      c.lineWidth = 0.7; c.beginPath(); c.moveTo(7, 12); c.quadraticCurveTo(5, 13, 7.5, 14); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(5.4, 3.6, 1.1, 1.8, -0.4, 0, 7); c.fill();
     } else if (pw === 'mittens') {
       // a pair of red mittens
       for (const [ox, rot, th] of [[4.3, -0.25, -3], [9.7, 0.25, 3]]) {
@@ -5114,6 +5430,42 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.beginPath(); c.moveTo(cx - 3, e.y + e.h - 0.5); c.lineTo(cx + 3, e.y + e.h - 0.5); c.stroke();
     }
   }
+  function drawConfetti(c, camX, camY, VW, VH, frame) {
+    // confetti drifting down through the party
+    const cols = ['#e2554b', '#3f7be0', '#f2c230', '#4bb36a', '#9b6ef0', '#ff8cc6'];
+    world.rooms.forEach((r, ri) => {
+      if (r.px >= camX + VW || r.px + r.pw <= camX || r.py >= camY + VH || r.py + r.ph <= camY) return;
+      const rr = mulberry(ri * 577 + 11), n = Math.round(r.pw * r.ph / 3600);
+      for (let i = 0; i < n; i++) {
+        const bx = rr() * r.pw, sp = 0.18 + rr() * 0.25, ph = rr() * r.ph, sw = rr() * 6.28;
+        const fy = r.py + ((ph + frame * sp) % r.ph), fx = r.px + bx + Math.sin(frame * 0.03 + sw) * 8, rot = frame * 0.05 + sw;
+        c.save(); c.translate(fx, fy); c.rotate(rot); c.globalAlpha = 0.8; c.fillStyle = cols[i % cols.length]; c.fillRect(-1.6, -0.8, 3.2, 1.6); c.restore();
+      }
+    });
+  }
+  function drawPartyEnemy(c, e, frame) {
+    const f = e.type === 'crawl' ? (e.vx > 0 ? 1 : -1) : (Math.sin(e.t * 0.05) > 0 ? 1 : -1);
+    if (e.type === 'crawl') {
+      // a wobbly green jelly, filling its 12x8 box
+      const cx = e.x + e.w / 2, by = e.y + e.h, wob = Math.sin(frame * 0.3) * 0.8;
+      c.fillStyle = 'rgba(90,200,110,.92)'; c.beginPath(); c.moveTo(e.x, by); c.lineTo(e.x + 1 - wob, e.y + 2); c.quadraticCurveTo(cx, e.y - 1 + wob, e.x + e.w - 1 + wob, e.y + 2); c.lineTo(e.x + e.w, by); c.closePath(); c.fill();
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(e.x + 2.5, e.y + 3.5); c.lineTo(e.x + 2.5, by - 2); c.stroke();
+      const fx = cx + f * 1.5;
+      c.fillStyle = COL.graphite; c.fillRect(fx - 1.8, e.y + 3.4, 1, 1.4); c.fillRect(fx + 0.8, e.y + 3.4, 1, 1.4);
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.arc(fx, e.y + 5.4, 1.2, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+    } else {
+      // a wrapped candy, twirling, inside its 10x10 box
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = Math.sin(frame * 0.1) * 0.6;
+      c.save(); c.translate(cx, cy); c.rotate(a);
+      c.fillStyle = '#ff8cc6'; c.strokeStyle = COL.graphite; c.lineWidth = 0.6;
+      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 2.6, 0); c.lineTo(sd * 5, -2.4); c.lineTo(sd * 5, 2.4); c.closePath(); c.fill(); c.stroke(); }
+      c.beginPath(); c.ellipse(0, 0, 3, 2.7, 0, 0, 7); c.fill(); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-1.8, -1.8); c.lineTo(0, 2.2); c.moveTo(0.4, -2.4); c.lineTo(2, 1.4); c.stroke();
+      c.restore();
+      c.fillStyle = COL.graphite; c.fillRect(cx - 1.3 + f * 0.3, cy - 0.7, 0.8, 0.9); c.fillRect(cx + 0.5 + f * 0.3, cy - 0.7, 0.8, 0.9);
+    }
+  }
   function drawSnow(c, camX, camY, VW, VH, frame) {
     // snow drifting down outdoors
     world.rooms.forEach((r, ri) => {
@@ -5350,6 +5702,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (theme().enemy === 'bath') { drawBathEnemy(c, e, frame); return; }
     if (theme().enemy === 'attic') { drawAtticEnemy(c, e, frame); return; }
     if (theme().enemy === 'snow') { drawSnowEnemy(c, e, frame); return; }
+    if (theme().enemy === 'party') { drawPartyEnemy(c, e, frame); return; }
     const f = e.type === 'crawl' ? (e.vx > 0 ? 1 : -1) : (Math.sin(e.t * 0.05) > 0 ? 1 : -1);
     if (e.type === 'crawl') {
       c.fillStyle = COL.bug; c.fillRect(e.x, e.y, e.w, e.h);
@@ -5433,6 +5786,15 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
         c.fillStyle = 'rgba(240,226,170,.95)'; c.fillRect(-2.2, -4.5, 4.4, 9);
         c.strokeStyle = 'rgba(120,100,50,.7)'; c.lineWidth = 0.6; c.strokeRect(-2.2, -4.5, 4.4, 9);
       }
+      c.restore();
+    }
+    if (s.powers.balloon && (theme().confetti || p.float)) {
+      // the balloon, shrinking as its puff runs out
+      const k = 0.55 + 0.45 * Math.max(0, p.air) / PH.FLOAT_T, bx = p.x + p.w / 2 - p.face * 3, by = p.y - 11 - (p.float ? 2 : 0) + (REDUCED ? 0 : Math.sin(frame * 0.08) * 0.8);
+      c.save(); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.moveTo(p.x + p.w / 2, p.y + 4); c.quadraticCurveTo(bx + 2, by + 9, bx, by + 6.5 * k); c.stroke();
+      c.fillStyle = '#e2554b'; c.beginPath(); c.ellipse(bx, by, 5 * k, 6.5 * k, 0, 0, 7); c.fill(); c.lineWidth = 0.8; c.stroke();
+      c.beginPath(); c.moveTo(bx - 1.2, by + 6.5 * k + 1.4); c.lineTo(bx, by + 6.5 * k); c.lineTo(bx + 1.2, by + 6.5 * k + 1.4); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(bx - 1.6 * k, by - 2.4 * k, 1.2 * k, 2 * k, -0.4, 0, 7); c.fill();
       c.restore();
     }
     if (s.powers.flashlight && theme().dark && !p.swim) {
@@ -5579,7 +5941,8 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     counter: 'coldsnap', toaster: 'coldsnap', door: 'coldsnap', crisper: 'coldsnap', cereal: 'coldsnap', spice: 'coldsnap', freezer: 'under', icetray: 'under', fridgetop: 'breeze', jars: 'breeze',
     bathmat: 'bubbles', basin: 'bubbles', medicine: 'bubbles', towels: 'bubbles', window: 'bubbles', shower: 'bubbles', tub: 'bubbles', drain: 'under', pipes: 'under', hamper: 'quiet',
     hatch: 'dusty', boxes: 'dusty', rafters: 'dusty', trunk: 'dusty', roundwin: 'dusty', chimney: 'under', wardrobe: 'dusty', cobwebs: 'dusty', horse: 'dusty', oldlamp: 'dusty',
-    snowdoor: 'snowday', icepond: 'snowday', sled: 'snowday', pines: 'snowday', snowman: 'snowday', fort: 'snowday', icicles: 'coldsnap', summit: 'snowday', igloo: 'snowday', glacier: 'snowday' };
+    snowdoor: 'snowday', icepond: 'snowday', sled: 'snowday', pines: 'snowday', snowman: 'snowday', fort: 'snowday', icicles: 'coldsnap', summit: 'snowday', igloo: 'snowday', glacier: 'snowday',
+    partyhall: 'party', presents: 'party', cake: 'party', games: 'party', balloons: 'party', pinata: 'party', streamers: 'party', curtains: 'breeze', lights: 'breeze', ceiling: 'breeze' };
   const roomMusic = () => { if (s && world.rooms[s.room]) Music.want(MUSIC_OF[world.rooms[s.room].id]); };
   const SFX = (function () {
     let ac = null, out = null, nb = null;
@@ -5636,6 +5999,8 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       walljump() { noise(0.05, 0.12, 900, 1); },
       glide() { noise(0.35, 0.08, 700, 0.8, 1600); },
       splash() { noise(0.18, 0.2, 500, 0.9, 1400); tone(520, 880, 0.12, 'triangle', 0.06); },
+      float() { tone(380, 900, 0.28, 'sine', 0.05); noise(0.2, 0.05, 1800, 1, 2600); },
+      deflate() { tone(720, 170, 0.36, 'sawtooth', 0.03); },
       dive() { noise(0.24, 0.24, 900, 0.8, 260); tone(620, 230, 0.18, 'sine', 0.06); },
       surface() { noise(0.16, 0.2, 380, 0.9, 1700); tone(300, 760, 0.12, 'sine', 0.05); },
       bubble() { tone(700 + Math.random() * 500, 1500 + Math.random() * 600, 0.05, 'sine', 0.025); },
@@ -5874,6 +6239,8 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       case 'walljump': SFX.play('walljump'); burst(e.data > 0 ? p.x + p.w : p.x, p.y + 10, 6, { cols: ['#b9b5aa'], sp: 0.9, g: 0.02, life: 16 }); break;
       case 'glide': SFX.play('glide'); break;
       case 'zip': SFX.play('zip'); break;
+      case 'float': SFX.play('float'); break;
+      case 'deflate': SFX.play('deflate'); burst(cx, p.y - 10, 6, { cols: ['#e2554b', '#ffffff'], kind: 'spark', size: 1.4, sp: 0.8, g: 0, life: 16 }); break;
       case 'dive': SFX.play('dive'); burst(cx, p.y + 2, 10, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.4, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 22 }); break;
       case 'surface': SFX.play('surface'); burst(cx, fy, 12, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.6, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 24 }); break;
       case 'drop': SFX.play('land'); burst(cx, fy, 4, { cols: ['#b9b5aa'], sp: 0.6, a0: 0, spread: Math.PI, g: 0.04, life: 12 }); break;
@@ -5915,6 +6282,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (theme().fireflies && !REDUCED) drawFireflies(c, camX, camY, VW, VH, frame);
     if (theme().dust && !REDUCED) drawDust(c, camX, camY, VW, VH, frame);
     if (theme().snowfall && !REDUCED) drawSnow(c, camX, camY, VW, VH, frame);
+    if (theme().confetti && !REDUCED) drawConfetti(c, camX, camY, VW, VH, frame);
     for (const e of world.ents) {
       if (e.x > camX + VW + 16 || e.x + e.w < camX - 16 || e.y > camY + VH + 16 || e.y + e.h < camY - 16) continue;
       if (e.k === 'scrap' && !s.got.has('s' + e.id)) drawScrapItem(c, e, frame);
@@ -5986,6 +6354,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (here('card')) items.push(['← →', 'into a door: travel', P.card]);
     if (here('spring')) items.push(['Space ×3', 'bounce higher', P.spring]);
     if (here('snorkel')) items.push(['Space / ↓', 'in water: swim', P.snorkel]);
+    if (here('balloon')) items.push(['Hold Space', 'in midair: float up', P.balloon]);
     items.push(['Esc', 'pause & map', true]);
     $('keys').innerHTML = items.map(([k, l, on]) => `<span class="${on ? '' : 'dim'}"><kbd>${k}</kbd>${on ? l : '???'}</span>`).join('');
   }
@@ -6016,6 +6385,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     flip: { name: 'Page Flip', how: 'Flip to the back of the page. Blue ink blocks are solid on the front, red pencil blocks are solid on the back. You can flip in midair.', kb: 'Press F to flip.', touch: 'Tap Flip.' },
     tape: { name: 'Sticky Tape', how: 'Push against a wall while you are in the air and you stick to it, sliding down slowly. Keep holding toward the wall and press jump to hop up it. Push away and jump to leap off. Tape will not stick to shiny plastic.', kb: 'Hold ← or → into a wall, then press Space to climb.', touch: 'Hold the arrow toward a wall, then tap Jump to climb.' },
     brush: { name: 'The Paintbrush', how: 'Walk into a paint pot to paint yourself its color. Then you can walk straight through wet paint walls of that same color. Walls of the other colors stay solid, so think about which pot to visit next.', kb: 'Walk into a paint pot to change color.', touch: 'Walk into a paint pot to change color.' },
+    balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up. Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
     snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
@@ -6079,6 +6449,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       ...(toolSeen('tape') ? [[P.tape, 'Climb a wall', t ? 'hold the arrow into a wall, tap Jump' : 'hold ← or → into a wall, press Space']] : []),
       ...(toolSeen('plane') ? [[P.plane, 'Glide', 'hold jump while you fall']] : []),
       ...(toolSeen('brush') ? [[P.brush, 'Paint', 'walk into a paint pot, then through walls of that color']] : []),
+      ...(toolSeen('balloon') ? [[P.balloon, 'Float up', t ? 'jump, then keep holding Jump' : 'jump, then keep holding Space']] : []),
       ...(toolSeen('mittens') ? [[P.mittens, 'Climb ice', t ? 'hold the arrow into an ice wall, tap Jump' : 'hold ← or → into an ice wall, press Space']] : []),
       ...(toolSeen('flashlight') ? [[P.flashlight, 'Flashlight', 'always on: shadows melt away in its light, shadow floors too']] : []),
       ...(toolSeen('snorkel') ? [[P.snorkel, 'Swim', t ? 'in water, hold Jump to swim up and ↓ to dive' : 'in water, hold Space to swim up and ↓ to dive']] : []),

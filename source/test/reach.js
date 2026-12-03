@@ -53,6 +53,10 @@ const STAGE_SETS = {
     { name: 'tools from worlds 1-9', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'mittens'] },
     { name: '+mittens', powers: { mittens: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
+  11: [
+    { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'balloon'] },
+    { name: '+balloon', powers: { balloon: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+  ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
     { name: '+library card', powers: { card: 1 }, expect: ['s1', 's3', 's4', 's6', 's7', 's9', 's10', 's11'] },
@@ -174,6 +178,15 @@ function scripts(P) {
       out.push({ dir: d1, swim: { d1, v1, t1, d2, v2 } });
     }
   }
+  if (P.balloon) {
+    // jump and keep holding: the balloon floats you up once you stop rising; let go after fh ticks, steer from aAt
+    for (const dir of [-1, 0, 1]) for (const fh of [40, 70, 100, 130]) for (const adir of [-1, 0, 1]) for (const aAt of [0, 30, 60, 100, 140]) {
+      if (adir === dir && aAt > 0) continue;
+      out.push({ dir, pre: 0, jump: 1, jh: fh, adir, aAt });
+    }
+    // float, then draw a line and jump off it
+    if (P.pencil) for (const dir of [-1, 0, 1]) for (const fh of [70, 130]) for (const dir2 of [-1, 0, 1]) out.push({ dir, pre: 0, jump: 1, jh: fh, adir: dir, aAt: 0, pen: fh + 4, j2: 1, dir2, jh2: 99 });
+  }
   if (P.spring) {
     // bounce nb times in a row (jumping the moment you land), then steer, maybe draw and jump off the line
     for (const nb of [1, 2]) for (const dir of [0, -1, 1]) for (const fdir of [-1, 0, 1]) for (const aAt of [0, 14, 24]) for (const pen of [-1, 18, 28]) {
@@ -203,7 +216,7 @@ function setup(s, st) {
   Object.assign(p, { x: st.x, y: st.y, vx: 0, vy: 0, face: 1, onGround: true, gk: 'tile', coyote: 6, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0, hp: 4, inv: 0, kb: 0, safeX: st.x, safeY: st.y, landT: 0,
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: st.color || 0,
-    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false });
+    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
   if (st.bolt) { p.onGround = false; p.coyote = 0; }
   s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
   s.room = world.cellRoom[Math.floor((st.y + 7) / (C.RH * T)) * world.GW + Math.floor((st.x + 6) / (C.RW * T))];

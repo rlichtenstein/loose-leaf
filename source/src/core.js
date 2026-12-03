@@ -23,12 +23,14 @@ const PH = {
   RAIN_V: 2.6,
   // snorkel: swimming
   SWIM_RUN: 1.2, SWIM_ACC: 0.12, SWIM_UP: 0.28, SWIM_UPMAX: 2.4, SWIM_DOWN: 0.22, SWIM_DOWNMAX: 2.6, SWIM_G: 0.06, SWIM_SINK: 0.8, SWIM_EXIT: 4.6,
+  // balloon: float straight up while you hold jump, for FLOAT_T ticks per landing
+  FLOAT_V: 1.8, FLOAT_ACC: 0.22, FLOAT_T: 100, FLOAT_RUN: 0.9,
 };
 const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16 };
 const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
-const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens' };
+const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon' };
 const ALL_POWERS = ['erase', 'pencil', 'dash', 'flip', 'tape', 'plane', 'brush', 'magnet', 'card', 'spring', 'umbrella', 'snorkel', 'flashlight', 'mittens', 'balloon', 'boots'];
 
 /* Map legend
@@ -1652,6 +1654,163 @@ const ROOMS10 = [
   ] },
 ];
 
+/* World 11: Birthday Party.  The balloon (7): hold jump in the air to float straight up until its puff runs out;
+   it fills again when you land on solid ground.  G = shiny gloss, so the tall chutes need the balloon. */
+const ROOMS11 = [
+  { id: 'partyhall', name: "The Party", paper: 'partyhall', cx: 1, cy: 2, cw: 1, ch: 1, map: [
+    '##############..==##',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#.............====.#',
+    '#....*.............#',
+    '...####.......====..',
+    '.@.####..k..........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'presents', name: "Pile of Presents", paper: 'presents', cx: 0, cy: 2, cw: 1, ch: 1, map: [
+    '###==..#############',
+    '#..................#',
+    '#..====............#',
+    '#..................#',
+    '#..====.....*......#',
+    '#..........###.....#',
+    '#..====....###.....#',
+    '#.........#####....#',
+    '#..====...#####.....',
+    '#.......#########...',
+    '####################',
+    '####################',
+  ] },
+  { id: 'cake', name: "The Cake Table", paper: 'cake', cx: 2, cy: 2, cw: 1, ch: 1, map: [
+    '#####==..###########',
+    '#..................#',
+    '#....====..........#',
+    '#............*.....#',
+    '#....====...###....#',
+    '#..........#####...#',
+    '#....====..#####...#',
+    '#.........#######..#',
+    '.....====.#######...',
+    '..........#######...',
+    '####################',
+    '####################',
+  ] },
+  { id: 'games', name: "Party Games", paper: 'games', cx: 3, cy: 2, cw: 1, ch: 1, map: [
+    '####====############',
+    '#..................#',
+    '#...====...........#',
+    '#..................#',
+    '#...====...........#',
+    '#..............*...#',
+    '#...====......###..#',
+    '#..................#',
+    '....====...====....#',
+    '...........^^...c..#',
+    '####################',
+    '####################',
+  ] },
+  { id: 'balloons', name: "Balloon Bunch", paper: 'balloons', cx: 0, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#.........7........#',
+    '#.......####.......#',
+    '#...........====...#',
+    '#..................#',
+    '#......====........#',
+    '#..................#',
+    '#...........====....',
+    '#.........c.........',
+    '###....#############',
+    '###....#############',
+  ] },
+  { id: 'pinata', name: "The Piñata", paper: 'pinata', cx: 1, cy: 1, cw: 1, ch: 1, map: [
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '....................',
+    '....c...k...........',
+    '##############....##',
+    '##############....##',
+  ] },
+  { id: 'streamers', name: "Streamers", paper: 'streamers', cx: 2, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#...h..............#',
+    '#..................#',
+    '#.....====.........#',
+    '#..................#',
+    '#..========....##..#',
+    '#..................#',
+    '.............o......',
+    '....................',
+    '#####....###########',
+    '#####....###########',
+  ] },
+  { id: 'curtains', name: "The Tall Window", paper: 'curtains', cx: 3, cy: 0, cw: 1, ch: 2, map: [
+    '####################',
+    '#..................#',
+    '#...*..............#',
+    '#..####............#',
+    '#.........====.....#',
+    '#..................#',
+    '#.....====.....*...#',
+    '#..............#####',
+    '..........====.....#',
+    '...k...............#',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '#..................G',
+    '#..................G',
+    '...................G',
+    '..........k........G',
+    '####....###########G',
+    '####....###########G',
+  ] },
+  { id: 'lights', name: "String Lights", paper: 'lights', cx: 2, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#..*.......*....*..#',
+    '#.####....###..###.#',
+    '#..................#',
+    '#.......h..........#',
+    '#.............o....#',
+    '#..................#',
+    '#..................#',
+    '....................',
+    '.........^^.........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'ceiling', name: "Up by the Ceiling", paper: 'ceiling', cx: 0, cy: 0, cw: 2, ch: 1, map: [
+    '########################################',
+    '#......................................#',
+    '#..*...............................*...#',
+    '#.####...........................#####.#',
+    '#...........................h..........#',
+    '#.....................*................#',
+    '#..........====.....####...............#',
+    '#......................................#',
+    '#...======..............................',
+    '#...........^^^....................k....',
+    '###########################G...G########',
+    '###########################G...G########',
+  ] },
+];
+
 const WORLDS = [
   { id: 'sketchbook', name: 'The Sketchbook', rooms: ROOMS },
   { id: 'desk', name: 'The Desk', rooms: ROOMS2 },
@@ -1663,6 +1822,7 @@ const WORLDS = [
   { id: 'bath', name: 'Bath Time', rooms: ROOMS8 },
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
+  { id: 'party', name: 'Birthday Party', rooms: ROOMS11 },
 ];
 
 function buildWorld(rooms) {
@@ -1715,7 +1875,7 @@ function buildWorld(rooms) {
 function newPlayer() {
   return { x: 0, y: 0, w: PH.PW, h: PH.PHT, vx: 0, vy: 0, face: 1, onGround: false, gk: '', coyote: 0, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashDir: 1, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0,
-    wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: 0,
+    wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, float: false, air: PH.FLOAT_T, color: 0,
     zipB: null, hangB: null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, soaked: false, swim: false,
     hp: PH.MAXHP, maxHp: PH.MAXHP, inv: 0, kb: 0, safeX: 0, safeY: 0, landT: 0 };
 }
@@ -1764,7 +1924,7 @@ function respawn(s) {
   if (s.book >= 0) { const b = w.ents.find(e => e.k === 'book' && e.id === s.book); if (b) sp = { x: b.sx, y: b.sy }; }
   p.x = sp.x; p.y = sp.y; p.vx = p.vy = 0; p.hp = p.maxHp; p.dashT = 0; p.eraseT = 0; p.inv = 0; p.kb = 0;
   p.safeX = p.x; p.safeY = p.y; p.onGround = false; p.jumpBuf = 0; p.pencil = true; p.airDash = true;
-  p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.color = 0;
+  p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.float = false; p.air = PH.FLOAT_T; p.color = 0;
   p.zipB = null; p.hangB = null; p.zipT = 0; p.boltCD = 0; p.lastBolt = null; p.doorLock = null; p.bounce = 0; p.groundT = 99; p.bounceOK = false; p.swim = false;
   // never respawn inside a layer block
   if (overlapsCode(s, p.x, p.y, p.w, p.h, s.layer === 0 ? TL.LA : TL.LB)) s.layer = 1 - s.layer;
@@ -2084,6 +2244,9 @@ function step(s, inp) {
   else if (swim) {
     const target = steer * PH.SWIM_RUN;
     if (p.vx < target) p.vx = Math.min(target, p.vx + PH.SWIM_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.SWIM_ACC);
+  } else if (p.float) {
+    const target = steer * PH.FLOAT_RUN;
+    if (p.vx < target) p.vx = Math.min(target, p.vx + PH.AIRACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.AIRACC);
   } else if (p.glide) {
     const target = steer * PH.GLIDE_RUN;
     if (p.vx < target) p.vx = Math.min(target, p.vx + PH.GLIDE_ACC); else if (p.vx > target) p.vx = Math.max(target, p.vx - PH.GLIDE_ACC * 0.5);
@@ -2118,9 +2281,15 @@ function step(s, inp) {
     ev(s, 'draw');
   }
 
+  // balloon: hold jump in the air once you stop rising and it floats you straight up, until its puff runs out
+  const wasFloat = p.float;
+  p.float = !!s.powers.balloon && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && p.air > 0 && (p.float || p.vy >= 0);
+  if (p.float) p.air--;
+  if (p.float && !wasFloat) ev(s, 'float');
+  if (!p.float && wasFloat && p.air <= 0) ev(s, 'deflate');
   // paper airplane: hold jump while falling to glide
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
@@ -2133,6 +2302,7 @@ function step(s, inp) {
     else p.vy = p.vy < PH.SWIM_SINK ? Math.min(p.vy + PH.SWIM_G, PH.SWIM_SINK) : Math.max(p.vy - 0.3, PH.SWIM_SINK);
     p.jumpBuf = 0; p.jumpHeld = false; p.coyote = 0;
   }
+  else if (p.float) { p.vy = Math.max(p.vy - PH.FLOAT_ACC, -PH.FLOAT_V); p.jumpHeld = false; }
   else if (p.wallDir) p.vy = Math.min(p.vy + PH.G, PH.CLING_SLIDE);
   else if (p.glide) p.vy = windy ? Math.max(p.vy - PH.WIND_LIFT, -PH.WIND_MAX) : Math.min(p.vy + PH.GLIDE_G, PH.GLIDE_FALL);
   else {
@@ -2158,9 +2328,9 @@ function step(s, inp) {
   if (p.onGround) {
     p.groundT = wasGround ? p.groundT + 1 : 0;
     if (p.groundT > PH.BOUNCE_WIN) p.bounce = 0;
-    p.coyote = PH.COYOTE; p.wallDir = 0; p.glide = false; p.kickT = 0;
+    p.coyote = PH.COYOTE; p.wallDir = 0; p.glide = false; p.float = false; p.kickT = 0;
     if (p.dashT === 0) p.airDash = true;
-    if (p.gk === 'tile') p.pencil = true;
+    if (p.gk === 'tile') { p.pencil = true; p.air = PH.FLOAT_T; }
     if (!wasGround) { ev(s, 'land'); p.landT = 8; }
   } else { if (wasGround && p.vy >= 0) p.bounceOK = false; if (p.coyote > 0) p.coyote--; }
   if (p.dashT > 0 && --p.dashT === 0) p.vx = p.dashDir * PH.RUN;
