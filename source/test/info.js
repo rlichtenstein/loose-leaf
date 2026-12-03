@@ -1,7 +1,7 @@
 // Room summary for one world: every scrap and tool with its room, plus any mismatched openings between rooms.
 // Usage: WORLD=n node test/info.js
 const C = require('../src/core.js');
-const wi = Number(process.env.WORLD || 1) - 1, W = C.WORLDS[wi], w = C.buildWorld(W.rooms), T = 16;
+const wi = Number(process.env.WORLD || 1) - 1, W = C.WORLDS[wi], w = C.buildWorld(W.rooms, W), T = 16;
 console.log(`World ${wi + 1} ${W.name}: ${w.W}x${w.H} tiles, ${w.scrapN} scraps, ${w.bookN} bookmarks, ${w.bolts.length} bolts, ${w.doors.length} doors`);
 for (const e of w.ents.filter(e => e.k === 'scrap' || e.k === 'power')) { const r = w.rooms[e.room]; console.log('  ', (e.k === 'scrap' ? 's' + e.id : e.pw).padEnd(10), r.id.padEnd(10), 'col', Math.floor(e.x / T) - r.x0, 'row', Math.floor(e.y / T) - r.y0); }
 const solid = new Set([1, 8, 13]), at = (x, y) => w.tiles[y * w.W + x];

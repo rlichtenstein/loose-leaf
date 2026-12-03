@@ -4,7 +4,7 @@ const C = require('../src/core.js');
 const { T } = C;
 
 const WIDX = Number(process.env.WORLD || 1);
-const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms);
+const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms, C.WORLDS[WIDX - 1]);
 // checker world: same tiles, no pickups/enemies inside the engine (we detect items ourselves)
 // paint pots stay live in the engine, since dipping into one changes what is solid
 const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot')), ents: world.ents });
@@ -57,6 +57,10 @@ const STAGE_SETS = {
     { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'balloon'] },
     { name: '+balloon', powers: { balloon: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
+  12: [
+    { name: 'tools from worlds 1-11', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1, balloon: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'boots'] },
+    { name: '+moon boots', powers: { boots: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+  ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
     { name: '+library card', powers: { card: 1 }, expect: ['s1', 's3', 's4', 's6', 's7', 's9', 's10', 's11'] },
@@ -81,8 +85,9 @@ function segmentsFor(s, layer, color) {
     for (let tx = 0; tx <= W; tx++) {
       let ok = false;
       if (tx < W) {
-        const c = C.tileAt(s, tx, ty), g = C.tileAt(s, tx, ty + 1);
-        ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && (C.solidCode(s, g) || g === C.TL.ONEWAY);
+        const c = C.tileAt(s, tx, ty);
+        if (world.noAir && layer === 1) { const g = ty > 0 ? C.tileAt(s, tx, ty - 1) : 1; ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && C.solidCode(s, g); } // standing on a ceiling
+        else { const g = C.tileAt(s, tx, ty + 1); ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && (C.solidCode(s, g) || g === C.TL.ONEWAY); }
       }
       if (ok) { if (!run) run = { ty, a: tx, b: tx, layer, color: color || 0 }; else run.b = tx; }
       else if (run) { const id = segs.length; segs.push(run); for (let x = run.a; x <= run.b; x++) map[ty * W + x] = id; run = null; }
@@ -92,13 +97,13 @@ function segmentsFor(s, layer, color) {
 }
 
 function starts(s, seg) {
-  const y = (seg.ty + 1) * T - 14, out = [];
+  const y = world.noAir && seg.layer === 1 ? seg.ty * T : (seg.ty + 1) * T - 14, out = [];
   const L = seg.a * T, R = (seg.b + 1) * T;
   const cand = [L - 11, L, R - 12, R - 1];
   for (let x = L + 8; x < R - 12; x += 24) cand.push(x);
   for (const x of cand) {
     if (C.rectSolid(s, x, y, 12, 14)) continue;
-    if (C.overlapsCode(s, x, y, 12, 14, C.TL.SPIKE)) continue;
+    if (C.overlapsCode(s, x, y, 12, 14, C.TL.SPIKE) || C.overlapsCode(s, x, y, 12, 14, C.TL.SPIKEDN)) continue;
     out.push({ x, y });
   }
   return out;
@@ -177,6 +182,10 @@ function scripts(P) {
       if (t1 === 110 && v1 === 0) continue;
       out.push({ dir: d1, swim: { d1, v1, t1, d2, v2 } });
     }
+  }
+  if (P.boots) {
+    // walk, flip gravity while still standing, then steer as you fall up (or down)
+    for (const dir of [-1, 0, 1]) for (const pre of [0, 6, 14, 24]) for (const adir of [-1, 0, 1]) { if (dir === 0 && pre > 0) continue; out.push({ dir, pre, jump: 0, flipAt: pre, adir, aAt: 0 }); }
   }
   if (P.balloon) {
     // jump and keep holding: the balloon floats you up once you stop rising; let go after fh ticks, steer from aAt
@@ -291,6 +300,7 @@ function run(s, st, sc, found) {
       if (sc.jump) { if (f === sc.pre) { inp.jumpP = 1; t0 = f; } }
       else if (t0 < 0 && !p.onGround) t0 = f;
       if (sc.hold) inp.jump = 1;
+      if (sc.flipAt !== undefined && f === sc.flipAt) inp.flip = 1;
       if (sc.drop && f < 3) inp.down = 1;
       if (sc.gd && f === (sc.pre || 0)) inp.dash = 1;
       if (sc.mag && f === (sc.mag.walk ? sc.mag.z0 + 0 : -1)) inp.dash = 1;
@@ -333,7 +343,7 @@ function run(s, st, sc, found) {
 function explore(stageIdx, opts) {
   const P = {}; for (let i = 0; i <= stageIdx; i++) Object.assign(P, STAGES[i].powers);
   const s = makeStage(P);
-  const layers = P.flip ? [0, 1] : [0];
+  const layers = world.noAir ? (P.boots ? [0, 1] : [0]) : (P.flip ? [0, 1] : [0]);
   const colors = P.brush ? [0, 1, 2, 3] : [0];
   const SM = layers.map(l => colors.map(c => segmentsFor(s, l, c)));
   const scs = scripts(P), hscs = P.magnet ? hangScripts(P) : [];
@@ -341,7 +351,7 @@ function explore(stageIdx, opts) {
   const BOLTS = world.bolts;
   const seen = new Set(), queue = [], found = new Set(), firstBy = new Map();
   const nodeOf = (x, y, layer, color) => {
-    const ty = Math.round((y + 14) / T) - 1, m = SM[layer][color || 0];
+    const ty = world.noAir && layer === 1 ? Math.round(y / T) : Math.round((y + 14) / T) - 1, m = SM[layer][color || 0];
     for (const tx of [Math.floor((x + 6) / T), Math.floor(x / T), Math.floor((x + 11.99) / T)]) {
       const id = m.map[ty * world.W + tx]; if (id >= 0) return layer + ':' + (color || 0) + ':' + id;
     }

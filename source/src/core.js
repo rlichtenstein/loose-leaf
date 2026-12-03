@@ -26,11 +26,11 @@ const PH = {
   // balloon: float straight up while you hold jump, for FLOAT_T ticks per landing
   FLOAT_V: 1.8, FLOAT_ACC: 0.22, FLOAT_T: 100, FLOAT_RUN: 0.9,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
-const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon' };
+const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon', '8': 'boots' };
 const ALL_POWERS = ['erase', 'pencil', 'dash', 'flip', 'tape', 'plane', 'brush', 'magnet', 'card', 'spring', 'umbrella', 'snorkel', 'flashlight', 'mittens', 'balloon', 'boots'];
 
 /* Map legend
@@ -1811,6 +1811,163 @@ const ROOMS11 = [
   ] },
 ];
 
+/* World 12: Outer Space, the finale.  The moon boots (8): press Flip while standing to flip gravity and walk on
+   ceilings.  No air in space: no gliding, no balloon.  ! = spikes hanging down from a ceiling. */
+const ROOMS12 = [
+  { id: 'launchpad', name: "The Launch Pad", paper: 'launchpad', cx: 1, cy: 2, cw: 1, ch: 1, map: [
+    '##############..==##',
+    '#..................#',
+    '#.............====.#',
+    '#..................#',
+    '#.............====.#',
+    '#..*...............#',
+    '#.###.........====.#',
+    '#..................#',
+    '.......##.....====..',
+    '.@.....##..k........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'craters', name: "Crater Field", paper: 'craters', cx: 0, cy: 2, cw: 1, ch: 1, map: [
+    '###==..#############',
+    '#..................#',
+    '#..====............#',
+    '#..................#',
+    '#..====............#',
+    '#..................#',
+    '#..====.......*....#',
+    '#............###...#',
+    '#..====.....#####...',
+    '#...................',
+    '####...####.....####',
+    '####################',
+  ] },
+  { id: 'moonbase', name: "Moon Base", paper: 'moonbase', cx: 2, cy: 2, cw: 1, ch: 1, map: [
+    '#####==..###########',
+    '#..................#',
+    '#....====..........#',
+    '#............*.....#',
+    '#....====...###....#',
+    '#..........#####...#',
+    '#....====.#######..#',
+    '#.........#######..#',
+    '.....====.#######...',
+    '..........#######...',
+    '####################',
+    '####################',
+  ] },
+  { id: 'comet', name: "Comet Tail", paper: 'comet', cx: 3, cy: 2, cw: 1, ch: 1, map: [
+    '####====############',
+    '#..................#',
+    '#...====...........#',
+    '#..................#',
+    '#...====...........#',
+    '#..............*...#',
+    '#...====......###..#',
+    '#..................#',
+    '....====...====....#',
+    '...........^^...c..#',
+    '####################',
+    '####################',
+  ] },
+  { id: 'asteroids', name: "Asteroid Belt", paper: 'asteroids', cx: 0, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#.........8........#',
+    '#.......####.......#',
+    '#...........====...#',
+    '#..................#',
+    '#......====........#',
+    '#..................#',
+    '#...........====....',
+    '#.........c.........',
+    '###....#############',
+    '###....#############',
+  ] },
+  { id: 'capsule', name: "The Space Capsule", paper: 'capsule', cx: 1, cy: 1, cw: 1, ch: 1, map: [
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#######G...G########',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '#......G...G.......#',
+    '....................',
+    '....c...k...........',
+    '##############....##',
+    '##############....##',
+  ] },
+  { id: 'satellite', name: "The Satellite", paper: 'satellite', cx: 2, cy: 1, cw: 1, ch: 1, map: [
+    '####################',
+    '#..................#',
+    '#...h..............#',
+    '#..................#',
+    '#.....====.........#',
+    '#..................#',
+    '#..========....##..#',
+    '#..................#',
+    '.............o......',
+    '....................',
+    '#####....###########',
+    '#####....###########',
+  ] },
+  { id: 'stars', name: "Among the Stars", paper: 'stars', cx: 3, cy: 0, cw: 1, ch: 2, map: [
+    '####################',
+    '#....*.............#',
+    '#..................#',
+    '#..................#',
+    '#.......######.....#',
+    '#..........*.......#',
+    '#..................#',
+    '#..................#',
+    '...................#',
+    '...k...............#',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '###############G...G',
+    '#..................G',
+    '#..................G',
+    '...................G',
+    '..........k........G',
+    '####....###########G',
+    '####....###########G',
+  ] },
+  { id: 'ringplanet', name: "The Ringed Planet", paper: 'ringplanet', cx: 2, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#........*.........#',
+    '#..................#',
+    '#..................#',
+    '#...#####...####...#',
+    '#.....*.......*....#',
+    '#..................#',
+    '#..................#',
+    '....................',
+    '.........^^^........',
+    '####################',
+    '####################',
+  ] },
+  { id: 'nebula', name: "The Nebula", paper: 'nebula', cx: 0, cy: 0, cw: 2, ch: 1, map: [
+    '########################################',
+    '#...........!!!...*....................#',
+    '#......................................#',
+    '#................................*.....#',
+    '#...............................####...#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.......................................',
+    '#.*.^^^^^^^^^^^^^^^^^^^^^...........k...',
+    '###########################G...G########',
+    '###########################G...G########',
+  ] },
+];
+
 const WORLDS = [
   { id: 'sketchbook', name: 'The Sketchbook', rooms: ROOMS },
   { id: 'desk', name: 'The Desk', rooms: ROOMS2 },
@@ -1823,9 +1980,10 @@ const WORLDS = [
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
   { id: 'party', name: 'Birthday Party', rooms: ROOMS11 },
+  { id: 'space', name: 'Outer Space', rooms: ROOMS12, noAir: true },
 ];
 
-function buildWorld(rooms) {
+function buildWorld(rooms, opts) {
   rooms = rooms || ROOMS;
   let GW = 0, GH = 0;
   for (const r of rooms) { GW = Math.max(GW, r.cx + r.cw); GH = Math.max(GH, r.cy + r.ch); }
@@ -1868,7 +2026,7 @@ function buildWorld(rooms) {
   const byRoom = rooms.map((_, ri) => ents.filter(e => e.room === ri));
   const bolts = ents.filter(e => e.k === 'bolt'), doors = ents.filter(e => e.k === 'door');
   for (const d of doors) d.to = doors.find(o => o !== d && o.ch === d.ch) || null;
-  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN };
+  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, noAir: !!(opts && opts.noAir) };
 }
 
 /* ---------- state ---------- */
@@ -1926,6 +2084,7 @@ function respawn(s) {
   p.safeX = p.x; p.safeY = p.y; p.onGround = false; p.jumpBuf = 0; p.pencil = true; p.airDash = true;
   p.wallDir = 0; p.clingT = 0; p.wallCoyote = 0; p.kickT = 0; p.glide = false; p.float = false; p.air = PH.FLOAT_T; p.color = 0;
   p.zipB = null; p.hangB = null; p.zipT = 0; p.boltCD = 0; p.lastBolt = null; p.doorLock = null; p.bounce = 0; p.groundT = 99; p.bounceOK = false; p.swim = false;
+  if (w.noAir) { s.layer = 0; p.safeL = 0; } // respawn the right way up
   // never respawn inside a layer block
   if (overlapsCode(s, p.x, p.y, p.w, p.h, s.layer === 0 ? TL.LA : TL.LB)) s.layer = 1 - s.layer;
   s.plats.length = 0; s.room = -1; trackRoom(s);
@@ -1986,6 +2145,7 @@ function moveX(s, dx) {
 
 function moveY(s, dy) {
   const p = s.p;
+  if (s.world.noAir && s.layer === 1) { moveYUp(s, dy); return; }
   const tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T);
   let ny = p.y + dy, landed = false, gk = '';
   if (dy > 0) {
@@ -2014,13 +2174,31 @@ function moveY(s, dy) {
   p.y = ny; p.onGround = landed; p.gk = gk;
 }
 
+/* moon boots: with gravity flipped you fall up and stand on ceilings; ledges and pencil lines do not hold you */
+function moveYUp(s, dy) {
+  const p = s.p;
+  const tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T);
+  let ny = p.y + dy, landed = false, gk = '';
+  if (dy < 0) {
+    const ty = Math.floor(ny / T);
+    for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { ny = (ty + 1) * T; landed = true; gk = 'tile'; p.vy = 0; break; }
+  } else if (dy > 0) {
+    const ty = Math.floor((ny + p.h - 0.001) / T);
+    for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { ny = ty * T - p.h; p.vy = 0; p.jumpHeld = false; ev(s, 'bonk'); break; }
+  } else {
+    const t = p.y, ty = Math.floor((t - 0.5) / T);
+    if (Math.abs(t - (ty + 1) * T) < 0.02) for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { landed = true; gk = 'tile'; }
+  }
+  p.y = ny; p.onGround = landed; p.gk = gk;
+}
+
 /* snorkel: is the middle of the doodle in water? */
 function inWater(s) { const p = s.p; return tileAt(s, Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) === TL.WATER; }
 
 /* standing only on things you can drop through: one-way ledges or a pencil line (nothing solid underfoot) */
 function onOneWay(s) {
   const p = s.p;
-  if (!p.onGround) return false;
+  if (!p.onGround || (s.world.noAir && s.layer === 1)) return false;
   if (p.gk === 'plat') return true;
   const ty = Math.floor((p.y + p.h + 0.5) / T); let any = false;
   for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.001) / T); tx++) {
@@ -2044,6 +2222,7 @@ function eraseBox(p) {
 }
 function hurtBox(e) { return { x: e.x + 1, y: e.y + 1, w: e.w - 2, h: e.h - 2 }; }
 function spikeBox(tx, ty) { return { x: tx * T + 2, y: ty * T + 9, w: 12, h: 7 }; }
+function spikeBoxDn(tx, ty) { return { x: tx * T + 2, y: ty * T, w: 12, h: 7 }; } // spikes hanging from a ceiling
 function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
 function roomAt(s, px, py) {
@@ -2105,10 +2284,10 @@ function tryFlip(s) {
 function updateSafe(s) {
   const p = s.p;
   if (!(p.onGround && p.gk === 'tile' && p.dashT === 0 && p.kb === 0)) return;
-  const by = Math.floor((p.y + p.h + 1) / T);
+  const up = s.world.noAir && s.layer === 1, by = up ? Math.floor((p.y - 1) / T) : Math.floor((p.y + p.h + 1) / T);
   const l = tileAt(s, Math.floor(p.x / T), by), r = tileAt(s, Math.floor((p.x + p.w - 0.001) / T), by);
   const ok = c => c === TL.SOLID || c === TL.ONEWAY || c === TL.GLOSS || c === TL.ICE || (c === TL.WATER && !s.powers.snorkel) || (c === TL.SHADOW && !s.powers.flashlight);
-  if (ok(l) && ok(r) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKE)) { p.safeX = p.x; p.safeY = p.y; }
+  if (ok(l) && ok(r) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKE) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKEDN)) { p.safeX = p.x; p.safeY = p.y; p.safeL = s.layer; }
 }
 
 /* fridge magnet: the bolt it would zip to right now (prefers bolts above you, then ones you face) */
@@ -2198,10 +2377,11 @@ function step(s, inp) {
   for (let i = s.plats.length - 1; i >= 0; i--) if (--s.plats[i].t <= 0) s.plats.splice(i, 1);
   updEnemies(s);
   if (s.freeze > 0) {
-    if (--s.freeze === 0) { p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.dashT = 0; p.kb = 0; s.plats.length = 0; trackRoom(s); ev(s, 'return'); }
+    if (--s.freeze === 0) { if (w.noAir) s.layer = p.safeL || 0; p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.dashT = 0; p.kb = 0; s.plats.length = 0; trackRoom(s); ev(s, 'return'); }
     return;
   }
   s.time++;
+  const g = w.noAir && s.layer === 1 ? -1 : 1; p.gf = g; // moon boots: gravity points up while flipped
   if (p.inv > 0) p.inv--;
   if (p.dashCD > 0) p.dashCD--;
   if (p.eraseCD > 0) p.eraseCD--;
@@ -2257,6 +2437,7 @@ function step(s, inp) {
     if (p.vx < target) p.vx = Math.min(target, p.vx + a); else if (p.vx > target) p.vx = Math.max(target, p.vx - a);
   }
 
+  p.vy *= g; // vertical physics runs in the doodle's own frame (in space, gravity can point up)
   // sticky tape: jump off a wall. Holding toward the wall hops up it; anything else leaps away.
   let drew = false;
   if (s.powers.tape && p.jumpBuf > 0 && !p.onGround && p.coyote === 0 && p.kb === 0 && !soaked && !swim) {
@@ -2272,7 +2453,7 @@ function step(s, inp) {
   }
 
   // pencil: jumping in midair draws a ledge under your feet and you stop on it; jump again to keep going
-  const canDraw = s.powers.pencil && p.pencil && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked && !swim;
+  const canDraw = s.powers.pencil && p.pencil && g > 0 && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked && !swim;
   if (inp.jumpP && canDraw) {
     s.plats.length = 0;
     s.plats.push({ x: p.x + p.w / 2 - PH.PLAT_W / 2, y: p.y + p.h, w: PH.PLAT_W, t: PH.PLAT_T, max: PH.PLAT_T });
@@ -2283,13 +2464,13 @@ function step(s, inp) {
 
   // balloon: hold jump in the air once you stop rising and it floats you straight up, until its puff runs out
   const wasFloat = p.float;
-  p.float = !!s.powers.balloon && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && p.air > 0 && (p.float || p.vy >= 0);
+  p.float = !!s.powers.balloon && !w.noAir && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && p.air > 0 && (p.float || p.vy >= 0);
   if (p.float) p.air--;
   if (p.float && !wasFloat) ev(s, 'float');
   if (!p.float && wasFloat && p.air <= 0) ev(s, 'deflate');
   // paper airplane: hold jump while falling to glide
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && !w.noAir && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
@@ -2322,6 +2503,7 @@ function step(s, inp) {
   }
 
   if (soaked && p.vy < PH.RAIN_V) { p.vy = PH.RAIN_V; p.jumpHeld = false; }
+  p.vy *= g;
   moveX(s, p.vx);
   const wasGround = p.onGround;
   moveY(s, p.vy);
@@ -2332,7 +2514,7 @@ function step(s, inp) {
     if (p.dashT === 0) p.airDash = true;
     if (p.gk === 'tile') { p.pencil = true; p.air = PH.FLOAT_T; }
     if (!wasGround) { ev(s, 'land'); p.landT = 8; }
-  } else { if (wasGround && p.vy >= 0) p.bounceOK = false; if (p.coyote > 0) p.coyote--; }
+  } else { if (wasGround && p.vy * g >= 0) p.bounceOK = false; if (p.coyote > 0) p.coyote--; }
   if (p.dashT > 0 && --p.dashT === 0) p.vx = p.dashDir * PH.RUN;
 
   // sticky tape: cling to a wall you push against in the air, slide slowly, let go by pushing away
@@ -2343,9 +2525,9 @@ function step(s, inp) {
       else if (dir === -p.wallDir) release();
       else if (dir === 0) { if (--p.clingT <= 0) release(); }
       else p.clingT = PH.CLING_GRACE;
-    } else if (dir && p.vy > -1 && wallAt(s, dir)) {
+    } else if (dir && p.vy * g > -1 && wallAt(s, dir)) {
       p.wallDir = dir; p.clingT = PH.CLING_GRACE; p.airDash = true; p.glide = false; p.vx = 0;
-      if (p.vy > PH.CLING_SLIDE) p.vy = PH.CLING_SLIDE;
+      if (p.vy * g > PH.CLING_SLIDE) p.vy = PH.CLING_SLIDE * g;
       ev(s, 'stick', dir);
     }
   } else if (p.wallDir) p.wallDir = 0;
@@ -2362,8 +2544,12 @@ function step(s, inp) {
     p.eraseT--;
   }
 
-  // page flip
-  if (inp.flip && s.powers.flip) tryFlip(s);
+  // page flip; in space the moon boots flip gravity instead (only while standing)
+  if (inp.flip && s.powers.flip) {
+    if (!w.noAir) tryFlip(s);
+    else if (s.powers.boots && (p.onGround || p.coyote > 0) && !p.hangB && !p.zipB) { s.layer = 1 - s.layer; p.onGround = false; p.coyote = 0; p.vy = 0; p.wallDir = 0; p.jumpBuf = 0; ev(s, 'gflip', s.layer); }
+    else ev(s, 'gflipNo');
+  }
 
   updateSafe(s);
 
@@ -2372,8 +2558,8 @@ function step(s, inp) {
   {
     const tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T), ty0 = Math.floor(p.y / T), ty1 = Math.floor((p.y + p.h - 0.001) / T);
     let spiked = false;
-    for (let ty = ty0; ty <= ty1 && !spiked; ty++) for (let tx = tx0; tx <= tx1; tx++) if (tileAt(s, tx, ty) === TL.SPIKE && hit(pr, spikeBox(tx, ty))) { spiked = true; break; }
-    if (spiked || p.y > w.H * T + 8) { hazard(s); return; }
+    for (let ty = ty0; ty <= ty1 && !spiked; ty++) for (let tx = tx0; tx <= tx1; tx++) { const c = tileAt(s, tx, ty); if ((c === TL.SPIKE && hit(pr, spikeBox(tx, ty))) || (c === TL.SPIKEDN && hit(pr, spikeBoxDn(tx, ty)))) { spiked = true; break; } }
+    if (spiked || p.y > w.H * T + 8 || p.y < -24) { hazard(s); return; }
   }
   // enemies
   if (p.inv === 0) for (const e of s.enemies) if (!e.gone && hit(pr, hurtBox(e))) { hurt(s, e.x + e.w / 2); if (s.dead) return; break; }

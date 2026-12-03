@@ -150,6 +150,18 @@ const TRACKS = {
     drums: { div: 4, vol: 0.9, seq: 'A A A A A A A F B B B B B B B F', pats: {
       A: 'k.h.t.hhk.h.t.h.', B: 'k.hht.h.k.hht.hh', F: 'k.h.t.h.k.t.rrrr' } },
   },
+  orbit: {
+    title: 'Orbit', bpm: 84, div: 2, barLen: 8, swing: 0,
+    chords: 'Em C G D Em C Am B7 C D G Em Am C B7 Em',
+    lead: { inst: 'whistle', vol: 0.22, notes: `
+      B4 - - - E5 - G5 - | C5 - - - E5 - G5 - | D5 - - - G5 - B5 - | A5 - - - F#5 - D5 - |
+      E5 - - - B5 - - - | C6 - - - G5 - E5 - | A5 - - - C6 - E6 - | D#6 - - - B5 - - - |
+      C6 - - - G5 - E5 - | D6 - - - A5 - F#5 - | G5 - - - B5 - D6 - | E6 - - - B5 - G5 - |
+      A5 - - - E5 - C5 - | C6 - - - G5 - E5 - | F#5 - - - A5 - D#5 - | E5 - - - - - - - ` },
+    bass: { inst: 'bass', vol: 0.2, bar: 'R - - - F - - -' },
+    arp: { inst: 'box', vol: 0.07, bar: 'R F O F T F O F' },
+    drums: { div: 2, vol: 0.3, seq: 'A A A F A A A F A A A F A A A F', pats: { A: 'k.......', F: 'k...r...' } },
+  },
   party: {
     title: 'Party Time', bpm: 132, div: 2, barLen: 8, swing: 0.12,
     chords: 'C F G C Am F G G C F G Em Am Dm G C',
