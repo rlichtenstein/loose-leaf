@@ -58,8 +58,8 @@ const STAGE_SETS = {
     { name: '+balloon', powers: { balloon: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   12: [
-    { name: 'tools from worlds 1-11', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1, balloon: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'boots'] },
-    { name: '+moon boots', powers: { boots: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: 'tools from worlds 1-11', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1, balloon: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'boots'] },
+    { name: '+moon boots', powers: { boots: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
@@ -86,8 +86,8 @@ function segmentsFor(s, layer, color) {
       let ok = false;
       if (tx < W) {
         const c = C.tileAt(s, tx, ty);
-        if (world.noAir && layer === 1) { const g = ty > 0 ? C.tileAt(s, tx, ty - 1) : 1; ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && C.solidCode(s, g); } // standing on a ceiling
-        else { const g = C.tileAt(s, tx, ty + 1); ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && (C.solidCode(s, g) || g === C.TL.ONEWAY); }
+        if (world.noAir && layer === 1) { const g = ty > 0 ? C.tileAt(s, tx, ty - 1) : 1; ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && c !== C.TL.GDN && C.solidCode(s, g); } // standing on a ceiling
+        else { const g = C.tileAt(s, tx, ty + 1); ok = !C.solidCode(s, c) && c !== C.TL.SPIKE && c !== C.TL.SPIKEDN && c !== C.TL.GUP && (C.solidCode(s, g) || g === C.TL.ONEWAY); }
       }
       if (ok) { if (!run) run = { ty, a: tx, b: tx, layer, color: color || 0 }; else run.b = tx; }
       else if (run) { const id = segs.length; segs.push(run); for (let x = run.a; x <= run.b; x++) map[ty * W + x] = id; run = null; }
@@ -346,7 +346,7 @@ function run(s, st, sc, found) {
 function explore(stageIdx, opts) {
   const P = {}; for (let i = 0; i <= stageIdx; i++) Object.assign(P, STAGES[i].powers);
   const s = makeStage(P);
-  const layers = world.noAir ? (P.boots ? [0, 1] : [0]) : (P.flip ? [0, 1] : [0]);
+  const layers = world.noAir ? [0, 1] : (P.flip ? [0, 1] : [0]); // in space, gravity strips flip you even without boots
   const colors = P.brush ? [0, 1, 2, 3] : [0];
   const SM = layers.map(l => colors.map(c => segmentsFor(s, l, c)));
   const scs = scripts(P), hscs = P.magnet ? hangScripts(P) : [];
@@ -399,7 +399,7 @@ function explore(stageIdx, opts) {
     }
     for (const it of found) if (it.k === 'book' && !bookSeeded.has(it.id)) {
       bookSeeded.add(it.id);
-      for (const l of layers) push(nodeOf(it.sx, it.sy, l, 0));
+      for (const l of (world.noAir ? [0] : layers)) push(nodeOf(it.sx, it.sy, l, 0)); // in space you always come back the right way up
     }
   }
   const names = new Set([...found].map(itemName));

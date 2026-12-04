@@ -28,8 +28,8 @@ const PH = {
   // party fans blow you sideways while you are in the air; helium tanks refill the balloon in midair, then refill themselves
   FAN_ACC: 0.4, FAN_V: 3.0, TANK_T: 150,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19, GUP: 20, GDN: 21 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19, 'U': 20, 'D': 21 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
 const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon', '8': 'boots' };
@@ -1814,160 +1814,159 @@ const ROOMS11 = [
   ] },
 ];
 
-/* World 12: Outer Space, the finale.  The moon boots (8): press Flip while standing to flip gravity and walk on
-   ceilings.  No air in space: no gliding, no balloon.  ! = spikes hanging down from a ceiling. */
+/* World 12: Outer Space, the finale (reworked).  Gravity strips (U up, D down) flip you even in midair and without boots; the moon boots (8) let you flip while standing.  No air: no gliding, no balloon.  ! = crystals hanging from a ceiling, C = an alien that walks on ceilings */
 const ROOMS12 = [
   { id: 'launchpad', name: "The Launch Pad", paper: 'launchpad', cx: 1, cy: 2, cw: 1, ch: 1, map: [
-    '##############..==##',
+    '########G..G########',
+    '#.......G..G.......#',
+    '#.......G..G.......#',
+    '#.......G..G.......#',
+    '#.......G..G.......#',
+    '#.......G..G.......#',
     '#..................#',
-    '#.............====.#',
     '#..................#',
-    '#.............====.#',
-    '#..*...............#',
-    '#.###.........====.#',
-    '#..................#',
-    '.......##.....====..',
-    '.@.....##..k........',
+    '....................',
+    '.@...k..............',
     '####################',
     '####################',
   ] },
   { id: 'craters', name: "Crater Field", paper: 'craters', cx: 0, cy: 2, cw: 1, ch: 1, map: [
-    '###==..#############',
-    '#..................#',
-    '#..====............#',
-    '#..................#',
-    '#..====............#',
-    '#..................#',
-    '#..====.......*....#',
-    '#............###...#',
-    '#..====.....#####...',
-    '#...................',
-    '####...####.....####',
+    '####################',
+    '#####*.#############',
+    '#.........C....UU.D#',
+    '#..............UU.D#',
+    '#..............UU.D#',
+    '#..............UU.D#',
+    '#..............UU.D#',
+    '#..............UU.D#',
+    '#..............UU.D.',
+    '#^^^^^^^^^^^^^^UU.D.',
+    '####################',
     '####################',
   ] },
   { id: 'moonbase', name: "Moon Base", paper: 'moonbase', cx: 2, cy: 2, cw: 1, ch: 1, map: [
-    '#####==..###########',
-    '#..................#',
-    '#....====..........#',
-    '#............*.....#',
-    '#....====...###....#',
-    '#..........#####...#',
-    '#....====.#######..#',
-    '#.........#######..#',
-    '.....====.#######...',
-    '..........#######...',
+    '########GUUDDG######',
+    '#.......GUUDDG.....#',
+    '#.......GUUDDG.....#',
+    '#####...GUUDDG.....#',
+    '#...V...GUUDDG.....#',
+    '#*..V...GUUDDG.....#',
+    '#####===GUUDDG.....#',
+    '#.......GUUDDG.....#',
+    '.D...===..........D.',
+    '.D.............k..D.',
     '####################',
     '####################',
   ] },
   { id: 'comet', name: "Comet Tail", paper: 'comet', cx: 3, cy: 2, cw: 1, ch: 1, map: [
-    '####====############',
-    '#..................#',
-    '#...====...........#',
-    '#..................#',
-    '#...====...........#',
-    '#..............*...#',
-    '#...====......###..#',
-    '#..................#',
-    '....====...====....#',
-    '...........^^...c..#',
+    '####################',
+    '#####r.....#########',
+    '#####......#########',
+    '#####......#########',
+    '#####......#########',
+    '#####....*.#########',
+    '####################',
+    '#!!D......C......D!#',
+    '.D.................#',
+    '.Dk.U^^^^^^^^^^^U.*#',
     '####################',
     '####################',
-  ] },
-  { id: 'asteroids', name: "Asteroid Belt", paper: 'asteroids', cx: 0, cy: 1, cw: 1, ch: 1, map: [
-    '####################',
-    '#..................#',
-    '#.........8........#',
-    '#.......####.......#',
-    '#...........====...#',
-    '#..................#',
-    '#......====........#',
-    '#..................#',
-    '#...........====....',
-    '#.........c.........',
-    '###....#############',
-    '###....#############',
-  ] },
-  { id: 'capsule', name: "The Space Capsule", paper: 'capsule', cx: 1, cy: 1, cw: 1, ch: 1, map: [
-    '#######G...G########',
-    '#######G...G########',
-    '#######G...G########',
-    '#######G...G########',
-    '#......G...G.......#',
-    '#......G...G.......#',
-    '#......G...G.......#',
-    '#......G...G.......#',
-    '....................',
-    '....c...k...........',
-    '##############....##',
-    '##############....##',
   ] },
   { id: 'satellite', name: "The Satellite", paper: 'satellite', cx: 2, cy: 1, cw: 1, ch: 1, map: [
     '####################',
-    '#..................#',
-    '#...h..............#',
-    '#..................#',
-    '#.....====.........#',
-    '#..................#',
-    '#..========....##..#',
-    '#..................#',
-    '.............o......',
-    '....................',
-    '#####....###########',
-    '#####....###########',
+    '##############!!!!##',
+    '##############....##',
+    '#......3.UU.......q#',
+    '#........UUDD......#',
+    '#.......GUUDDG.....#',
+    '#.......GUUDDG.....#',
+    '#..###..GUUDDG.....#',
+    '#...*...GUUDDG.....#',
+    '#.......GUUDDG.....#',
+    '########GUUDDG######',
+    '########GUUDDG######',
   ] },
   { id: 'stars', name: "Among the Stars", paper: 'stars', cx: 3, cy: 0, cw: 1, ch: 2, map: [
     '####################',
-    '#....*.............#',
-    '#..................#',
-    '#..................#',
-    '#.......######.....#',
-    '#..........*.......#',
-    '#..................#',
-    '#..................#',
-    '...................#',
-    '...k...............#',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '#..................G',
-    '#..................G',
-    '...................G',
-    '..........k........G',
-    '####....###########G',
-    '####....###########G',
+    '#########G8G########',
+    '#########G.G########',
+    '#########G.G########',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '########G...G#######',
+    '#..q..........######',
+    '#.............######',
+    '#.............######',
+    '####################',
+    '####################',
   ] },
-  { id: 'ringplanet', name: "The Ringed Planet", paper: 'ringplanet', cx: 2, cy: 0, cw: 1, ch: 1, map: [
-    '####################',
-    '#........*.........#',
+  { id: 'capsule', name: "The Space Capsule", paper: 'capsule', cx: 1, cy: 1, cw: 1, ch: 1, map: [
+    '##..################',
+    '#............#######',
+    '#............#######',
+    '#............#######',
+    '#............#######',
+    '#...#####..........#',
+    '####.......GGUUUUUG#',
+    '####..m....GG.....G#',
+    '####....G..GG.....G#',
+    '####*^^^G..GG..*..G#',
+    '########G..G########',
+    '########G..G########',
+  ] },
+  { id: 'asteroids', name: "Asteroid Belt", paper: 'asteroids', cx: 0, cy: 1, cw: 1, ch: 1, map: [
+    '###############...##',
+    '#!!!!!!!!!!!!!!...##',
+    '#....OOOOOOOOOOO..##',
+    '#.................2#',
     '#..................#',
     '#..................#',
-    '#...#####...####...#',
-    '#.....*.......*....#',
     '#..................#',
+    '#.*................#',
+    '######.........#####',
     '#..................#',
-    '....................',
-    '.........^^^........',
-    '####################',
+    '#^^^^^^^^^^^^^^^^^^#',
     '####################',
   ] },
   { id: 'nebula', name: "The Nebula", paper: 'nebula', cx: 0, cy: 0, cw: 2, ch: 1, map: [
     '########################################',
-    '#...........!!!...*....................#',
-    '#......................................#',
-    '#................................*.....#',
-    '#...............................####...#',
-    '#......................................#',
-    '#......................................#',
-    '#......................................#',
-    '#.......................................',
-    '#.*.^^^^^^^^^^^^^^^^^^^^^...........k...',
-    '###########################G...G########',
-    '###########################G...G########',
+    '#########################........*.....#',
+    '###############...*######..............#',
+    '################OO#######..............#',
+    '##!!!#######............#..............#',
+    '##...#######............#..............#',
+    '#.......C................##DDDDDDDDDDDD#',
+    '#*.c........1..........................#',
+    '######.....###OOOOOO##..................',
+    '######^^^^^###....................k.....',
+    '##############..........################',
+    '###############...####..################',
+  ] },
+  { id: 'ringplanet', name: "The Ringed Planet", paper: 'ringplanet', cx: 2, cy: 0, cw: 1, ch: 1, map: [
+    '####################',
+    '#.............#...##',
+    '#.....DDDDDDDD#DDD##',
+    '#.............#...##',
+    '#.............#...r#',
+    '#.............#....#',
+    '#.........#.*......#',
+    '#.........#........#',
+    '..........#........#',
+    '.k....UUUU#UUUUUUU.#',
+    '####################',
+    '####################',
   ] },
 ];
 
@@ -1983,7 +1982,7 @@ const WORLDS = [
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
   { id: 'party', name: 'Birthday Party', rooms: ROOMS11, rev: 2 },
-  { id: 'space', name: 'Outer Space', rooms: ROOMS12, noAir: true },
+  { id: 'space', name: 'Outer Space', rooms: ROOMS12, noAir: true, rev: 2 },
 ];
 
 function buildWorld(rooms, opts) {
@@ -2021,6 +2020,7 @@ function buildWorld(rooms, opts) {
         else if (POT_OF[c]) ents.push({ k: 'pot', color: POT_OF[c], x: px + 1, y: py + 1, w: 14, h: 14, room: ri });
         else if (c === 'k') ents.push({ k: 'book', id: bookN++, x: px + 3, y: py - 16, w: 10, h: 32, room: ri, sx: px + 2, sy: py + 2 });
         else if (c === 'c') ents.push({ k: 'enemy', type: 'crawl', x: px + 2, y: py + 8, w: 12, h: 8, room: ri });
+        else if (c === 'C') ents.push({ k: 'enemy', type: 'crawlC', x: px + 2, y: py, w: 12, h: 8, room: ri });
         else if (c === 'o') ents.push({ k: 'enemy', type: 'bobV', x: px + 3, y: py + 3, w: 10, h: 10, room: ri });
         else if (c === 'h') ents.push({ k: 'enemy', type: 'bobH', x: px + 3, y: py + 3, w: 10, h: 10, room: ri });
         else throw new Error(`room ${r.id}: unknown map character "${c}"`);
@@ -2030,6 +2030,11 @@ function buildWorld(rooms, opts) {
   const byRoom = rooms.map((_, ri) => ents.filter(e => e.room === ri));
   const bolts = ents.filter(e => e.k === 'bolt'), doors = ents.filter(e => e.k === 'door');
   for (const d of doors) d.to = doors.find(o => o !== d && o.ch === d.ch) || null;
+  if (opts && opts.noAir) for (const d of doors) {
+    // a door hanging under a ceiling (solid above, open below) is upside down
+    const tx = Math.floor((d.x + 6) / T), ty = Math.floor((d.y + 14) / T), at = (x, y) => tiles[y * W + x];
+    if (ty > 0 && ty + 1 < H && at(tx, ty - 1) === TL.SOLID && at(tx, ty + 1) !== TL.SOLID) { d.up = true; d.y = ty * T; }
+  }
   return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
 }
 
@@ -2161,6 +2166,7 @@ function moveY(s, dy) {
       if (solidCode(s, c) || (c === TL.ONEWAY && oldB <= ty * T + 0.01)) { best = ty * T; gk = 'tile'; }
     }
     for (const pl of s.plats) {
+      if (pl.up) continue;
       if (p.x < pl.x + pl.w && p.x + p.w > pl.x && oldB <= pl.y + 0.01 && newB >= pl.y && pl.y < best) { best = pl.y; gk = 'plat'; }
     }
     if (best !== Infinity) { ny = best - p.h; landed = true; p.vy = 0; }
@@ -2173,25 +2179,30 @@ function moveY(s, dy) {
     if (Math.abs(b - ty * T) < 0.02) for (let tx = tx0; tx <= tx1; tx++) {
       const c = tileAt(s, tx, ty); if (solidCode(s, c) || c === TL.ONEWAY) { landed = true; gk = 'tile'; }
     }
-    if (!landed) for (const pl of s.plats) if (p.x < pl.x + pl.w && p.x + p.w > pl.x && Math.abs(b - pl.y) < 0.02) { landed = true; gk = 'plat'; }
+    if (!landed) for (const pl of s.plats) if (!pl.up && p.x < pl.x + pl.w && p.x + p.w > pl.x && Math.abs(b - pl.y) < 0.02) { landed = true; gk = 'plat'; }
   }
   p.y = ny; p.onGround = landed; p.gk = gk;
 }
 
-/* moon boots: with gravity flipped you fall up and stand on ceilings; ledges and pencil lines do not hold you */
+/* moon boots: with gravity flipped you fall up and stand on ceilings; ledges do not hold you, but a pencil line
+   drawn above your head does */
 function moveYUp(s, dy) {
   const p = s.p;
   const tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T);
   let ny = p.y + dy, landed = false, gk = '';
   if (dy < 0) {
     const ty = Math.floor(ny / T);
-    for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { ny = (ty + 1) * T; landed = true; gk = 'tile'; p.vy = 0; break; }
+    let best = -Infinity;
+    for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { best = (ty + 1) * T; gk = 'tile'; break; }
+    for (const pl of s.plats) if (pl.up && p.x < pl.x + pl.w && p.x + p.w > pl.x && p.y >= pl.y - 0.01 && ny <= pl.y && pl.y > best) { best = pl.y; gk = 'plat'; }
+    if (best !== -Infinity) { ny = best; landed = true; p.vy = 0; }
   } else if (dy > 0) {
     const ty = Math.floor((ny + p.h - 0.001) / T);
     for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { ny = ty * T - p.h; p.vy = 0; p.jumpHeld = false; ev(s, 'bonk'); break; }
   } else {
     const t = p.y, ty = Math.floor((t - 0.5) / T);
     if (Math.abs(t - (ty + 1) * T) < 0.02) for (let tx = tx0; tx <= tx1; tx++) if (solidCode(s, tileAt(s, tx, ty))) { landed = true; gk = 'tile'; }
+    if (!landed) for (const pl of s.plats) if (pl.up && p.x < pl.x + pl.w && p.x + p.w > pl.x && Math.abs(t - pl.y) < 0.02) { landed = true; gk = 'plat'; }
   }
   p.y = ny; p.onGround = landed; p.gk = gk;
 }
@@ -2202,7 +2213,8 @@ function inWater(s) { const p = s.p; return tileAt(s, Math.floor((p.x + p.w / 2)
 /* standing only on things you can drop through: one-way ledges or a pencil line (nothing solid underfoot) */
 function onOneWay(s) {
   const p = s.p;
-  if (!p.onGround || (s.world.noAir && s.layer === 1)) return false;
+  if (!p.onGround) return false;
+  if (s.world.noAir && s.layer === 1) return p.gk === 'plat'; // upside down, only a pencil line lets you drop (up) through it
   if (p.gk === 'plat') return true;
   const ty = Math.floor((p.y + p.h + 0.5) / T); let any = false;
   for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.001) / T); tx++) {
@@ -2262,6 +2274,12 @@ function updEnemies(s) {
       const wall = solidCode(s, tileAt(s, col, row));
       const g = tileAt(s, col, row + 1), ground = solidCode(s, g) || g === TL.ONEWAY;
       if (wall || !ground) e.vx = -e.vx; else e.x += e.vx;
+    } else if (e.type === 'crawlC') {
+      // walks along the underside of a ceiling, turning at walls and at the end of the ceiling
+      const front = e.vx > 0 ? e.x + e.w + e.vx : e.x + e.vx;
+      const col = Math.floor(front / T), row = Math.floor(e.y / T);
+      const wall = solidCode(s, tileAt(s, col, row)), ceil = solidCode(s, tileAt(s, col, row - 1));
+      if (wall || !ceil) e.vx = -e.vx; else e.x += e.vx;
     } else if (e.type === 'bobV') {
       e.y = e.by + Math.sin(e.t * 0.035) * 20;
     } else if (e.type === 'bobH') {
@@ -2339,7 +2357,7 @@ function magnet(s, inp, dir) {
   if (p.hangB) {
     if (p.jumpBuf > 0 && p.kb === 0) {
       p.lastBolt = p.hangB; p.boltCD = PH.BOLT_CD; p.hangB = null;
-      p.vy = -PH.JUMP; p.vx = dir * PH.RUN; p.jumpHeld = true; p.jumpBuf = 0; inp.jumpP = 0; p.airDash = true; ev(s, 'jump');
+      p.vy = -PH.JUMP * (p.gf || 1); p.vx = dir * PH.RUN; p.jumpHeld = true; p.jumpBuf = 0; inp.jumpP = 0; p.airDash = true; ev(s, 'jump'); // upside down, you jump off downwards
       return false;
     }
     if (inp.dash) { p.lastBolt = p.hangB; p.boltCD = PH.BOLT_CD; p.hangB = null; return false; }
@@ -2375,7 +2393,7 @@ function useDoors(s) {
   const d = doorTouching(s);
   if (!d || !d.to) return;
   const t = d.to;
-  p.x = t.x + t.w / 2 - p.w / 2; p.y = t.y + t.h - p.h;
+  p.x = t.x + t.w / 2 - p.w / 2; p.y = t.up ? t.y : t.y + t.h - p.h; // upside-down doors let you out against the ceiling
   p.doorLock = t; p.hangB = null; p.zipB = null; p.wallDir = 0; p.glide = false; p.dashT = 0; p.onGround = false;
   ev(s, 'door', t);
 }
@@ -2393,6 +2411,12 @@ function step(s, inp) {
     return;
   }
   s.time++;
+  // gravity strips: while your middle is in one, gravity points the way its arrows do (and stays that way after)
+  if (w.noAir) {
+    const gc = tileAt(s, Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T));
+    const want = gc === TL.GUP ? 1 : gc === TL.GDN ? 0 : s.layer;
+    if (want !== s.layer) { s.layer = want; p.onGround = false; p.coyote = 0; p.wallDir = 0; p.jumpBuf = 0; ev(s, 'gstrip', want); }
+  }
   const g = w.noAir && s.layer === 1 ? -1 : 1; p.gf = g; // moon boots: gravity points up while flipped
   if (p.inv > 0) p.inv--;
   if (p.dashCD > 0) p.dashCD--;
@@ -2409,7 +2433,7 @@ function step(s, inp) {
   if (!magnet(s, inp, dir)) {
   // drop through: hold down while standing on a one-way ledge or a pencil line
   if (inp.down && p.kb === 0 && onOneWay(s)) {
-    p.y += 1; p.onGround = false; p.coyote = 0; p.jumpBuf = 0; ev(s, 'drop');
+    p.y += g; p.onGround = false; p.coyote = 0; p.jumpBuf = 0; ev(s, 'drop');
   }
   // a downpour shoves you down: no jumping, climbing, gliding or drawing until you have the umbrella
   const soaked = !s.powers.umbrella && overlapsCode(s, p.x, p.y, p.w, p.h, TL.RAIN);
@@ -2465,10 +2489,11 @@ function step(s, inp) {
   }
 
   // pencil: jumping in midair draws a ledge under your feet and you stop on it; jump again to keep going
-  const canDraw = s.powers.pencil && p.pencil && g > 0 && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked && !swim;
+  const canDraw = s.powers.pencil && p.pencil && !p.onGround && p.coyote === 0 && p.kb === 0 && !p.wallDir && !drew && !soaked && !swim;
   if (inp.jumpP && canDraw) {
     s.plats.length = 0;
-    s.plats.push({ x: p.x + p.w / 2 - PH.PLAT_W / 2, y: p.y + p.h, w: PH.PLAT_W, t: PH.PLAT_T, max: PH.PLAT_T });
+    // upside down, the line goes above your head
+    s.plats.push({ x: p.x + p.w / 2 - PH.PLAT_W / 2, y: g > 0 ? p.y + p.h : p.y, w: PH.PLAT_W, t: PH.PLAT_T, max: PH.PLAT_T, up: g < 0 });
     if (p.dashT > 0) { p.dashT = 0; p.vx = p.dashDir * PH.RUN; }
     p.pencil = false; p.jumpBuf = 0; p.jumpHeld = false; p.vy = 0; p.glide = false; drew = true;
     ev(s, 'draw');

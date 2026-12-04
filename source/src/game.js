@@ -838,16 +838,16 @@
     loft: [['note', 2, 1.9, 'so much glitter']],
     kiln: [['note', 5.6, 1.9, 'hot air rises'], ['note', 5.6, 2.85, 'only violet gets in']],
     // world 12: outer space
-    launchpad: [['note', 1.5, 1.9, 'outer space! the last 12 scraps'], ['note', 1.5, 2.85, 'no air up here, so no gliding']],
-    craters: [['note', 8, 1.2, 'mind the craters']],
-    moonbase: [['note', 10, 1.2, 'moon base']],
-    comet: [['note', 9, 1.2, 'make a wish!'], ['note', 9.4, 7.2, 'space crystals are sharp']],
-    asteroids: [['note', 12.6, 1.9, 'what are these boots?']],
-    capsule: [['note', 12.6, 4.9, 'too tall to climb,'], ['note', 12.6, 5.85, 'too far to jump']],
-    satellite: [['note', 7, 1.2, 'beep... beep...']],
-    stars: [['note', 7.5, 2.2, 'among the stars'], ['note', 1.5, 18.9, 'the top is a long way up']],
-    ringplanet: [['note', 1.5, 7.2, 'walk on the ceiling!']],
-    nebula: [['note', 4, 6.2, 'the floor is all crystals:'], ['note', 4, 7.15, 'try the ceiling']],
+    launchpad: [['note', 1.5, 6.2, 'outer space! the last 12 scraps'], ['note', 1.5, 7.15, 'no air up here, so no gliding'], ['note', 12.5, 2.2, 'too tall and too shiny'], ['note', 12.5, 3.15, 'to climb']],
+    craters: [['note', 2, 4.2, 'a field of space crystals'], ['note', 11, 6.2, 'step into'], ['note', 11, 7.15, 'the arrows']],
+    moonbase: [['note', 14.2, 3.2, 'moon base'], ['note', 1.5, 1.3, 'only violet'], ['note', 1.5, 2.25, 'gets in here']],
+    comet: [['note', 6, 3.2, 'a secret room!']],
+    asteroids: [['note', 6, 5.2, 'orange rocks are not there'], ['note', 6, 6.15, 'for orange doodles']],
+    capsule: [['note', 1.5, 2.2, 'the space capsule'], ['note', 1.5, 3.15, 'arrows point up']],
+    satellite: [['note', 1.5, 5.2, 'beep... beep...'], ['note', 14.2, 5.2, 'mind the gap'], ['note', 14.2, 6.15, 'upside down']],
+    stars: [['note', 5.5, 20.2, 'a long way up...']],
+    ringplanet: [['note', 1.6, 4.2, 'round and round'], ['note', 1.6, 5.15, '(well, up and down)']],
+    nebula: [['note', 13.2, 5.2, 'an orange bridge'], ['note', 27.2, 8.2, 'these arrows push you back down']],
     // world 11: birthday party
     partyhall: [['note', 1.5, 2.1, 'a birthday party! 12 more scraps'], ['note', 5.4, 3.9, 'erase the scribbles'], ['gift', 9.2, 9.35]],
     presents: [['note', 1.5, 2.1, 'so many presents!'], ['note', 1.4, 6.2, 'something behind that?']],
@@ -2248,6 +2248,7 @@
     });
   }
   function drawSpaceEnemy(c, e, frame) {
+    if (e.type === 'crawlC') { c.save(); c.translate(0, 2 * e.y + e.h); c.scale(1, -1); drawSpaceEnemy(c, Object.assign({}, e, { type: 'crawl' }), frame); c.restore(); return; }
     const f = e.type === 'crawl' ? (e.vx > 0 ? 1 : -1) : (Math.sin(e.t * 0.05) > 0 ? 1 : -1);
     if (e.type === 'crawl') {
       // a little one-eyed alien, filling its 12x8 box
@@ -2266,6 +2267,26 @@
       const lc = ['#e2554b', '#f2c230', '#4bb36a'];
       for (let k = 0; k < 3; k++) { c.fillStyle = lc[(k + Math.floor(frame / 8)) % 3]; c.beginPath(); c.arc(cx - 3 + k * 3, cy + 0.4, 0.7, 0, 7); c.fill(); }
     }
+  }
+  function drawStrip(c, tx, ty, code, frame) {
+    // a gravity strip: a glowing band with chevrons drifting the way gravity will point
+    const x = tx * T, y = ty * T, up = code === TL.GUP, rgb = up ? '150,120,255' : '255,150,70';
+    const pulse = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(frame * 0.07 + tx * 0.6);
+    c.save(); c.beginPath(); c.rect(x, y, T, T); c.clip();
+    c.fillStyle = `rgba(${rgb},${0.16 + pulse * 0.08})`; c.fillRect(x, y, T, T);
+    c.strokeStyle = `rgba(${rgb},.85)`; c.lineWidth = 1.4; c.lineCap = 'round'; c.lineJoin = 'round';
+    const ph = REDUCED ? 4 : (frame * 0.5) % 8;
+    for (let k = -1; k < 3; k++) {
+      const cy = up ? y + 14 - ((k * 8 + ph) % 24) : y + 2 + ((k * 8 + ph) % 24), d = up ? 2.6 : -2.6;
+      c.beginPath(); c.moveTo(x + 4, cy + d); c.lineTo(x + 8, cy - d); c.lineTo(x + 12, cy + d); c.stroke();
+    }
+    c.restore();
+    // a bright rim where the strip ends, so the edge of the field reads clearly
+    c.fillStyle = `rgba(${rgb},.6)`;
+    if (tileAt(s, tx - 1, ty) !== code) c.fillRect(x, y, 1, T);
+    if (tileAt(s, tx + 1, ty) !== code) c.fillRect(x + T - 1, y, 1, T);
+    if (tileAt(s, tx, ty - 1) !== code) c.fillRect(x, y, T, 1);
+    if (tileAt(s, tx, ty + 1) !== code) c.fillRect(x, y + T - 1, T, 1);
   }
   function drawTank(c, e, frame) {
     // a helium tank: grab it in midair to fill your balloon; it hisses back to full after a moment
@@ -2767,11 +2788,12 @@
     for (const pl of s.plats) {
       const age = pl.max - pl.t, grow = Math.min(1, (age + 1) / 3), w = pl.w * grow, x = pl.x + (pl.w - w) / 2;
       const a = pl.t < 60 ? (Math.floor(pl.t / 5) % 2 ? 0.35 : 0.95) : 1;
-      c.save(); c.globalAlpha = a;
+      c.save(); c.globalAlpha = a; if (pl.up) { c.translate(0, 2 * pl.y); c.scale(1, -1); }
       const r = mulberry(Math.floor(pl.x * 13 + pl.y * 7));
-      c.strokeStyle = 'rgba(46,45,53,.28)'; c.lineWidth = 0.8;
+      const lite = theme().space || theme().fireflies; // pale pencil on night and space paper
+      c.strokeStyle = lite ? 'rgba(233,232,246,.4)' : 'rgba(46,45,53,.28)'; c.lineWidth = 0.8;
       for (let xx = x + 2; xx < x + w - 2; xx += 3) { c.beginPath(); c.moveTo(xx, pl.y + 2); c.lineTo(xx - 2, pl.y + 5); c.stroke(); }
-      c.strokeStyle = COL.graphite; c.lineCap = 'round'; c.lineWidth = 2.2; sketchLine(c, x, pl.y + 1.1, x + w, pl.y + 1.1, r, 0.5);
+      c.strokeStyle = lite ? '#ecebf7' : COL.graphite; c.lineCap = 'round'; c.lineWidth = 2.2; sketchLine(c, x, pl.y + 1.1, x + w, pl.y + 1.1, r, 0.5);
       c.lineWidth = 0.8; sketchLine(c, x + 1, pl.y + 2.6, x + w - 1, pl.y + 2.6, r, 0.8);
       c.restore();
     }
@@ -3031,7 +3053,7 @@
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -3128,6 +3150,8 @@
       case 'walljump': SFX.play('walljump'); burst(e.data > 0 ? p.x + p.w : p.x, p.y + 10, 6, { cols: ['#b9b5aa'], sp: 0.9, g: 0.02, life: 16 }); break;
       case 'glide': SFX.play('glide'); break;
       case 'zip': SFX.play('zip'); break;
+      case 'gstrip': SFX.play('gflip'); renderHud(); burst(cx, p.y + p.h / 2, 8, { cols: s.layer ? ['#b08cff', '#d9ccff', '#ffffff'] : ['#ff9a4a', '#ffd2a8', '#ffffff'], kind: 'spark', size: 1.5, sp: 1.1, g: 0, life: 18 });
+        if (!stripHinted) { stripHinted = true; toast(s.layer ? 'Gravity strip! The arrows point up, so now you fall up. Down arrows flip you back.' : 'Gravity strip! The arrows point down, so you fall down again.', 3200); } break;
       case 'gflip': SFX.play('gflip'); renderHud(); burst(cx, s.layer ? p.y : fy, 10, { cols: ['#7fe0ff', '#b08cff', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.2, g: 0, life: 20 }); break;
       case 'gflipNo': SFX.play('nope'); if (!s.powers.boots && !flipHinted) { flipHinted = true; toast('Out here in space, the page will not flip.', 2400); } break;
       case 'float': SFX.play('float'); break;
@@ -3172,6 +3196,7 @@
       else if (code === TL.RAIN) drawRain(c, tx, ty, frame);
       else if (code === TL.SHADOW) drawShadow(c, tx, ty, frame);
       else if (code === TL.FANR || code === TL.FANL) drawFan(c, tx, ty, code, frame);
+      else if (code === TL.GUP || code === TL.GDN) drawStrip(c, tx, ty, code, frame);
     }
     if (theme().fireflies && !REDUCED) drawFireflies(c, camX, camY, VW, VH, frame);
     if (theme().dust && !REDUCED) drawDust(c, camX, camY, VW, VH, frame);
@@ -3188,7 +3213,7 @@
       } else if (e.k === 'book') drawBook(c, e, s.book === e.id, frame);
       else if (e.k === 'pot') drawPot(c, e, frame);
       else if (e.k === 'bolt') drawBolt(c, e, e === magTarget, frame);
-      else if (e.k === 'door') drawDoor(c, e, !!s.powers.card, frame);
+      else if (e.k === 'door') { if (e.up) { c.save(); c.translate(0, 2 * e.y + e.h); c.scale(1, -1); } drawDoor(c, e, !!s.powers.card, frame); if (e.up) c.restore(); }
       else if (e.k === 'tank') drawTank(c, e, frame);
     }
     drawPlats(c, s);
@@ -3232,7 +3257,7 @@
     $('scrapTxt').textContent = `${n} / ${world.scrapN}`;
     const th = $('thumb'), tc = th.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, th.width, th.height); drawPuzzle(tc, 0, 0, th.width, th.height, gotPieces(s));
     $('where').textContent = ROOM_NAME(s.room);
-    const chip = $('layerChip'); chip.hidden = world.noAir ? !s.powers.boots : !s.powers.flip; chip.innerHTML = world.noAir ? (s.layer ? 'Upside down' : 'Right way up') : (s.layer ? 'Back' : 'Front') + '<span class="chiplong"> of page</span>'; chip.classList.toggle('back', s.layer === 1);
+    const chip = $('layerChip'); chip.hidden = world.noAir ? !(s.powers.boots || s.layer) : !s.powers.flip; chip.innerHTML = world.noAir ? (s.layer ? 'Upside down' : 'Right way up') : (s.layer ? 'Back' : 'Front') + '<span class="chiplong"> of page</span>'; chip.classList.toggle('back', s.layer === 1);
     const lock = { erase: s.powers.erase, dash: s.powers.dash, flip: s.powers.flip };
     document.querySelectorAll('.tb[data-act]').forEach((b) => { const a = b.dataset.act; if (a in lock) b.classList.toggle('locked', !lock[a]); });
     renderKeys();
@@ -3282,7 +3307,7 @@
     flip: { name: 'Page Flip', how: 'Flip to the back of the page. Blue ink blocks are solid on the front, red pencil blocks are solid on the back. You can flip in midair.', kb: 'Press F to flip.', touch: 'Tap Flip.' },
     tape: { name: 'Sticky Tape', how: 'Push against a wall while you are in the air and you stick to it, sliding down slowly. Keep holding toward the wall and press jump to hop up it. Push away and jump to leap off. Tape will not stick to shiny plastic.', kb: 'Hold ← or → into a wall, then press Space to climb.', touch: 'Hold the arrow toward a wall, then tap Jump to climb.' },
     brush: { name: 'The Paintbrush', how: 'Walk into a paint pot to paint yourself its color. Then you can walk straight through wet paint walls of that same color. Walls of the other colors stay solid, so think about which pot to visit next.', kb: 'Walk into a paint pot to change color.', touch: 'Walk into a paint pot to change color.' },
-    boots: { name: 'Moon Boots', how: 'Out in space, these boots flip gravity! Stand on something and press Flip: you fall up, land on the ceiling and walk around upside down. Press Flip again while standing to fall back down. There is no air up here, so the paper airplane and the balloon will not work.', kb: 'Press F while standing to flip gravity.', touch: 'Tap Flip while standing to flip gravity.' },
+    boots: { name: 'Moon Boots', how: 'Out in space, these boots flip gravity! Stand on something and press Flip: you fall up, land on the ceiling and walk around upside down. Press Flip again while standing to fall back down. Gravity strips still win: while you are in one, its arrows decide which way is down. There is no air up here, so the paper airplane and the balloon will not work.', kb: 'Press F while standing to flip gravity.', touch: 'Tap Flip while standing to flip gravity.' },
     balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
@@ -3382,6 +3407,8 @@
         else if (code === 3) { c.fillStyle = COL.spike; c.fillRect(tx, ty + 0.45, 1, 0.55); continue; }
         else if (code === 17) { c.fillStyle = COL.spike; c.fillRect(tx, ty, 1, 0.55); continue; }
         else if (code === 18 || code === 19) c.fillStyle = 'rgba(127,198,255,.35)';
+        else if (code === 20) c.fillStyle = 'rgba(150,120,255,.55)';
+        else if (code === 21) c.fillStyle = 'rgba(255,150,70,.55)';
         else if (code === 4) c.fillStyle = '#2b2a31';
         else if (code === 5) c.fillStyle = '#cdb983';
         else if (code === 6) c.fillStyle = s.layer === 0 ? COL.ink : 'rgba(53,102,207,.3)';
@@ -3470,7 +3497,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; }
 
   function openTitle() {
     screen = 'title';
