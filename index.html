@@ -6274,19 +6274,10 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
 
   /* ================= sound ================= */
   const Music = createMusic();
-  const MUSIC_OF = { margin: 'margin', hall: 'margin', tower: 'margin', gallery: 'margin', cellar: 'under', nook: 'under', inkwell: 'under', lookout: 'high', rooftops: 'high', attic: 'high',
-    desk: 'desk', sticky: 'desk', cup: 'desk', stapler: 'desk', keys: 'desk', coffee: 'desk', fan: 'breeze', lamp: 'breeze', shelf: 'breeze', tray: 'breeze', cork: 'breeze',
-    art: 'splatter', easel: 'splatter', cabinet: 'splatter', clay: 'splatter', sink: 'splatter', crayon: 'splatter', scissors: 'splatter', rack: 'high', loft: 'high', kiln: 'high',
-    porch: 'nocturne', lawn: 'nocturne', pond: 'nocturne', shed: 'nocturne', sandbox: 'nocturne', garden: 'nocturne', doghouse: 'nocturne', treehouse: 'quiet', roof: 'breeze', moon: 'breeze',
-    lid: 'windup', train: 'windup', plush: 'windup', marbles: 'windup', jack: 'windup', blocks: 'windup', dollhouse: 'quiet', toyshelf: 'high', kite: 'breeze', rocket: 'high',
-    lobby: 'quiet', reading: 'quiet', stacks: 'quiet', kids: 'quiet', catalog: 'quiet', atlas: 'quiet', archive: 'under', rare: 'under', balcony: 'breeze', dome: 'breeze',
-    counter: 'coldsnap', toaster: 'coldsnap', door: 'coldsnap', crisper: 'coldsnap', cereal: 'coldsnap', spice: 'coldsnap', freezer: 'under', icetray: 'under', fridgetop: 'breeze', jars: 'breeze',
-    bathmat: 'bubbles', basin: 'bubbles', medicine: 'bubbles', towels: 'bubbles', window: 'bubbles', shower: 'bubbles', tub: 'bubbles', drain: 'under', pipes: 'under', hamper: 'quiet',
-    hatch: 'dusty', boxes: 'dusty', rafters: 'dusty', trunk: 'dusty', roundwin: 'dusty', chimney: 'under', wardrobe: 'dusty', cobwebs: 'dusty', horse: 'dusty', oldlamp: 'dusty',
-    snowdoor: 'snowday', icepond: 'snowday', sled: 'snowday', pines: 'snowday', snowman: 'snowday', fort: 'snowday', icicles: 'coldsnap', summit: 'snowday', igloo: 'snowday', glacier: 'snowday',
-    partyhall: 'party', presents: 'party', cake: 'party', games: 'party', balloons: 'party', pinata: 'party', streamers: 'party', curtains: 'breeze', lights: 'breeze', ceiling: 'breeze',
-    launchpad: 'orbit', craters: 'orbit', moonbase: 'orbit', comet: 'orbit', asteroids: 'orbit', capsule: 'orbit', satellite: 'orbit', stars: 'orbit', ringplanet: 'orbit', nebula: 'orbit' };
-  const roomMusic = () => { if (s && world.rooms[s.room]) Music.want(MUSIC_OF[world.rooms[s.room].id]); };
+  // one theme per world, start to finish; it only changes when you change worlds
+  const WORLD_MUSIC = ['margin', 'desk', 'splatter', 'coldsnap', 'quiet', 'windup', 'nocturne', 'bubbles', 'dusty', 'snowday', 'party', 'orbit'];
+  const roomMusic = () => { if (s) Music.want(WORLD_MUSIC[wi] || 'margin'); };
+  let swimMuffle = false; // underwater the music sounds muffled instead of changing
   const SFX = (function () {
     let ac = null, out = null, nb = null;
     function unlock() {
@@ -6510,6 +6501,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (!!magTarget !== dashMode) { dashMode = !!magTarget; dashBtn.classList.toggle('magmode', dashMode); }
     // the first downpour without an umbrella: explain what just happened
     if (s.p.soaked && !rainHinted) { rainHinted = true; SFX.play('drip'); toast('Downpour! The rain shoves you down, so you cannot jump or climb through it.', 2800); }
+    if (!!s.p.swim !== swimMuffle) { swimMuffle = !!s.p.swim; Music.muffle(swimMuffle); }
     // swimming leaves a trail of bubbles; floating on deep water without a snorkel gets explained once
     if (s.p.swim && !s.dead && s.frame % 22 === 0) { burst(s.p.x + s.p.w / 2 + s.p.face * 4, s.p.y + 3, 1, { cols: ['rgba(255,255,255,.95)', 'rgba(200,235,255,.95)'], kind: 'bubble', size: 1.2 + Math.random(), sp: 0.2, a0: -Math.PI / 2 - 0.3, spread: 0.6, g: -0.03, life: 50 }); if (Math.random() < 0.3) SFX.play('bubble'); }
     if (!s.powers.snorkel && !waterHinted && s.p.onGround && tileAt(s, Math.floor((s.p.x + s.p.w / 2) / T), Math.floor((s.p.y + s.p.h + 1) / T)) === TL.WATER) { waterHinted = true; SFX.play('drip'); toast('The water is too deep to dive into, so you float on top. You need something to breathe with.', 3200); }
@@ -6762,7 +6754,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
   let powerOpenedAt = 0;
   function closePower() {
     if (performance.now() - powerOpenedAt < 350) return;
-    $('modalPower').hidden = true; screen = 'play'; unfocus(); Music.muffle(false); ACTS.forEach(a => { pressed[a] = false; });
+    $('modalPower').hidden = true; screen = 'play'; unfocus(); Music.muffle(false); swimMuffle = false; ACTS.forEach(a => { pressed[a] = false; });
   }
 
   function openMenu() {
@@ -6779,7 +6771,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     requestAnimationFrame(() => { drawMap(); const mp = $('menuPic'); const c = mp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); drawPuzzle(c, 0, 0, mp.width, mp.height, gotPieces(s)); });
     setTimeout(() => $('btnResume').focus(), 30);
   }
-  function closeMenu() { $('sheetMenu').hidden = true; screen = 'play'; unfocus(); Music.muffle(false); }
+  function closeMenu() { $('sheetMenu').hidden = true; screen = 'play'; unfocus(); Music.muffle(false); swimMuffle = false; }
   function renderNowPlaying() {
     const t = Music.title();
     $('nowPlaying').innerHTML = settings.music ? (t ? `Now playing: <i>${t}</i>` : '') : 'The music is off.';
