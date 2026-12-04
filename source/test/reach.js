@@ -7,7 +7,7 @@ const WIDX = Number(process.env.WORLD || 1);
 const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms, C.WORLDS[WIDX - 1]);
 // checker world: same tiles, no pickups/enemies inside the engine (we detect items ourselves)
 // paint pots stay live in the engine, since dipping into one changes what is solid
-const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank')), ents: world.ents });
+const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank' || e.k === 'tap')), ents: world.ents });
 const ITEMS = world.ents.filter(e => e.k === 'scrap' || e.k === 'power' || e.k === 'book');
 const itemName = e => e.k === 'scrap' ? 's' + e.id : e.k === 'power' ? e.pw : 'k' + e.id;
 
@@ -42,8 +42,8 @@ const STAGE_SETS = {
     { name: '+umbrella', powers: { umbrella: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   8: [
-    { name: 'tools from worlds 1-7', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'snorkel'] },
-    { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: 'tools from worlds 1-7', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1 }, W1), expect: ['s0', 's1', 's4', 's5', 'snorkel'] },
+    { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's3', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   9: [
     { name: 'tools from worlds 1-8', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1 }, W1), expect: ['s0', 's2', 's3', 's4', 'flashlight'] },
@@ -67,6 +67,15 @@ const STAGE_SETS = {
   ],
 };
 const STAGES = STAGE_SETS[WIDX];
+// bath taps: the checker folds the taps of every tap room into the paint 'color' number (color + 4 * tap bits)
+const TAPROOMS0 = world.rooms.map((_, ri) => ri).filter(ri => world.tapCells && world.tapCells[ri].length);
+// when all the taps share one water supply, one bit covers every room
+const TAPROOMS = world.tapsGlobal ? TAPROOMS0.slice(0, 1) : TAPROOMS0;
+const tapMask = s => TAPROOMS.reduce((m, ri, j) => m | ((s.taps[ri] ? 1 : 0) << j), 0);
+function setCM(s, cm) { cm = cm || 0; s.p.color = cm % 4; const m = Math.floor(cm / 4);
+  if (world.tapsGlobal) { for (const ri of TAPROOMS0) { s.taps[ri] = m & 1; C.applyTaps(s, ri); } return; }
+  TAPROOMS.forEach((ri, j) => { s.taps[ri] = (m >> j) & 1; C.applyTaps(s, ri); }); }
+const CM = s => s.p.color + 4 * tapMask(s);
 
 function makeStage(powers) {
   const s = C.newState(cw, null, powers); s.noEnemies = true; s.enemies = [];
@@ -78,7 +87,7 @@ function makeStage(powers) {
 }
 
 function segmentsFor(s, layer, color) {
-  s.layer = layer; s.p.color = color || 0;
+  s.layer = layer; setCM(s, color);
   const W = world.W, H = world.H, segs = [], map = new Int32Array(W * H).fill(-1);
   for (let ty = 0; ty < H - 1; ty++) {
     let run = null;
@@ -227,9 +236,9 @@ function setup(s, st) {
   Object.assign(p, { x: st.x, y: st.y, vx: 0, vy: 0, face: 1, onGround: true, gk: 'tile', coyote: 6, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0, hp: 4, inv: 0, kb: 0, safeX: st.x, safeY: st.y, landT: 0,
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: st.color || 0,
-    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
+    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, tapLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
   if (st.bolt) { p.onGround = false; p.coyote = 0; }
-  s.tankT.fill(0); s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
+  setCM(s, st.color); s.tankT.fill(0); s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
   s.room = world.cellRoom[Math.floor((st.y + 7) / (C.RH * T)) * world.GW + Math.floor((st.x + 6) / (C.RW * T))];
 }
 
@@ -330,15 +339,15 @@ function run(s, st, sc, found) {
     const pr = { x: p.x, y: p.y, w: p.w, h: p.h };
     for (const it of ITEMS) if (it.room === s.room && hitR(pr, it)) found.add(it);
     if (!p.onGround) airborne = true;
-    if (p.hangB && p.hangB !== st.bolt) { if (++hangT > 1) return { x: p.x, y: p.y, layer: s.layer, color: p.color, bolt: p.hangB }; }
+    if (p.hangB && p.hangB !== st.bolt) { if (++hangT > 1) return { x: p.x, y: p.y, layer: s.layer, color: CM(s), bolt: p.hangB }; }
     else hangT = 0;
-    if (sc.hang && sc.zipNow !== undefined && !p.zipB && !p.hangB && f > 0 && p.onGround) return { x: p.x, y: p.y, layer: s.layer, color: p.color };
+    if (sc.hang && sc.zipNow !== undefined && !p.zipB && !p.hangB && f > 0 && p.onGround) return { x: p.x, y: p.y, layer: s.layer, color: CM(s) };
     if (sc.hang && sc.zipNow !== undefined && f > 2 && !p.zipB && p.hangB === st.bolt) return null;
-    if (sc.flipStand) { if (f >= 2 && p.onGround && p.gk === 'tile') return { x: p.x, y: p.y, layer: s.layer, color: p.color }; continue; }
+    if (sc.flipStand) { if (f >= 2 && p.onGround && p.gk === 'tile') return { x: p.x, y: p.y, layer: s.layer, color: CM(s) }; continue; }
     if (sc.spring && (finalT < 0 || f - finalT < 3)) continue;
     if (sc.swim && f < sc.swim.t1 + 8) continue;
-    if (airborne && p.onGround && p.gk === 'tile' && p.dashT === 0) return { x: p.x, y: p.y, layer: s.layer, color: p.color };
-    if (!airborne && p.onGround && Math.abs(p.vx) < 0.01 && f > 20 && !inp.dash && p.dashT === 0) { if (++still > 4) return { x: p.x, y: p.y, layer: s.layer, color: p.color, ground: 1 }; }
+    if (airborne && p.onGround && p.gk === 'tile' && p.dashT === 0) return { x: p.x, y: p.y, layer: s.layer, color: CM(s) };
+    if (!airborne && p.onGround && Math.abs(p.vx) < 0.01 && f > 20 && !inp.dash && p.dashT === 0) { if (++still > 4) return { x: p.x, y: p.y, layer: s.layer, color: CM(s), ground: 1 }; }
   }
   return null;
 }
@@ -347,8 +356,8 @@ function explore(stageIdx, opts) {
   const P = {}; for (let i = 0; i <= stageIdx; i++) Object.assign(P, STAGES[i].powers);
   const s = makeStage(P);
   const layers = world.noAir ? [0, 1] : (P.flip ? [0, 1] : [0]); // in space, gravity strips flip you even without boots
-  const colors = P.brush ? [0, 1, 2, 3] : [0];
-  const SM = layers.map(l => colors.map(c => segmentsFor(s, l, c)));
+  const colors = []; for (let m = 0; m < (1 << TAPROOMS.length); m++) for (const c of (P.brush ? [0, 1, 2, 3] : [0])) colors.push(c + 4 * m);
+  const SM = layers.map(l => { const a = []; for (const c of colors) a[c] = segmentsFor(s, l, c); return a; });
   const scs = scripts(P), hscs = P.magnet ? hangScripts(P) : [];
   const E = opts && opts.edges;
   const BOLTS = world.bolts;
@@ -363,7 +372,7 @@ function explore(stageIdx, opts) {
   const push = (key) => { if (key && !seen.has(key)) { seen.add(key); queue.push(key); } };
   push(nodeOf(world.start.x, world.start.y, 0, 0));
   // strand analysis: start from every place you could stand, not just the start
-  if (opts && opts.seedAll) for (let l = 0; l < layers.length; l++) for (let c = 0; c < colors.length; c++) SM[l][c].segs.forEach((_, id) => push(layers[l] + ':' + colors[c] + ':' + id));
+  if (opts && opts.seedAll) for (let l = 0; l < layers.length; l++) for (const c of colors) SM[l][c].segs.forEach((_, id) => push(layers[l] + ':' + c + ':' + id));
   const bookSeeded = new Set();
   let sims = 0;
   const t0 = Date.now();
@@ -385,7 +394,7 @@ function explore(stageIdx, opts) {
     }
     const [layer, color, id] = key.split(':').map(Number);
     const seg = SM[layer][color].segs[id];
-    s.layer = layer; s.p.color = color;
+    s.layer = layer; setCM(s, color);
     for (const pos of starts(s, seg)) {
       for (const sc of scs) {
         sims++;
@@ -407,7 +416,7 @@ function explore(stageIdx, opts) {
   return { names, nodes: seen.size, sims, ms: Date.now() - t0, firstBy, SM, seen, nodeOf, startKey: nodeOf(world.start.x, world.start.y, 0, 0) };
 }
 
-module.exports = { world, WIDX, STAGES, makeStage, segmentsFor, starts, scripts, run, explore, ITEMS, itemName };
+module.exports = { TAPROOMS, world, WIDX, STAGES, makeStage, segmentsFor, starts, scripts, run, explore, ITEMS, itemName };
 if (require.main === module) {
   const nums = process.argv.slice(2).filter(a => /^\d+$/.test(a)).map(Number);
   const only = nums.length ? nums : STAGES.map((_, i) => i);

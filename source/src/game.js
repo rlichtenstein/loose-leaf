@@ -882,16 +882,16 @@
     horse: [['note', 7, 1.9, 'giddy up!'], ['rhorse', 15, 6.6]],
     oldlamp: [['note', 1.5, 1.2, "grandpa's reading lamp"], ['lampG', 9.5, 7.25]],
     // world 8: bath time
-    bathmat: [['note', 1.5, 1.9, 'bath time! 12 more scraps'], ['note', 1.5, 2.85, 'and somebody left the tap running'], ['duck', 6.5, 9.4]],
-    basin: [['note', 10, 1.9, 'the sink is full to the brim'], ['note', 10, 2.85, 'too deep to dive in... for now']],
-    medicine: [['note', 1.5, 1.9, 'the medicine cabinet'], ['note', 1.5, 7.9, 'brush your teeth!'], ['bubbles', 9, 7.6]],
-    towels: [['note', 2, 1.9, 'warm fluffy towels'], ['duck', 30, 9.4]],
-    window: [['note', 10, 1.9, 'a steamy window'], ['smiley', 15, 3.4]],
-    shower: [['note', 1.4, 0.95, 'drip, drip, drip']],
-    tub: [['note', 1.5, 1.9, 'the bathtub!'], ['note', 1.5, 2.85, 'dive in and look around'], ['duck', 12, 9.4], ['bubbles', 4, 8]],
-    drain: [['note', 1.4, 0.95, 'down the drain'], ['bubbles', 12, 8.2]],
-    pipes: [['note', 1.2, 1.95, 'under the sink'], ['bubbles', 7.5, 8.2]],
-    hamper: [['note', 1.5, 1.9, 'the laundry hamper'], ['note', 1.5, 2.85, 'phew! socks everywhere']],
+    bathmat: [['note', 5.5, 1.9, 'bath time! 12 more scraps'], ['note', 5.5, 2.85, 'taps turn the water on and off'], ['duck', 14.5, 9.4]],
+    basin: [['note', 6, 1.9, 'the sink and the drainpipe'], ['note', 6, 2.85, 'share their taps'], ['bubbles', 11, 8.4]],
+    medicine: [['note', 9.6, 1.9, 'the medicine cabinet'], ['note', 9.6, 2.85, 'brush your teeth!'], ['bubbles', 12, 7.6]],
+    towels: [['note', 34, 2.2, 'warm fluffy towels']],
+    window: [['note', 1.5, 1.4, 'a steamy window'], ['smiley', 4, 2.6]],
+    shower: [['note', 12.4, 2.4, 'drip, drip, drip'], ['note', 12.4, 3.35, 'swim up the stream?']],
+    tub: [['note', 1.5, 1.9, 'the bathtub!'], ['note', 1.5, 2.85, 'somebody left a tap at the bottom'], ['duck', 6, 9.4], ['bubbles', 4, 14]],
+    drain: [['bubbles', 12, 6.2]],
+    pipes: [['note', 1.2, 2.2, 'under the sink'], ['bubbles', 7.5, 8.2]],
+    hamper: [['bubbles', 15, 7.2]],
     // world 7: the backyard at night
     porch: [['note', 7, 1.9, 'the backyard at night'], ['note', 7, 2.85, '12 more scraps out here'], ['note', 6.6, 8.2, 'rain from the gutter']],
     lawn: [['note', 1.4, 1.9, 'downpours shove you down,'], ['note', 1.4, 2.85, 'but you can still walk through']],
@@ -2288,6 +2288,21 @@
     if (tileAt(s, tx, ty - 1) !== code) c.fillRect(x, y, T, 1);
     if (tileAt(s, tx, ty + 1) !== code) c.fillRect(x, y + T - 1, T, 1);
   }
+  function drawTap(c, e, frame) {
+    // a bath tap: chrome spout and a cross handle, red while it is on (and pouring), blue while it is off
+    const on = !!s.taps[e.room], x = e.x, y = e.y, wob = REDUCED ? 0 : Math.sin(frame * 0.3) * 0.4;
+    c.save();
+    c.fillStyle = '#b9c3cf'; c.strokeStyle = COL.graphite; c.lineWidth = 0.9;
+    rrect(c, x + 3, y + 8, 6, 6, 1.5); c.fill(); c.stroke();                       // the stand
+    c.beginPath(); c.moveTo(x + 6, y + 9); c.lineTo(x + 6, y + 5); c.quadraticCurveTo(x + 6, y + 3, x + 9, y + 3); c.lineTo(x + 11.5, y + 3); c.lineTo(x + 11.5, y + 5.4);
+    c.lineWidth = 2.6; c.strokeStyle = COL.graphite; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#dfe6ee'; c.stroke();   // the spout
+    c.fillStyle = on ? '#e2554b' : '#3f7be0'; c.strokeStyle = COL.graphite; c.lineWidth = 0.8;
+    c.save(); c.translate(x + 6, y + 2.2); c.rotate(on ? Math.PI / 4 : 0);
+    c.fillRect(-3.4, -0.9, 6.8, 1.8); c.strokeRect(-3.4, -0.9, 6.8, 1.8); c.fillRect(-0.9, -3.4, 1.8, 6.8); c.strokeRect(-0.9, -3.4, 1.8, 6.8);
+    c.restore();
+    if (on) { c.strokeStyle = 'rgba(120,190,240,.85)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + 11.5 + wob, y + 5.6); c.lineTo(x + 11.5 - wob, y + 13.5); c.stroke(); }
+    c.restore();
+  }
   function drawTank(c, e, frame) {
     // a helium tank: grab it in midair to fill your balloon; it hisses back to full after a moment
     const t = s.tankT[e.id] || 0, x = e.x, y = e.y, full = t <= 0;
@@ -2552,11 +2567,16 @@
     }
   }
   function drawWater(c, view, frame) {
-    if (world.hasWater === undefined) world.hasWater = world.tiles.indexOf(TL.WATER) >= 0;
+    if (world.hasWater === undefined) world.hasWater = world.tiles.indexOf(TL.WATER) >= 0 || world.tiles.indexOf(TL.WON) >= 0 || world.tiles.indexOf(TL.WOFF) >= 0;
     if (!world.hasWater) return;
     const path = new Path2D(), tops = [], bub = [];
     for (let ty = view.ty0; ty <= view.ty1; ty++) for (let tx = view.tx0; tx <= view.tx1; tx++) {
-      if (tileAt(s, tx, ty) !== TL.WATER) continue;
+      if (tileAt(s, tx, ty) !== TL.WATER) {
+        // tap water that is turned off: faint dots show where it will fill
+        const b = world.tiles[ty * world.W + tx];
+        if ((b === TL.WON || b === TL.WOFF) && tileAt(s, tx, ty) === TL.EMPTY) { c.fillStyle = 'rgba(64,146,214,.28)'; for (let dy = 2; dy < T; dy += 5) for (let dx = 2 + (dy % 2) * 2; dx < T; dx += 5) c.fillRect(tx * T + dx, ty * T + dy, 1.2, 1.2); }
+        continue;
+      }
       path.rect(tx * T, ty * T, T, T);
       const up = tileAt(s, tx, ty - 1);
       if (up !== TL.WATER && up !== TL.SOLID) tops.push(tx, ty);
@@ -2906,6 +2926,9 @@
       splash() { noise(0.18, 0.2, 500, 0.9, 1400); tone(520, 880, 0.12, 'triangle', 0.06); },
       gflip() { tone(260, 620, 0.22, 'sine', 0.06); tone(520, 1240, 0.18, 'triangle', 0.03, 0.04); },
       float() { tone(380, 900, 0.28, 'sine', 0.05); noise(0.2, 0.05, 1800, 1, 2600); },
+      tapOn() { tone(700, 1100, 0.08, 'square', 0.03); noise(0.45, 0.1, 1400, 0.5, 600); },
+      tapOff() { tone(1000, 600, 0.08, 'square', 0.03); },
+      lift() { tone(300, 700, 0.25, 'sine', 0.05); noise(0.2, 0.08, 900, 0.4, 400); },
       pop() { noise(0.09, 0.5, 2600, 1, 700); tone(900, 180, 0.09, 'square', 0.04); },
       tank() { noise(0.35, 0.12, 3200, 0.6, 1800); tone(480, 920, 0.22, 'sine', 0.045); },
       deflate() { tone(720, 170, 0.36, 'sawtooth', 0.03); },
@@ -3053,7 +3076,7 @@
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -3155,6 +3178,9 @@
       case 'gflip': SFX.play('gflip'); renderHud(); burst(cx, s.layer ? p.y : fy, 10, { cols: ['#7fe0ff', '#b08cff', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.2, g: 0, life: 20 }); break;
       case 'gflipNo': SFX.play('nope'); if (!s.powers.boots && !flipHinted) { flipHinted = true; toast('Out here in space, the page will not flip.', 2400); } break;
       case 'float': SFX.play('float'); break;
+      case 'tap': SFX.play(e.data.on ? 'tapOn' : 'tapOff'); { const t = world.ents.find(o => o.k === 'tap' && o.id === e.data.id); if (t) burst(t.x + 11, t.y + 8, 6, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.3, sp: 0.8, g: 0.06, life: 18 }); }
+        if (!tapHinted) { tapHinted = true; toast(world.tapsGlobal ? 'You turned the taps ' + (e.data.on ? 'on' : 'off') + '! Every tap in the bathroom is connected: the dotted water fills up and the full water drains.' : (e.data.on ? 'You turned a tap on!' : 'You turned a tap off!'), 3600); } break;
+      case 'lift': SFX.play('lift'); burst(cx, p.y + p.h, 10, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.5, sp: 1.2, g: 0.05, life: 22 }); break;
       case 'pop': SFX.play('pop'); burst(cx, p.y - 10, 14, { cols: ['#e2554b', '#ffd54a', '#3f7be0', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.6, g: 0.05, life: 24 }); if (!popHinted) { popHinted = true; toast('Pop! Pins burst your balloon. Land on solid ground to get it back.', 2800); } break;
       case 'tank': SFX.play('tank'); burst(cx, p.y - 8, 10, { cols: ['#7fc6ff', '#ffffff', '#ff8cc6'], kind: 'spark', size: 1.4, sp: 1.1, g: -0.02, life: 22 }); break;
       case 'deflate': SFX.play('deflate'); burst(cx, p.y - 10, 6, { cols: ['#e2554b', '#ffffff'], kind: 'spark', size: 1.4, sp: 0.8, g: 0, life: 16 }); break;
@@ -3215,6 +3241,7 @@
       else if (e.k === 'bolt') drawBolt(c, e, e === magTarget, frame);
       else if (e.k === 'door') { if (e.up) { c.save(); c.translate(0, 2 * e.y + e.h); c.scale(1, -1); } drawDoor(c, e, !!s.powers.card, frame); if (e.up) c.restore(); }
       else if (e.k === 'tank') drawTank(c, e, frame);
+      else if (e.k === 'tap') drawTap(c, e, frame);
     }
     drawPlats(c, s);
     for (const e of s.enemies) drawEnemy(c, e, frame);
@@ -3311,7 +3338,7 @@
     balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
-    snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
+    snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out. Taps still work, but rising water will not lift you any more: you swim in it.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
     umbrella: { name: 'The Umbrella', how: 'Downpours are falling all over the backyard. Without cover, the rain shoves you straight down, so you cannot jump, climb, glide or draw your way up through it. With your umbrella, the rain cannot touch you. It opens by itself whenever you step into a downpour.', kb: 'Nothing to press. Just walk into the rain.', touch: 'Nothing to press. Just walk into the rain.' },
     spring: { name: 'Spring Shoes', how: 'Bouncy shoes! Jump again the moment you land and you bounce higher. Do it a third time in a row for the biggest bounce of all. Stand still too long and the bounce resets. Toy blocks are shiny plastic, so tape will not help you climb them.', kb: 'Press Space again the moment you land. Three in a row for the big one.', touch: 'Tap Jump again the moment you land. Three in a row for the big one.' },
     card: { name: 'Library Card', how: 'Story doors are hidden all over the library, and every door has a twin with the same color and mark. With your library card, walk into a door and you step out of its twin, still moving the way you were going. Some doors lead to places you could never reach any other way.', kb: 'Walk into an open door. Step out of it and back in to go back.', touch: 'Walk into an open door. Step out of it and back in to go back.' },
@@ -3435,6 +3462,8 @@
         powerIcon(c, e.pw, ex - 0.9, ey - 0.9, 1.8);
       } else if (e.k === 'door') {
         c.fillStyle = (DOOR_LOOK[e.ch] || ['#888'])[0]; c.fillRect(ex - 0.45, ey - 0.9, 0.9, 1.8); c.strokeStyle = COL.graphite; c.lineWidth = 0.12; c.strokeRect(ex - 0.45, ey - 0.9, 0.9, 1.8);
+      } else if (e.k === 'tap') {
+        c.fillStyle = s.taps[e.room] ? '#e2554b' : '#3f7be0'; c.beginPath(); c.arc(ex, ey, 0.55, 0, 7); c.fill();
       } else if (e.k === 'tank') {
         c.fillStyle = '#7fc6ff'; c.beginPath(); c.arc(ex, ey, 0.5, 0, 7); c.fill();
       } else if (e.k === 'bolt') {
@@ -3497,7 +3526,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; }
 
   function openTitle() {
     screen = 'title';

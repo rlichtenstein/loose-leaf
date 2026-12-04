@@ -22,10 +22,10 @@ for (const si of stages) {
   console.log(`World ${R.WIDX} stage ${si} (${R.STAGES[si].name}): ${stuck.length} stranding places`);
   for (const k of stuck) {
     const [l, c, id] = k.split(':').map(Number), seg = r.SM[l][c].segs[id];
-    if (c || (l && !R.world.noAir)) continue; // report each spot once (front of page, unpainted; in space, both ways up)
+    if (c % 4 || (l && !R.world.noAir)) continue; // report each spot once (front of page, unpainted; in space, both ways up)
     const rm = R.world.rooms[R.world.cellRoom[Math.floor(seg.ty / C.RH) * R.world.GW + Math.floor(seg.a / C.RW)]];
     const bk = books.filter(b => Math.floor((b.sy + 14) / T) - 1 === seg.ty && Math.floor((b.sx + 6) / T) >= seg.a && Math.floor((b.sx + 6) / T) <= seg.b);
     const legal = normal.seen.has(k) ? ' (reachable normally!)' : '';
-    console.log(`   ${rm.id}${l && R.world.noAir ? ' (upside down)' : ''} row ${seg.ty - rm.y0} cols ${seg.a - rm.x0}-${seg.b - rm.x0}${bk.length ? '  <-- BOOKMARK k' + bk.map(b => b.id).join(',') : ''}${legal}`);
+    console.log(`   ${rm.id}${l && R.world.noAir ? ' (upside down)' : ''}${c >= 4 ? ' (taps ' + (c >> 2).toString(2) + ')' : ''} row ${seg.ty - rm.y0} cols ${seg.a - rm.x0}-${seg.b - rm.x0}${bk.length ? '  <-- BOOKMARK k' + bk.map(b => b.id).join(',') : ''}${legal}`);
   }
 }

@@ -22,7 +22,7 @@ for (const si of stages) {
     if (k[0] === 'b') { const b = R.world.bolts[+k.split(':')[3]]; const rm = R.world.rooms[b.room]; console.log(`   bolt in ${rm.id} col ${Math.floor(b.x / T) - rm.x0} row ${Math.floor(b.y / T) - rm.y0}`); continue; }
     const [l, c, id] = k.split(':').map(Number), seg = r.SM[l][c].segs[id];
     const rm = R.world.rooms[R.world.cellRoom[Math.floor(seg.ty / C.RH) * R.world.GW + Math.floor(seg.a / C.RW)]];
-    console.log(`   ${rm ? rm.id : '?'} row ${seg.ty - rm.y0} cols ${seg.a - rm.x0}-${seg.b - rm.x0}${l ? ' (back of page)' : ''}${c ? ' (paint ' + c + ')' : ''}`);
+    console.log(`   ${rm ? rm.id : '?'} row ${seg.ty - rm.y0} cols ${seg.a - rm.x0}-${seg.b - rm.x0}${l ? ' (back of page)' : ''}${c % 4 ? ' (paint ' + (c % 4) + ')' : ''}${c >= 4 ? ' (taps ' + (c >> 2).toString(2) + ')' : ''}`);
   }
   total += traps.length;
 }

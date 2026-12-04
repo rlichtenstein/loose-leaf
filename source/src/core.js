@@ -28,8 +28,8 @@ const PH = {
   // party fans blow you sideways while you are in the air; helium tanks refill the balloon in midair, then refill themselves
   FAN_ACC: 0.4, FAN_V: 3.0, TANK_T: 150,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19, GUP: 20, GDN: 21 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19, 'U': 20, 'D': 21 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19, GUP: 20, GDN: 21, WON: 22, WOFF: 23 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19, 'U': 20, 'D': 21, 'Y': 22, 'Z': 23 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
 const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon', '8': 'boots' };
@@ -1173,158 +1173,157 @@ const ROOMS7 = [
   ] },
 ];
 
-/* World 8: Bath Time.  ~ = water: you float on it like solid ground until you have the snorkel (4),
-   then you can dive in and swim.  Dry air pockets behind flooded tunnels hold most of the scraps. */
+/* World 8: Bath Time (reworked).  ~ = water: you float on it like solid ground until you have the snorkel (4), then you can dive in and swim.  T = tap: touch it to turn it; Y = water while a room's taps are on, Z = water while they are off */
 const ROOMS8 = [
   { id: 'bathmat', name: "The Bath Mat", paper: 'bathmat', cx: 1, cy: 1, cw: 1, ch: 1, map: [
-    '##############==..##',
+    '##==################',
     '#..................#',
-    '#.............====.#',
+    '#===...............#',
     '#..................#',
-    '#....*........====.#',
-    '#..#####...........#',
-    '#.............====.#',
+    '#===...............#',
     '#..................#',
-    '..............====..',
-    '...@.......k........',
+    '#===...............#',
+    '#..................#',
+    '.===.GZZZZZZG.......',
+    '.@.T.G*ZZZZTG...k...',
     '#########~~#########',
     '#########~~#########',
   ] },
   { id: 'basin', name: "The Sink", paper: 'basin', cx: 0, cy: 1, cw: 1, ch: 1, map: [
-    '#####==..###########',
-    '#..................#',
-    '#....====..........#',
-    '#..................#',
-    '######........*....#',
-    '#....#........#....#',
-    '#.*..#~~~~~~~~#.===#',
-    '###..#~~~~~~~~#....#',
-    '#~~~~~~~~~~~~~#.===.',
-    '#~~~~~~~~~~~~~#.....',
+    '#GYYG#..############',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYYG..............#',
+    '#GYY....GZZZZZZG....',
+    '#GTY..k.GZZZZ*ZG.T..',
     '#########~~#########',
     '#########~~#########',
   ] },
   { id: 'medicine', name: "Medicine Cabinet", paper: 'medicine', cx: 0, cy: 0, cw: 1, ch: 1, map: [
     '####################',
     '#..................#',
-    '#.............4....#',
-    '#...........######.#',
+    '#.4................#',
+    '######.............#',
     '#..................#',
-    '#.................o#',
-    '#....######........#',
-    '#..................#',
-    '#..................#',
-    '#..................#',
-    '#####....###########',
-    '#####....###########',
+    '#.....===..........#',
+    '#........###########',
+    '#.....===~~~~~~~.*.#',
+    '#........~~~~~~~~~##',
+    '#...===..###########',
+    '#........###########',
+    '#G..GG..G###########',
   ] },
   { id: 'towels', name: "Towel Rack", paper: 'towels', cx: 1, cy: 0, cw: 2, ch: 1, map: [
     '########################################',
-    '#......................................#',
-    '#..........................*...........#',
-    '#.......................=======........#',
-    '#................................h.....#',
-    '#...............=====..................#',
-    '#......................................#',
-    '#........====..........................#',
-    '#.......................................',
-    '#.....k.................................',
-    '##############....######################',
-    '##############....######################',
+    '#....############################......#',
+    '#....#################.....######......#',
+    '#....#################.q.*.######......#',
+    '#....############################......#',
+    '#....############################......#',
+    '#....############################......#',
+    '#....############################......#',
+    '#....############################.......',
+    '#.................T................*.k..',
+    '##..#ZZZZZZZZZZZZZ##YYYYYYYYYYYYY#######',
+    '##..#^^^^^^^^^^^^^##^^^^^^^^^^^^^#######',
   ] },
   { id: 'window', name: "Steamy Window", paper: 'window', cx: 3, cy: 0, cw: 1, ch: 1, map: [
     '####################',
-    '#..................#',
-    '#....*.............#',
-    '#...####...........#',
-    '#..................#',
-    '#........====......#',
-    '#..................#',
-    '#..====............#',
-    '...................#',
-    '...........c.......#',
-    '######....##########',
-    '######....##########',
+    '#..........#########',
+    '#..........#########',
+    '#..........#########',
+    '#....==##..#########',
+    '#......#G..G########',
+    '#..==..#G..G########',
+    '#......#G..G########',
+    '.==...ZZ....Y......#',
+    '......ZZT...Y....*T#',
+    '##############..####',
+    '##############..####',
   ] },
   { id: 'shower', name: "The Shower", paper: 'shower', cx: 3, cy: 1, cw: 1, ch: 1, map: [
-    '######==..##########',
-    '#.............#....#',
-    '#.....====....#..*.#',
-    '#.............#~####',
-    '#.....====....#~####',
-    '#.............#~####',
-    '#..====.......#~####',
-    '#.............#~####',
-    '..............#~####',
-    '...k...c......#~####',
-    '#######~~~~~~~~~####',
-    '#######~~~~~~~~~####',
+    '##############..####',
+    '##############..####',
+    '......~~...#.......#',
+    '......~~.*.#.......#',
+    '#====.~~####.......#',
+    '#.....~~...........#',
+    '#.===.~~...........#',
+    '#.....~~...........#',
+    '#.===..............#',
+    '#...............k..#',
+    '####################',
+    '####################',
   ] },
   { id: 'tub', name: "The Bathtub", paper: 'tub', cx: 2, cy: 1, cw: 1, ch: 2, map: [
     '####################',
     '#..................#',
-    '#..................#',
-    '#..................#',
-    '#..................#',
-    '#..................#',
-    '#..................#',
-    '#..................#',
-    '....................',
-    '....................',
-    '#~~~~~~~~~~~~~~~~~~#',
-    '#######~~~~~~~~~~~~#',
-    '#.....#~~~~~~~~~~~~#',
-    '#*....#~~~~~~~~~~~~#',
-    '##...##~~~~~~~~~~~~#',
-    '#~~~~~~~~~~~~~~~~~~#',
-    '#~~~~~~~~~~~~#######',
-    '#~~~~~~~~~~~~#.....#',
-    '#~~~~~~###~~~#....*#',
-    '#~~~~~~###~~~#...###',
-    '~~~~~~~~~~~~~~~~~~~~',
+    '#...................',
+    '#...................',
+    '#............#######',
+    '#............#G.*.G#',
+    '#.........===#GYYYG#',
+    '#............#GYYYG#',
+    '..........===#GYYYG#',
+    '.............#GYYYG#',
+    '#ZZZZZZZZZZZZ#GYYYG#',
+    '#ZZZZZZZZZZZZ#GYYYG#',
+    '#ZZZZZZZZZZZZ#GYYYG#',
+    '#ZZZZZZZZZZZZ#GYYYG#',
+    '#ZZZZZZZZZZZZ#GYYYG#',
+    '#ZZZZZZZZZZZZZZYYYG#',
+    '#ZZZZZZZZZZZZZZYYYG#',
+    '#ZTZZZZZZZZZZZZYYYG#',
+    '#####~~#############',
+    '#~~~~~#~~~~~~#~~*~~#',
+    '~~~~~~#~~o~~~#~~~~~~',
     '~~~~~~~~~~~~~~~~~~~~',
     '####################',
     '####################',
   ] },
   { id: 'drain', name: "Down the Drain", paper: 'drain', cx: 1, cy: 2, cw: 1, ch: 1, map: [
     '#########~~#########',
-    '#......##~~#########',
-    '#.*....##~~#########',
-    '#.##...##~~#########',
-    '#~~~~~~##~~#########',
-    '###~~####~~#########',
-    '###~~####~~#########',
-    '###~~####~~#########',
-    '~~~~~~~~~~~~~~~~~~~~',
-    '~~~~~~~~~~~~~~~~~~~~',
+    '#########~~#########',
+    '#~~~~~~~~~~~~~~~~~~#',
+    '#~~SSS~~~~~~~~~~~~~#',
+    '#~~S*S~~~~~####~~~~#',
+    '#~~SSS~~~~~~~~#~~~~#',
+    '#~~~~~~~~~~~~~#~~o~#',
+    '#~~~~~~~~####~#~~~~#',
+    '~~~~~~~~~~~~~~#~~~~~',
+    '~~q~~~~~~~~~~~~~~~~~',
     '####################',
     '####################',
   ] },
   { id: 'pipes', name: "Under the Sink", paper: 'pipes', cx: 0, cy: 2, cw: 1, ch: 1, map: [
     '#########~~#########',
     '#########~~#########',
-    '#.....###~~###.....#',
-    '#..*..###~~###..*..#',
-    '#.###.###~~###.###.#',
-    '#~~~~~###~~###~~~~~#',
-    '###~~####~~####~~###',
-    '###~~####~~####~~###',
-    '###~~~~~~~~~~~~~~~~~',
-    '###~~~~~~~~~~~~~~~~~',
+    '#........~~.....*..#',
+    '#..m.....~~..m.###.#',
+    '#........~~........#',
+    '#........~~........#',
+    '#........~~........#',
+    '#~~~~~~~~~~~~~~~~~~#',
+    '#~~~~~~~~~~~~~~~~~~~',
+    '#~~~~~~~~~~~~~~~~~~~',
     '####################',
     '####################',
   ] },
   { id: 'hamper', name: "Laundry Hamper", paper: 'hamper', cx: 3, cy: 2, cw: 1, ch: 1, map: [
     '####################',
-    '#..................#',
-    '#..............*...#',
-    '#.............####.#',
-    '#..................#',
-    '#.........####.....#',
-    '#..................#',
-    '####..####.........#',
-    '~~~~~~#............#',
-    '~~~~~~#.....c......#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '#~~~A~~~B~~~A~~~~*~#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '#~~~A~~~B~~~A~~~~~~#',
+    '~~~~A~~~B~~~A~~~~~~#',
+    '~~~~A~~~B~~~A~~o~~~#',
     '####################',
     '####################',
   ] },
@@ -1978,7 +1977,7 @@ const WORLDS = [
   { id: 'library', name: 'The Library', rooms: ROOMS5 },
   { id: 'toybox', name: 'The Toy Box', rooms: ROOMS6 },
   { id: 'backyard', name: 'Backyard at Night', rooms: ROOMS7 },
-  { id: 'bath', name: 'Bath Time', rooms: ROOMS8 },
+  { id: 'bath', name: 'Bath Time', rooms: ROOMS8, rev: 2, fillEnts: true, tapsGlobal: true },
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
   { id: 'party', name: 'Birthday Party', rooms: ROOMS11, rev: 2 },
@@ -1992,7 +1991,7 @@ function buildWorld(rooms, opts) {
   const W = GW * RW, H = GH * RH;
   const tiles = new Uint8Array(W * H).fill(1);
   const cellRoom = new Int8Array(GW * GH).fill(-1);
-  const ents = []; let scrapN = 0, bookN = 0, tankN = 0, start = null;
+  const ents = []; let scrapN = 0, bookN = 0, tankN = 0, tapN = 0, start = null;
   rooms.forEach((r, ri) => {
     const rw = r.cw * RW, rh = r.ch * RH;
     if (r.map.length !== rh) throw new Error(`room ${r.id}: ${r.map.length} rows, expected ${rh}`);
@@ -2017,6 +2016,7 @@ function buildWorld(rooms, opts) {
         else if (DOOR_CH.includes(c)) ents.push({ k: 'door', ch: c, x: px + 2, y: py - 14, w: 12, h: 30, room: ri });
         else if (c === 'm') ents.push({ k: 'bolt', x: px + 2, y: py + 2, w: 12, h: 12, room: ri });
         else if (c === 'H') ents.push({ k: 'tank', id: tankN++, x: px + 2, y: py + 1, w: 12, h: 14, room: ri });
+        else if (c === 'T') ents.push({ k: 'tap', id: tapN++, x: px + 2, y: py + 2, w: 12, h: 14, room: ri });
         else if (POT_OF[c]) ents.push({ k: 'pot', color: POT_OF[c], x: px + 1, y: py + 1, w: 14, h: 14, room: ri });
         else if (c === 'k') ents.push({ k: 'book', id: bookN++, x: px + 3, y: py - 16, w: 10, h: 32, room: ri, sx: px + 2, sy: py + 2 });
         else if (c === 'c') ents.push({ k: 'enemy', type: 'crawl', x: px + 2, y: py + 8, w: 12, h: 8, room: ri });
@@ -2027,7 +2027,19 @@ function buildWorld(rooms, opts) {
       }
     });
   });
+  if (opts && opts.fillEnts) {
+    // an entity drawn in the middle of water (two or more watery neighbours of one kind) is under water
+    const WET = [TL.WATER, TL.WON, TL.WOFF], at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : tiles[y * W + x];
+    for (const e of ents) {
+      const tx = Math.floor((e.x + e.w / 2) / T), ty = Math.floor((e.k === 'door' || e.k === 'book' ? e.y + e.h - 8 : e.y + e.h / 2) / T);
+      if (at(tx, ty) !== TL.EMPTY) continue;
+      for (const code of WET) if ([at(tx - 1, ty), at(tx + 1, ty), at(tx, ty - 1), at(tx, ty + 1)].filter(c => c === code).length >= 2) { tiles[ty * W + tx] = code; break; }
+    }
+  }
   const byRoom = rooms.map((_, ri) => ents.filter(e => e.room === ri));
+  // bath taps: the cells of tap water in each room
+  const tapCells = rooms.map(() => []);
+  for (let i = 0; i < tiles.length; i++) if (tiles[i] === TL.WON || tiles[i] === TL.WOFF) tapCells[cellRoom[Math.floor(Math.floor(i / W) / RH) * GW + Math.floor((i % W) / RW)]].push(i);
   const bolts = ents.filter(e => e.k === 'bolt'), doors = ents.filter(e => e.k === 'door');
   for (const d of doors) d.to = doors.find(o => o !== d && o.ch === d.ch) || null;
   if (opts && opts.noAir) for (const d of doors) {
@@ -2035,7 +2047,7 @@ function buildWorld(rooms, opts) {
     const tx = Math.floor((d.x + 6) / T), ty = Math.floor((d.y + 14) / T), at = (x, y) => tiles[y * W + x];
     if (ty > 0 && ty + 1 < H && at(tx, ty - 1) === TL.SOLID && at(tx, ty + 1) !== TL.SOLID) { d.up = true; d.y = ty * T; }
   }
-  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
+  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, tapN, tapCells, tapsGlobal: !!(opts && opts.tapsGlobal), noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
 }
 
 /* ---------- state ---------- */
@@ -2053,8 +2065,10 @@ function newState(world, save, powers) {
     powers: Object.fromEntries(ALL_POWERS.map(k => [k, false])),
     got: new Set(), broken: [], book: -1, explored: new Set(),
     frame: 0, time: 0, deaths: 0, events: [], plats: [], enemies: [], room: -1, tankT: new Array(world.tankN || 0).fill(0),
+    taps: new Array(world.rooms.length).fill(0),
     dead: 0, freeze: 0, won: false, done: false, noEnemies: false, p: newPlayer(),
   };
+  for (let ri = 0; ri < world.rooms.length; ri++) applyTaps(s, ri);
   if (save) applySave(s, save);
   if (powers) for (const k of ALL_POWERS) s.powers[k] = !!powers[k];
   if (s.layer === 1 && !s.powers.flip) s.layer = 0;
@@ -2073,14 +2087,27 @@ function applySave(s, d) {
     s.explored = new Set(d.explored || []);
     s.time = d.time || 0; s.deaths = d.deaths || 0;
     s.done = !!d.done;
+    if (Array.isArray(d.taps)) for (let ri = 0; ri < s.taps.length; ri++) { s.taps[ri] = d.taps[ri] ? 1 : 0; applyTaps(s, ri); }
   } catch (e) { /* a broken save starts a fresh game */ }
 }
 
 function makeSave(s) {
   return { v: 1, rev: s.world.rev || 1, powers: { ...s.powers }, got: [...s.got], broken: s.broken.slice(), book: s.book, layer: s.layer,
-    explored: [...s.explored], time: s.time, deaths: s.deaths, done: s.done };
+    explored: [...s.explored], time: s.time, deaths: s.deaths, done: s.done, taps: s.taps.slice() };
 }
 
+/* bath taps: set a room's tap water to match its taps (Y is water while on, Z while off) */
+function applyTaps(s, ri) {
+  const w = s.world, on = !!s.taps[ri];
+  for (const i of (w.tapCells && w.tapCells[ri]) || []) s.tiles[i] = (w.tiles[i] === TL.WON) === on ? TL.WATER : TL.EMPTY;
+}
+/* until you can swim, water is solid: if it rises around you, it carries you up to its surface */
+function liftOut(s) {
+  const p = s.p;
+  if (!rectSolid(s, p.x, p.y, p.w, p.h)) return true;
+  for (let n = 1; n <= 12 * T; n++) if (!rectSolid(s, p.x, p.y - n, p.w, p.h)) { p.y -= n; p.vy = 0; ev(s, 'lift', n); return true; }
+  return false;
+}
 function scrapCount(s) { let n = 0; for (const k of s.got) if (/^s\d+$/.test(k)) n++; return n; } // 'spring' is a tool, not a scrap
 
 function ev(s, type, data) { s.events.push({ type, data }); }
@@ -2096,6 +2123,7 @@ function respawn(s) {
   if (w.noAir) { s.layer = 0; p.safeL = 0; } // respawn the right way up
   // never respawn inside a layer block
   if (overlapsCode(s, p.x, p.y, p.w, p.h, s.layer === 0 ? TL.LA : TL.LB)) s.layer = 1 - s.layer;
+  if (!s.powers.snorkel) liftOut(s);
   s.plats.length = 0; s.room = -1; trackRoom(s);
 }
 
@@ -2407,7 +2435,7 @@ function step(s, inp) {
   for (let i = s.plats.length - 1; i >= 0; i--) if (--s.plats[i].t <= 0) s.plats.splice(i, 1);
   updEnemies(s);
   if (s.freeze > 0) {
-    if (--s.freeze === 0) { if (w.noAir) s.layer = p.safeL || 0; p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.dashT = 0; p.kb = 0; s.plats.length = 0; trackRoom(s); ev(s, 'return'); }
+    if (--s.freeze === 0) { if (w.noAir) s.layer = p.safeL || 0; p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; p.dashT = 0; p.kb = 0; s.plats.length = 0; if (!s.powers.snorkel) liftOut(s); trackRoom(s); ev(s, 'return'); }
     return;
   }
   s.time++;
@@ -2607,8 +2635,21 @@ function step(s, inp) {
   if (p.inv === 0) for (const e of s.enemies) if (!e.gone && hit(pr, hurtBox(e))) { hurt(s, e.x + e.w / 2); if (s.dead) return; break; }
 
   // pickups
+  let atTap = null;
   for (const e of w.byRoom[s.room] || []) {
     if (!hit(pr, e)) continue;
+    if (e.k === 'tap') {
+      atTap = e;
+      if (p.tapLock !== e) {
+        p.tapLock = e;
+        const on = s.taps[e.room] ^ 1;
+        if (w.tapsGlobal) for (let ri = 0; ri < s.taps.length; ri++) { s.taps[ri] = on; applyTaps(s, ri); } // every tap in the bathroom shares one water supply
+        else { s.taps[e.room] = on; applyTaps(s, e.room); }
+        ev(s, 'tap', { id: e.id, on });
+        if (!s.powers.snorkel && !liftOut(s)) { p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; liftOut(s); }
+      }
+      continue;
+    }
     if (e.k === 'scrap' && !s.got.has('s' + e.id)) {
       s.got.add('s' + e.id); ev(s, 'scrap', e.id);
       if (scrapCount(s) >= w.scrapN && !s.done) { s.won = true; s.done = true; ev(s, 'win'); }
@@ -2625,8 +2666,9 @@ function step(s, inp) {
       if (p.hp < p.maxHp) { p.hp = p.maxHp; ev(s, 'heal'); }
     }
   }
+  if (!atTap) p.tapLock = null;
   useDoors(s);
   trackRoom(s);
 }
 
-if (typeof module !== 'undefined') module.exports = { onOneWay, pickBolt, doorTouching, T, RW, RH, PH, TL, ROOMS, ROOMS2, WORLDS, ALL_POWERS, wallAt, buildWorld, newState, step, makeSave, applySave, scrapCount, eraseBox, hurtBox, spikeBox, tileAt, solidCode, rectSolid, overlapsCode, respawn, tryFlip };
+if (typeof module !== 'undefined') module.exports = { onOneWay, pickBolt, doorTouching, T, RW, RH, PH, TL, ROOMS, ROOMS2, WORLDS, ALL_POWERS, wallAt, buildWorld, newState, step, makeSave, applySave, scrapCount, eraseBox, hurtBox, spikeBox, tileAt, solidCode, rectSolid, overlapsCode, respawn, tryFlip, applyTaps };
