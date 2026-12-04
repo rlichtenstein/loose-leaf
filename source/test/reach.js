@@ -7,7 +7,7 @@ const WIDX = Number(process.env.WORLD || 1);
 const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms, C.WORLDS[WIDX - 1]);
 // checker world: same tiles, no pickups/enemies inside the engine (we detect items ourselves)
 // paint pots stay live in the engine, since dipping into one changes what is solid
-const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot')), ents: world.ents });
+const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank')), ents: world.ents });
 const ITEMS = world.ents.filter(e => e.k === 'scrap' || e.k === 'power' || e.k === 'book');
 const itemName = e => e.k === 'scrap' ? 's' + e.id : e.k === 'power' ? e.pw : 'k' + e.id;
 
@@ -54,8 +54,8 @@ const STAGE_SETS = {
     { name: '+mittens', powers: { mittens: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   11: [
-    { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'balloon'] },
-    { name: '+balloon', powers: { balloon: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'balloon'] },
+    { name: '+balloon', powers: { balloon: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   12: [
     { name: 'tools from worlds 1-11', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1, balloon: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'boots'] },
@@ -195,6 +195,8 @@ function scripts(P) {
     }
     // float, then draw a line and jump off it
     if (P.pencil) for (const dir of [-1, 0, 1]) for (const fh of [70, 130]) for (const dir2 of [-1, 0, 1]) out.push({ dir, pre: 0, jump: 1, jh: fh, adir: dir, aAt: 0, pen: fh + 4, j2: 1, dir2, jh2: 99 });
+    // keep holding past the puff to glide on (helium tanks restart the float), steering once or twice on the way
+    for (const dir of [-1, 0, 1]) for (const fh of [160, 240]) for (const adir of [-1, 1]) for (const aAt of [10, 40, 80]) for (const adir2 of [-adir, 0]) for (const aAt2 of [aAt + 40, aAt + 90]) out.push({ dir, pre: 0, jump: 1, jh: fh, adir, aAt, adir2, aAt2 });
   }
   if (P.spring) {
     // bounce nb times in a row (jumping the moment you land), then steer, maybe draw and jump off the line
@@ -227,7 +229,7 @@ function setup(s, st) {
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: st.color || 0,
     zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
   if (st.bolt) { p.onGround = false; p.coyote = 0; }
-  s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
+  s.tankT.fill(0); s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
   s.room = world.cellRoom[Math.floor((st.y + 7) / (C.RH * T)) * world.GW + Math.floor((st.x + 6) / (C.RW * T))];
 }
 
@@ -309,6 +311,7 @@ function run(s, st, sc, found) {
         const rel = f - t0;
         if (sc.jump) inp.jump = rel < sc.jh ? 1 : 0;
         if (rel >= sc.aAt) d = sc.adir;
+        if (sc.adir2 !== undefined && rel >= sc.aAt2) d = sc.adir2;
         if (rel === sc.dash) inp.dash = 1;
         if (sc.mag && sc.jump && rel === sc.mag.z0) inp.dash = 1;
         if (rel === sc.flip) inp.flip = 1;

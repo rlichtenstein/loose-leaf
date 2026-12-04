@@ -849,16 +849,16 @@
     ringplanet: [['note', 1.5, 7.2, 'walk on the ceiling!']],
     nebula: [['note', 4, 6.2, 'the floor is all crystals:'], ['note', 4, 7.15, 'try the ceiling']],
     // world 11: birthday party
-    partyhall: [['note', 1.5, 1.9, 'a birthday party! 12 more scraps'], ['note', 1.5, 2.85, 'and cake!'], ['gift', 11, 9.35]],
-    presents: [['note', 8, 1.2, 'so many presents!']],
-    cake: [['note', 10, 1.2, 'happy birthday!']],
-    games: [['note', 9, 1.2, 'pin the tail on the donkey'], ['note', 9.6, 7.2, 'careful, hot candles!']],
-    balloons: [['note', 12.6, 1.9, 'a balloon!']],
+    partyhall: [['note', 1.5, 2.1, 'a birthday party! 12 more scraps'], ['note', 5.4, 3.9, 'erase the scribbles'], ['gift', 9.2, 9.35]],
+    presents: [['note', 1.5, 2.1, 'so many presents!'], ['note', 1.4, 6.2, 'something behind that?']],
+    cake: [['note', 9.3, 2.3, 'happy birthday!'], ['note', 5.6, 5.2, 'how do you get in there?']],
+    games: [['note', 1.4, 2.3, 'party games'], ['note', 12, 7.2, 'hot candles!']],
+    balloons: [['note', 8.5, 4.2, 'a balloon!'], ['note', 8.5, 5.15, 'hold jump in the air to float']],
     pinata: [['note', 12.6, 4.9, 'too tall and too shiny'], ['note', 12.6, 5.85, 'to climb'], ['pinata', 16, 7.2]],
-    streamers: [['note', 7, 1.2, 'streamers everywhere']],
-    curtains: [['note', 6.5, 1.2, 'the tall window'], ['note', 1.5, 18.9, 'way up there...']],
-    lights: [['note', 6.6, 5.2, 'float up to the lights']],
-    ceiling: [['note', 8, 1.2, 'up by the ceiling!'], ['note', 22.4, 8.2, 'balloons always end up here']],
+    streamers: [['note', 7, 2.3, 'streamers everywhere']],
+    curtains: [['note', 5.2, 2.3, 'the tall window'], ['note', 6.6, 18.2, 'orange paint opens this'], ['note', 9.4, 19.9, 'way up there...']],
+    lights: [['note', 1.4, 6.2, 'catch a tank!']],
+    ceiling: [['note', 25.6, 2.2, 'up by the ceiling!'], ['note', 25.6, 3.2, 'pins pop balloons']],
     // world 10: snow day
     snowdoor: [['note', 1.5, 1.9, 'snow day! 12 more scraps'], ['note', 1.5, 2.85, 'bundle up, it is cold out here'], ['note', 9.4, 7.2, 'holly is prickly']],
     icepond: [['note', 4.4, 1.2, 'the pond is frozen solid']],
@@ -1214,7 +1214,7 @@
       const dc = dark ? ['rgba(255,140,198,.12)', 'rgba(127,198,255,.12)', 'rgba(255,213,74,.12)'] : ['rgba(255,140,198,.2)', 'rgba(127,198,255,.22)', 'rgba(255,213,74,.25)'];
       for (let gy = y + 10, row = 0; gy < y + h; gy += 22, row++) for (let gx = x + 10 + (row % 2) * 11, i = 0; gx < x + w; gx += 22, i++) { c.fillStyle = dc[(row + i) % 3]; c.beginPath(); c.arc(gx, gy, 3, 0, 7); c.fill(); }
       const fc = ['rgba(226,85,75,.55)', 'rgba(63,123,224,.55)', 'rgba(242,194,48,.65)', 'rgba(79,191,90,.55)', 'rgba(155,110,240,.55)'];
-      if (!dark) for (let gx = x; gx < x + w - 10; gx += 80) {
+      if (!dark && st !== 'ceiling') for (let gx = x; gx < x + w - 10; gx += 80) {
         c.strokeStyle = 'rgba(46,45,53,.3)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(gx, y + 18); c.quadraticCurveTo(gx + 40, y + 30, gx + 80, y + 18); c.stroke();
         for (let k = 0; k < 6; k++) { const t = (k + 0.5) / 6, fx = gx + t * 80, fy = y + 18 + 24 * t * (1 - t); c.fillStyle = fc[k % 5]; c.beginPath(); c.moveTo(fx - 4.5, fy); c.lineTo(fx + 4.5, fy); c.lineTo(fx, fy + 9); c.closePath(); c.fill(); }
       }
@@ -2230,6 +2230,7 @@
     for (let ty = r.y0; ty < r.y0 + r.th; ty++) for (let tx = r.x0; tx < r.x0 + r.tw; tx++) {
       if (tl[ty * W + tx] !== 17) continue;
       const x = tx * T, y = ty * T;
+      if (theme().spikes === 'candles') { pins(c, x, y, tx); continue; }
       c.save(); c.translate(0, 2 * y + T); c.scale(1, -1); crystals(c, x, y, tx); c.restore();
     }
   }
@@ -2264,6 +2265,49 @@
       c.fillStyle = '#b8bccb'; c.beginPath(); c.ellipse(cx, cy, 5, 1.8, 0, 0, 7); c.fill(); c.stroke();
       const lc = ['#e2554b', '#f2c230', '#4bb36a'];
       for (let k = 0; k < 3; k++) { c.fillStyle = lc[(k + Math.floor(frame / 8)) % 3]; c.beginPath(); c.arc(cx - 3 + k * 3, cy + 0.4, 0.7, 0, 7); c.fill(); }
+    }
+  }
+  function drawTank(c, e, frame) {
+    // a helium tank: grab it in midair to fill your balloon; it hisses back to full after a moment
+    const t = s.tankT[e.id] || 0, x = e.x, y = e.y, full = t <= 0;
+    c.save();
+    if (full && s.powers.balloon) { const g = 0.5 + 0.5 * Math.sin(frame * 0.09 + e.id); c.fillStyle = `rgba(127,198,255,${0.18 + g * 0.18})`; c.beginPath(); c.arc(x + 6, y + 7, 10, 0, 7); c.fill(); }
+    c.globalAlpha = full ? 1 : 0.45;
+    c.fillStyle = '#d4dbe8'; rrect(c, x + 1.5, y + 3, 9, 11, 3); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.9; c.stroke();
+    c.fillStyle = '#ff8cc6'; c.fillRect(x + 1.5, y + 7, 9, 2.4);
+    c.fillStyle = '#8a909c'; c.fillRect(x + 4.5, y, 3, 3.2); c.strokeRect(x + 4.5, y, 3, 3.2);
+    c.globalAlpha = 1;
+    if (!full) { c.strokeStyle = '#7fc6ff'; c.lineWidth = 1.2; c.beginPath(); c.arc(x + 6, y + 8.5, 7.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - t / PH.TANK_T)); c.stroke(); }
+    c.restore();
+  }
+  function drawFan(c, tx, ty, code, frame) {
+    // a stream of air from a party fan: it blows you sideways while you are in the air
+    const x = tx * T, y = ty * T, dir = code === TL.FANR ? 1 : -1;
+    c.save(); c.beginPath(); c.rect(x, y, T, T); c.clip();
+    c.fillStyle = 'rgba(127,198,255,.13)'; c.fillRect(x, y, T, T);
+    c.strokeStyle = 'rgba(110,180,250,.85)'; c.lineWidth = 1.3; c.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      const ph = (((REDUCED ? 0 : frame * 2.2 * dir) + tx * 16 + k * 9 + ty * 7) % 32 + 32) % 32;
+      const sx = x + (dir > 0 ? ph - 8 : 24 - ph), sy = y + 4 + k * 8;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 7 * dir, sy); c.stroke();
+    }
+    c.restore();
+    if (tileAt(s, tx - dir, ty) !== code) {
+      // the fan itself, on the wall it blows from
+      const fx = dir > 0 ? x + 4 : x + T - 4, fy = y + 8, a = REDUCED ? 0 : frame * 0.35 * dir;
+      c.fillStyle = '#fff4fa'; c.strokeStyle = COL.graphite; c.lineWidth = 0.9; c.beginPath(); c.arc(fx, fy, 6.2, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#ff8cc6';
+      for (let i = 0; i < 3; i++) { const b = a + i * 2.094; c.beginPath(); c.moveTo(fx, fy); c.arc(fx, fy, 5.2, b, b + 0.9); c.closePath(); c.fill(); }
+      c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(fx, fy, 1.5, 0, 7); c.fill(); c.lineWidth = 0.6; c.stroke();
+    }
+  }
+  function pins(c, x, y, tx) {
+    // pushpins stuck in the ceiling, points down: exactly the top part of the tile hurts (and pops balloons)
+    for (let i = 0; i < 2; i++) {
+      const px = x + 4.5 + i * 7, col = ['#e2554b', '#3f7be0', '#4bb36a', '#f2c230'][(tx + i) % 4];
+      c.strokeStyle = '#7d838f'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(px, y + 3.5); c.lineTo(px, y + 7); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.moveTo(px - 3.4, y); c.lineTo(px + 3.4, y); c.lineTo(px + 2.2, y + 2); c.lineTo(px + 2.6, y + 3.6); c.lineTo(px - 2.6, y + 3.6); c.lineTo(px - 2.2, y + 2); c.closePath(); c.fill();
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.stroke();
     }
   }
   function drawConfetti(c, camX, camY, VW, VH, frame) {
@@ -2634,7 +2678,7 @@
       c.fillStyle = '#7fe0ff'; for (const bx of [p.x + 1.5, p.x + p.w - 5.5]) c.fillRect(bx + 0.3, p.y + p.h - 1.9, 3.4, 0.9);
       c.restore();
     }
-    if (s.powers.balloon && (theme().confetti || p.float)) {
+    if (s.powers.balloon && p.air > 0 && (theme().confetti || p.float)) {
       // the balloon, shrinking as its puff runs out
       const k = 0.55 + 0.45 * Math.max(0, p.air) / PH.FLOAT_T, bx = p.x + p.w / 2 - p.face * 3, by = p.y - 11 - (p.float ? 2 : 0) + (REDUCED ? 0 : Math.sin(frame * 0.08) * 0.8);
       c.save(); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.beginPath(); c.moveTo(p.x + p.w / 2, p.y + 4); c.quadraticCurveTo(bx + 2, by + 9, bx, by + 6.5 * k); c.stroke();
@@ -2840,6 +2884,8 @@
       splash() { noise(0.18, 0.2, 500, 0.9, 1400); tone(520, 880, 0.12, 'triangle', 0.06); },
       gflip() { tone(260, 620, 0.22, 'sine', 0.06); tone(520, 1240, 0.18, 'triangle', 0.03, 0.04); },
       float() { tone(380, 900, 0.28, 'sine', 0.05); noise(0.2, 0.05, 1800, 1, 2600); },
+      pop() { noise(0.09, 0.5, 2600, 1, 700); tone(900, 180, 0.09, 'square', 0.04); },
+      tank() { noise(0.35, 0.12, 3200, 0.6, 1800); tone(480, 920, 0.22, 'sine', 0.045); },
       deflate() { tone(720, 170, 0.36, 'sawtooth', 0.03); },
       dive() { noise(0.24, 0.24, 900, 0.8, 260); tone(620, 230, 0.18, 'sine', 0.06); },
       surface() { noise(0.16, 0.2, 380, 0.9, 1700); tone(300, 760, 0.12, 'sine', 0.05); },
@@ -2985,7 +3031,7 @@
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -3085,6 +3131,8 @@
       case 'gflip': SFX.play('gflip'); renderHud(); burst(cx, s.layer ? p.y : fy, 10, { cols: ['#7fe0ff', '#b08cff', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.2, g: 0, life: 20 }); break;
       case 'gflipNo': SFX.play('nope'); if (!s.powers.boots && !flipHinted) { flipHinted = true; toast('Out here in space, the page will not flip.', 2400); } break;
       case 'float': SFX.play('float'); break;
+      case 'pop': SFX.play('pop'); burst(cx, p.y - 10, 14, { cols: ['#e2554b', '#ffd54a', '#3f7be0', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.6, g: 0.05, life: 24 }); if (!popHinted) { popHinted = true; toast('Pop! Pins burst your balloon. Land on solid ground to get it back.', 2800); } break;
+      case 'tank': SFX.play('tank'); burst(cx, p.y - 8, 10, { cols: ['#7fc6ff', '#ffffff', '#ff8cc6'], kind: 'spark', size: 1.4, sp: 1.1, g: -0.02, life: 22 }); break;
       case 'deflate': SFX.play('deflate'); burst(cx, p.y - 10, 6, { cols: ['#e2554b', '#ffffff'], kind: 'spark', size: 1.4, sp: 0.8, g: 0, life: 16 }); break;
       case 'dive': SFX.play('dive'); burst(cx, p.y + 2, 10, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.4, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 22 }); break;
       case 'surface': SFX.play('surface'); burst(cx, fy, 12, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.6, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 24 }); break;
@@ -3123,6 +3171,7 @@
       else if (code >= TL.PO && code <= TL.PV) drawPaintTile(c, tx, ty, code, s, frame);
       else if (code === TL.RAIN) drawRain(c, tx, ty, frame);
       else if (code === TL.SHADOW) drawShadow(c, tx, ty, frame);
+      else if (code === TL.FANR || code === TL.FANL) drawFan(c, tx, ty, code, frame);
     }
     if (theme().fireflies && !REDUCED) drawFireflies(c, camX, camY, VW, VH, frame);
     if (theme().dust && !REDUCED) drawDust(c, camX, camY, VW, VH, frame);
@@ -3140,6 +3189,7 @@
       else if (e.k === 'pot') drawPot(c, e, frame);
       else if (e.k === 'bolt') drawBolt(c, e, e === magTarget, frame);
       else if (e.k === 'door') drawDoor(c, e, !!s.powers.card, frame);
+      else if (e.k === 'tank') drawTank(c, e, frame);
     }
     drawPlats(c, s);
     for (const e of s.enemies) drawEnemy(c, e, frame);
@@ -3233,7 +3283,7 @@
     tape: { name: 'Sticky Tape', how: 'Push against a wall while you are in the air and you stick to it, sliding down slowly. Keep holding toward the wall and press jump to hop up it. Push away and jump to leap off. Tape will not stick to shiny plastic.', kb: 'Hold ← or → into a wall, then press Space to climb.', touch: 'Hold the arrow toward a wall, then tap Jump to climb.' },
     brush: { name: 'The Paintbrush', how: 'Walk into a paint pot to paint yourself its color. Then you can walk straight through wet paint walls of that same color. Walls of the other colors stay solid, so think about which pot to visit next.', kb: 'Walk into a paint pot to change color.', touch: 'Walk into a paint pot to change color.' },
     boots: { name: 'Moon Boots', how: 'Out in space, these boots flip gravity! Stand on something and press Flip: you fall up, land on the ceiling and walk around upside down. Press Flip again while standing to fall back down. There is no air up here, so the paper airplane and the balloon will not work.', kb: 'Press F while standing to flip gravity.', touch: 'Tap Flip while standing to flip gravity.' },
-    balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up. Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
+    balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
     snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
@@ -3331,6 +3381,7 @@
         else if (code === 2) { c.fillStyle = '#b08a3c'; c.fillRect(tx, ty, 1, 0.35); continue; }
         else if (code === 3) { c.fillStyle = COL.spike; c.fillRect(tx, ty + 0.45, 1, 0.55); continue; }
         else if (code === 17) { c.fillStyle = COL.spike; c.fillRect(tx, ty, 1, 0.55); continue; }
+        else if (code === 18 || code === 19) c.fillStyle = 'rgba(127,198,255,.35)';
         else if (code === 4) c.fillStyle = '#2b2a31';
         else if (code === 5) c.fillStyle = '#cdb983';
         else if (code === 6) c.fillStyle = s.layer === 0 ? COL.ink : 'rgba(53,102,207,.3)';
@@ -3357,6 +3408,8 @@
         powerIcon(c, e.pw, ex - 0.9, ey - 0.9, 1.8);
       } else if (e.k === 'door') {
         c.fillStyle = (DOOR_LOOK[e.ch] || ['#888'])[0]; c.fillRect(ex - 0.45, ey - 0.9, 0.9, 1.8); c.strokeStyle = COL.graphite; c.lineWidth = 0.12; c.strokeRect(ex - 0.45, ey - 0.9, 0.9, 1.8);
+      } else if (e.k === 'tank') {
+        c.fillStyle = '#7fc6ff'; c.beginPath(); c.arc(ex, ey, 0.5, 0, 7); c.fill();
       } else if (e.k === 'bolt') {
         c.fillStyle = '#8a909c'; c.beginPath(); c.arc(ex, ey, 0.34, 0, 7); c.fill();
       } else if (e.k === 'pot') {
@@ -3392,6 +3445,14 @@
     if (!g.powers || typeof g.powers !== 'object') g.powers = {};
     while (g.worlds.length < BUILT.length) g.worlds.push(null);
     delete g.open; delete g.grants; // the temporary Worlds 1-6 unlock is gone: worlds open one at a time again
+    // a world whose rooms were redrawn since this save: a finished world stays finished with its whole drawing;
+    // a world in progress starts over, because its old positions and bookmarks no longer fit the new rooms
+    g.worlds = g.worlds.map((ws, i) => {
+      if (!ws || !BUILT[i] || (ws.rev || 1) === (BUILT[i].rev || 1)) return ws;
+      if (!ws.done) return null;
+      const got = BUILT[i].ents.filter(e => e.k === 'scrap').map(e => 's' + e.id).concat(BUILT[i].ents.filter(e => e.k === 'power').map(e => e.pw));
+      return { v: 1, rev: BUILT[i].rev || 1, powers: ws.powers || {}, got, broken: [], book: -1, layer: 0, explored: [], time: ws.time || 0, deaths: ws.deaths || 0, done: true };
+    });
     // resume the world you were last in, if you have reached it
     const cur = Number.isInteger(g.cur) ? g.cur : 0, prev = g.worlds[cur - 1], here = g.worlds[cur];
     g.cur = cur > 0 && cur < BUILT.length && ((prev && prev.done) || (here && here.explored && here.explored.length)) ? cur : 0;
@@ -3409,7 +3470,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; }
 
   function openTitle() {
     screen = 'title';

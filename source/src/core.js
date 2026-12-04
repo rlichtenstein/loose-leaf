@@ -25,9 +25,11 @@ const PH = {
   SWIM_RUN: 1.2, SWIM_ACC: 0.12, SWIM_UP: 0.28, SWIM_UPMAX: 2.4, SWIM_DOWN: 0.22, SWIM_DOWNMAX: 2.6, SWIM_G: 0.06, SWIM_SINK: 0.8, SWIM_EXIT: 4.6,
   // balloon: float straight up while you hold jump, for FLOAT_T ticks per landing
   FLOAT_V: 1.8, FLOAT_ACC: 0.22, FLOAT_T: 100, FLOAT_RUN: 0.9,
+  // party fans blow you sideways while you are in the air; helium tanks refill the balloon in midair, then refill themselves
+  FAN_ACC: 0.4, FAN_V: 3.0, TANK_T: 150,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
 const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon', '8': 'boots' };
@@ -1654,78 +1656,79 @@ const ROOMS10 = [
   ] },
 ];
 
-/* World 11: Birthday Party.  The balloon (7): hold jump in the air to float straight up until its puff runs out;
-   it fills again when you land on solid ground.  G = shiny gloss, so the tall chutes need the balloon. */
+/* World 11: Birthday Party (reworked).  The balloon (7): hold jump in the air to float straight up until its puff
+   runs out; it fills again when you land on solid ground, or at a helium tank (H) in midair.  > < = party fans that
+   blow you sideways in the air, ! = pins that pop a floating balloon, W = updraft for gliding. */
 const ROOMS11 = [
   { id: 'partyhall', name: "The Party", paper: 'partyhall', cx: 1, cy: 2, cw: 1, ch: 1, map: [
     '##############..==##',
     '#..................#',
     '#.............====.#',
+    '#.SSS..............#',
+    '#.S*S.........====.#',
+    '#.SSS..............#',
+    '#.#####.......====.#',
     '#..................#',
-    '#.............====.#',
-    '#..................#',
-    '#.............====.#',
-    '#....*.............#',
-    '...####.......====..',
-    '.@.####..k..........',
+    '.......##.....====..',
+    '.@.....##..k........',
     '####################',
     '####################',
   ] },
   { id: 'presents', name: "Pile of Presents", paper: 'presents', cx: 0, cy: 2, cw: 1, ch: 1, map: [
-    '###==..#############',
-    '#..................#',
-    '#..====............#',
-    '#..................#',
-    '#..====.....*......#',
-    '#..........###.....#',
-    '#..====....###.....#',
-    '#.........#####....#',
-    '#..====...#####.....',
-    '#.......#########...',
+    '##############G...G#',
+    '#.............G...G#',
+    '#.............G...G#',
+    '#........2....G...G#',
+    '#........##...G...G#',
+    '#........##........#',
+    '#.......####.......#',
+    '####....####.......#',
+    '#..P...######.......',
+    '#*.P...######.......',
     '####################',
     '####################',
   ] },
   { id: 'cake', name: "The Cake Table", paper: 'cake', cx: 2, cy: 2, cw: 1, ch: 1, map: [
     '#####==..###########',
-    '#..................#',
-    '#....====..........#',
-    '#............*.....#',
-    '#....====...###....#',
-    '#..........#####...#',
-    '#....====..#####...#',
-    '#.........#######..#',
-    '.....====.#######...',
-    '..........#######...',
+    '#...G.........N....#',
+    '#r.*G====.....N....#',
+    '#####.........N....#',
+    '#....====.....N....#',
+    '#.............N....#',
+    '#....====..##.N....#',
+    '#.........####N..q.#',
+    '.....====.####N#####',
+    '.........#####N.*..#',
     '####################',
     '####################',
   ] },
   { id: 'games', name: "Party Games", paper: 'games', cx: 3, cy: 2, cw: 1, ch: 1, map: [
-    '####====############',
+    '########====########',
     '#..................#',
-    '#...====...........#',
+    '#.......====.......#',
+    '#............m...m.#',
+    '#.......====.......#',
     '#..................#',
-    '#...====...........#',
-    '#..............*...#',
-    '#...====......###..#',
-    '#..................#',
-    '....====...====....#',
-    '...........^^...c..#',
+    '#.......====......*#',
+    '#.................##',
+    '#.......====.......#',
+    '#...c.......^^^^^^^#',
     '####################',
     '####################',
   ] },
   { id: 'balloons', name: "Balloon Bunch", paper: 'balloons', cx: 0, cy: 1, cw: 1, ch: 1, map: [
-    '####################',
+    '###G...G############',
+    '###G...G############',
+    '###G...G############',
+    '###G...G############',
+    '#..G...G...........#',
+    '#..G...G...........#',
     '#..................#',
-    '#.........7........#',
-    '#.......####.......#',
-    '#...........====...#',
-    '#..................#',
-    '#......====........#',
-    '#..................#',
-    '#...........====....',
-    '#.........c.........',
-    '###....#############',
-    '###....#############',
+    '#..........7.......#',
+    '#.........###.......',
+    '#..c....k...........',
+    '###############...##',
+    '###############...##',
   ] },
   { id: 'pinata', name: "The Piñata", paper: 'pinata', cx: 1, cy: 1, cw: 1, ch: 1, map: [
     '#######G...G########',
@@ -1733,11 +1736,11 @@ const ROOMS11 = [
     '#######G...G########',
     '#######G...G########',
     '#......G...G.......#',
-    '#......G...G.......#',
-    '#......G...G.......#',
-    '#......G...G.......#',
-    '....................',
-    '....c...k...........',
+    '######.G...G.......#',
+    '#V...#.G...G.......#',
+    '#V...#.G...G.......#',
+    '.V...#..............',
+    '.Vq3.#....c.k.......',
     '##############....##',
     '##############....##',
   ] },
@@ -1757,57 +1760,57 @@ const ROOMS11 = [
   ] },
   { id: 'curtains', name: "The Tall Window", paper: 'curtains', cx: 3, cy: 0, cw: 1, ch: 2, map: [
     '####################',
-    '#..................#',
-    '#...*..............#',
-    '#..####............#',
-    '#.........====.....#',
-    '#..................#',
-    '#.....====.....*...#',
-    '#..............#####',
-    '..........====.....#',
-    '...k...............#',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '###############G...G',
-    '#..................G',
-    '#..................G',
-    '...................G',
-    '..........k........G',
-    '####....###########G',
-    '####....###########G',
+    '#..............G.*.G',
+    '#..1...........G...G',
+    '#.GGG......GGGGG...G',
+    '#..........S...G...G',
+    '#..........S.*.G...G',
+    '#..........GGGGG...G',
+    '#..............G...G',
+    '...............G...G',
+    '...k...........G.H.G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '##########G...GG...G',
+    '#....O.............G',
+    '#.*..O.............G',
+    '.#######...........G',
+    '..............k....G',
+    '########....#######G',
+    '########....#######G',
   ] },
   { id: 'lights', name: "String Lights", paper: 'lights', cx: 2, cy: 0, cw: 1, ch: 1, map: [
     '####################',
-    '#..*.......*....*..#',
-    '#.####....###..###.#',
-    '#..................#',
-    '#.......h..........#',
-    '#.............o....#',
-    '#..................#',
-    '#..................#',
+    '#>>>>>>>>>>>>>>>...#',
+    '#>>>>>>>>>>>>>>>...#',
+    '#>>>>>>>>>>>>>>>.*u#',
+    '#...^^^^^^^^^^^^GGG#',
+    '#...GGGGGGGGGGGGGGG#',
+    '#..........*.......#',
+    '#.......H....H.....#',
     '....................',
-    '.........^^.........',
+    '..k.^^^^^^^^^^^^^...',
     '####################',
     '####################',
   ] },
   { id: 'ceiling', name: "Up by the Ceiling", paper: 'ceiling', cx: 0, cy: 0, cw: 2, ch: 1, map: [
     '########################################',
-    '#......................................#',
-    '#..*...............................*...#',
-    '#.####...........................#####.#',
-    '#...........................h..........#',
-    '#.....................*................#',
-    '#..........====.....####...............#',
-    '#......................................#',
-    '#...======..............................',
-    '#...........^^^....................k....',
-    '###########################G...G########',
-    '###########################G...G########',
+    '#!!!!!!!!!!!!!!!!!!!!!!!!..............#',
+    '#...............*......................#',
+    '#...............WW.....................#',
+    '#....*..........WW.....................#',
+    '#...............WW.....................#',
+    '#...............WW.....................#',
+    '#...............WW...............u..r..#',
+    '#...............WW..............######..',
+    '#........^^^^^^^^^^^^^^^^...........k...',
+    '###G...G###################G...G########',
+    '###G...G###################G...G########',
   ] },
 ];
 
@@ -1979,7 +1982,7 @@ const WORLDS = [
   { id: 'bath', name: 'Bath Time', rooms: ROOMS8 },
   { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
   { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
-  { id: 'party', name: 'Birthday Party', rooms: ROOMS11 },
+  { id: 'party', name: 'Birthday Party', rooms: ROOMS11, rev: 2 },
   { id: 'space', name: 'Outer Space', rooms: ROOMS12, noAir: true },
 ];
 
@@ -1990,7 +1993,7 @@ function buildWorld(rooms, opts) {
   const W = GW * RW, H = GH * RH;
   const tiles = new Uint8Array(W * H).fill(1);
   const cellRoom = new Int8Array(GW * GH).fill(-1);
-  const ents = []; let scrapN = 0, bookN = 0, start = null;
+  const ents = []; let scrapN = 0, bookN = 0, tankN = 0, start = null;
   rooms.forEach((r, ri) => {
     const rw = r.cw * RW, rh = r.ch * RH;
     if (r.map.length !== rh) throw new Error(`room ${r.id}: ${r.map.length} rows, expected ${rh}`);
@@ -2014,6 +2017,7 @@ function buildWorld(rooms, opts) {
         else if (POWER_OF[c]) ents.push({ k: 'power', pw: POWER_OF[c], x: px + 1, y: py + 1, w: 14, h: 14, room: ri });
         else if (DOOR_CH.includes(c)) ents.push({ k: 'door', ch: c, x: px + 2, y: py - 14, w: 12, h: 30, room: ri });
         else if (c === 'm') ents.push({ k: 'bolt', x: px + 2, y: py + 2, w: 12, h: 12, room: ri });
+        else if (c === 'H') ents.push({ k: 'tank', id: tankN++, x: px + 2, y: py + 1, w: 12, h: 14, room: ri });
         else if (POT_OF[c]) ents.push({ k: 'pot', color: POT_OF[c], x: px + 1, y: py + 1, w: 14, h: 14, room: ri });
         else if (c === 'k') ents.push({ k: 'book', id: bookN++, x: px + 3, y: py - 16, w: 10, h: 32, room: ri, sx: px + 2, sy: py + 2 });
         else if (c === 'c') ents.push({ k: 'enemy', type: 'crawl', x: px + 2, y: py + 8, w: 12, h: 8, room: ri });
@@ -2026,7 +2030,7 @@ function buildWorld(rooms, opts) {
   const byRoom = rooms.map((_, ri) => ents.filter(e => e.room === ri));
   const bolts = ents.filter(e => e.k === 'bolt'), doors = ents.filter(e => e.k === 'door');
   for (const d of doors) d.to = doors.find(o => o !== d && o.ch === d.ch) || null;
-  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, noAir: !!(opts && opts.noAir) };
+  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
 }
 
 /* ---------- state ---------- */
@@ -2043,7 +2047,7 @@ function newState(world, save, powers) {
     world, tiles: world.tiles.slice(), layer: 0,
     powers: Object.fromEntries(ALL_POWERS.map(k => [k, false])),
     got: new Set(), broken: [], book: -1, explored: new Set(),
-    frame: 0, time: 0, deaths: 0, events: [], plats: [], enemies: [], room: -1,
+    frame: 0, time: 0, deaths: 0, events: [], plats: [], enemies: [], room: -1, tankT: new Array(world.tankN || 0).fill(0),
     dead: 0, freeze: 0, won: false, done: false, noEnemies: false, p: newPlayer(),
   };
   if (save) applySave(s, save);
@@ -2068,7 +2072,7 @@ function applySave(s, d) {
 }
 
 function makeSave(s) {
-  return { v: 1, powers: { ...s.powers }, got: [...s.got], broken: s.broken.slice(), book: s.book, layer: s.layer,
+  return { v: 1, rev: s.world.rev || 1, powers: { ...s.powers }, got: [...s.got], broken: s.broken.slice(), book: s.book, layer: s.layer,
     explored: [...s.explored], time: s.time, deaths: s.deaths, done: s.done };
 }
 
@@ -2222,6 +2226,14 @@ function eraseBox(p) {
 }
 function hurtBox(e) { return { x: e.x + 1, y: e.y + 1, w: e.w - 2, h: e.h - 2 }; }
 function spikeBox(tx, ty) { return { x: tx * T + 2, y: ty * T + 9, w: 12, h: 7 }; }
+/* does a box touch the sharp part of any spikes or pins? (used for popping the balloon) */
+function sharpHit(s, b) {
+  for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++) for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) {
+    const c = tileAt(s, tx, ty);
+    if ((c === TL.SPIKE && hit(b, spikeBox(tx, ty))) || (c === TL.SPIKEDN && hit(b, spikeBoxDn(tx, ty)))) return true;
+  }
+  return false;
+}
 function spikeBoxDn(tx, ty) { return { x: tx * T + 2, y: ty * T, w: 12, h: 7 }; } // spikes hanging from a ceiling
 function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
@@ -2464,10 +2476,14 @@ function step(s, inp) {
 
   // balloon: hold jump in the air once you stop rising and it floats you straight up, until its puff runs out
   const wasFloat = p.float;
+  for (let i = 0; i < s.tankT.length; i++) if (s.tankT[i] > 0) s.tankT[i]--;
   p.float = !!s.powers.balloon && !w.noAir && inp.jump && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && p.air > 0 && (p.float || p.vy >= 0);
   if (p.float) p.air--;
   if (p.float && !wasFloat) ev(s, 'float');
-  if (!p.float && wasFloat && p.air <= 0) ev(s, 'deflate');
+  // the balloon rides above your head: floating it into pins or candles pops it until you land again
+  let popped = false;
+  if (p.float && sharpHit(s, { x: p.x + p.w / 2 - 5, y: p.y - 17, w: 10, h: 14 })) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
+  if (!p.float && wasFloat && p.air <= 0 && !popped) ev(s, 'deflate');
   // paper airplane: hold jump while falling to glide
   const wasGlide = p.glide;
   p.glide = s.powers.plane && !w.noAir && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
@@ -2503,6 +2519,7 @@ function step(s, inp) {
   }
 
   if (soaked && p.vy < PH.RAIN_V) { p.vy = PH.RAIN_V; p.jumpHeld = false; }
+  if (!p.onGround) { const fc = tileAt(s, Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)); if (fc === TL.FANR) p.vx = Math.min(p.vx + PH.FAN_ACC, PH.FAN_V); else if (fc === TL.FANL) p.vx = Math.max(p.vx - PH.FAN_ACC, -PH.FAN_V); }
   p.vy *= g;
   moveX(s, p.vx);
   const wasGround = p.onGround;
@@ -2576,6 +2593,8 @@ function step(s, inp) {
       // dip into the pot, unless that would leave you standing inside paint of your old color
       const old = p.color ? TL.PO + p.color - 1 : -1;
       if (old < 0 || !overlapsCode(s, p.x, p.y, p.w, p.h, old)) { p.color = e.color; ev(s, 'paint', e.color); }
+    } else if (e.k === 'tank' && s.powers.balloon && !p.onGround && p.air < PH.FLOAT_T && !(s.tankT[e.id] > 0)) {
+      p.air = PH.FLOAT_T; s.tankT[e.id] = PH.TANK_T; ev(s, 'tank', e.id);
     } else if (e.k === 'book') {
       if (s.book !== e.id) { s.book = e.id; ev(s, 'book', e.id); }
       if (p.hp < p.maxHp) { p.hp = p.maxHp; ev(s, 'heal'); }
