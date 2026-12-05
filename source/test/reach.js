@@ -7,7 +7,7 @@ const WIDX = Number(process.env.WORLD || 1);
 const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms, C.WORLDS[WIDX - 1]);
 // checker world: same tiles, no pickups/enemies inside the engine (we detect items ourselves)
 // paint pots stay live in the engine, since dipping into one changes what is solid
-const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank' || e.k === 'tap')), ents: world.ents });
+const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank' || e.k === 'tap' || e.k === 'lamp' || e.k === 'globe')), ents: world.ents });
 const ITEMS = world.ents.filter(e => e.k === 'scrap' || e.k === 'power' || e.k === 'book');
 const itemName = e => e.k === 'scrap' ? 's' + e.id : e.k === 'power' ? e.pw : 'k' + e.id;
 
@@ -46,12 +46,12 @@ const STAGE_SETS = {
     { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's3', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   9: [
-    { name: 'tools from worlds 1-8', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1 }, W1), expect: ['s0', 's2', 's3', 's4', 'flashlight'] },
-    { name: '+flashlight', powers: { flashlight: 1 }, expect: ['s1', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: 'tools from worlds 1-8', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1 }, W1), expect: ['s0', 's1', 's4', 'flashlight'] },
+    { name: '+flashlight', powers: { flashlight: 1 }, expect: ['s2', 's3', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   10: [
-    { name: 'tools from worlds 1-9', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'mittens'] },
-    { name: '+mittens', powers: { mittens: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: 'tools from worlds 1-9', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1 }, W1), expect: ['s0', 's1', 's2', 's4', 's5', 'mittens'] },
+    { name: '+mittens', powers: { mittens: 1 }, expect: ['s3', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   11: [
     { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'balloon'] },
@@ -71,8 +71,15 @@ const STAGES = STAGE_SETS[WIDX];
 const TAPROOMS0 = world.rooms.map((_, ri) => ri).filter(ri => world.tapCells && world.tapCells[ri].length);
 // when all the taps share one water supply, one bit covers every room
 const TAPROOMS = world.tapsGlobal ? TAPROOMS0.slice(0, 1) : TAPROOMS0;
-const tapMask = s => TAPROOMS.reduce((m, ri, j) => m | ((s.taps[ri] ? 1 : 0) << j), 0);
-function setCM(s, cm) { cm = cm || 0; s.p.color = cm % 4; const m = Math.floor(cm / 4);
+// attic lamps: one more bit for the lamp circuit
+const LAMPBIT = world.litOn ? 1 : 0;
+// snow day: one more bit for the weather (thawed or not)
+const FROSTBIT = world.frostCells && world.frostCells.length ? 1 : 0, FROSTAT = TAPROOMS.length + LAMPBIT;
+const NBITS = TAPROOMS.length + LAMPBIT + FROSTBIT;
+const tapMask = s => TAPROOMS.reduce((m, ri, j) => m | ((s.taps[ri] ? 1 : 0) << j), 0) | (LAMPBIT && s.lamps ? 1 << TAPROOMS.length : 0) | (FROSTBIT && s.thaw ? 1 << FROSTAT : 0);
+function setCM(s, cm) { cm = cm || 0; s.p.color = cm % 4; const m = Math.floor(cm / 4); s.beam = null;
+  if (LAMPBIT) s.lamps = (m >> TAPROOMS.length) & 1;
+  if (FROSTBIT) { s.thaw = (m >> FROSTAT) & 1; C.applyFrost(s); }
   if (world.tapsGlobal) { for (const ri of TAPROOMS0) { s.taps[ri] = m & 1; C.applyTaps(s, ri); } return; }
   TAPROOMS.forEach((ri, j) => { s.taps[ri] = (m >> j) & 1; C.applyTaps(s, ri); }); }
 const CM = s => s.p.color + 4 * tapMask(s);
@@ -87,7 +94,7 @@ function makeStage(powers) {
 }
 
 function segmentsFor(s, layer, color) {
-  s.layer = layer; setCM(s, color);
+  s.layer = layer; setCM(s, color); s.noBeam = true; // where you can stand, before your own light melts anything
   const W = world.W, H = world.H, segs = [], map = new Int32Array(W * H).fill(-1);
   for (let ty = 0; ty < H - 1; ty++) {
     let run = null;
@@ -102,6 +109,7 @@ function segmentsFor(s, layer, color) {
       else if (run) { const id = segs.length; segs.push(run); for (let x = run.a; x <= run.b; x++) map[ty * W + x] = id; run = null; }
     }
   }
+  s.noBeam = false;
   return { segs, map };
 }
 
@@ -128,6 +136,7 @@ function scripts(P) {
   for (const dir of [-1, 1]) for (const adir of [-1, 0, 1]) for (const aAt of [0, 8, 20]) { if (adir === dir && aAt > 0) continue; out.push({ dir, jump: 0, adir, aAt }); }
   // hold down to drop through a one-way ledge, then steer
   for (const adir of [-1, 0, 1]) for (const aAt of [0, 10, 24]) { if (adir === 0 && aAt > 0) continue; out.push({ dir: 0, jump: 0, drop: 1, adir, aAt, hold: P.plane && aAt === 24 ? 1 : 0 }); }
+  if (P.plane && P.flashlight) for (const adir of [-1, 1]) out.push({ dir: 0, jump: 0, drop: 1, adir, aAt: 4, hold: 1 }); // shine down through shadow, then glide
   const DP2 = [[0, 0], [-1, 0], [-1, 10], [1, 0], [1, 10]];
   if (P.pencil) {
     // jump, then jump again in midair (pencil double jump)
@@ -236,7 +245,7 @@ function setup(s, st) {
   Object.assign(p, { x: st.x, y: st.y, vx: 0, vy: 0, face: 1, onGround: true, gk: 'tile', coyote: 6, jumpBuf: 0, jumpHeld: false,
     dashT: 0, dashCD: 0, airDash: true, pencil: true, eraseT: 0, eraseCD: 0, hp: 4, inv: 0, kb: 0, safeX: st.x, safeY: st.y, landT: 0,
     wallDir: 0, clingT: 0, wallCoyote: 0, lastWall: 0, kickT: 0, glide: false, color: st.color || 0,
-    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, tapLock: null, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
+    zipB: null, hangB: st.bolt || null, zipT: 0, boltCD: 0, lastBolt: null, doorLock: null, tapLock: null, lampLock: null, globeLock: null, tapAway: 0, lampAway: 0, globeAway: 0, bounce: 0, groundT: 99, bounceOK: false, swim: false, float: false, air: 100 });
   if (st.bolt) { p.onGround = false; p.coyote = 0; }
   setCM(s, st.color); s.tankT.fill(0); s.layer = st.layer; s.plats.length = 0; s.dead = 0; s.freeze = 0; s.won = false; s.events.length = 0; s.enemies = [];
   s.room = world.cellRoom[Math.floor((st.y + 7) / (C.RH * T)) * world.GW + Math.floor((st.x + 6) / (C.RW * T))];
@@ -356,7 +365,7 @@ function explore(stageIdx, opts) {
   const P = {}; for (let i = 0; i <= stageIdx; i++) Object.assign(P, STAGES[i].powers);
   const s = makeStage(P);
   const layers = world.noAir ? [0, 1] : (P.flip ? [0, 1] : [0]); // in space, gravity strips flip you even without boots
-  const colors = []; for (let m = 0; m < (1 << TAPROOMS.length); m++) for (const c of (P.brush ? [0, 1, 2, 3] : [0])) colors.push(c + 4 * m);
+  const colors = []; for (let m = 0; m < (1 << NBITS); m++) for (const c of (P.brush ? [0, 1, 2, 3] : [0])) colors.push(c + 4 * m);
   const SM = layers.map(l => { const a = []; for (const c of colors) a[c] = segmentsFor(s, l, c); return a; });
   const scs = scripts(P), hscs = P.magnet ? hangScripts(P) : [];
   const E = opts && opts.edges;

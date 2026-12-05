@@ -16,6 +16,7 @@ const PH = {
   GLIDE_G: 0.1, GLIDE_FALL: 0.8, GLIDE_RUN: 2.1, GLIDE_ACC: 0.14,
   WIND_LIFT: 0.55, WIND_MAX: 2.4, WIND_SOFT: 0.06,
   // fridge magnet and ice
+  LAMP_R: 3, BEAM_LEN: 4, BEAM_DOWN: 3,
   ZIP_V: 5.5, ZIP_R: 96, ZIP_T: 40, BOLT_CD: 18, ICE_ACC: 0.06, ICE_DEC: 0.02,
   // spring shoes: jump again within BOUNCE_WIN ticks of landing to bounce one level higher
   BOUNCE: [5.2, 6.6, 8.2], BOUNCE_WIN: 12,
@@ -28,8 +29,8 @@ const PH = {
   // party fans blow you sideways while you are in the air; helium tanks refill the balloon in midair, then refill themselves
   FAN_ACC: 0.4, FAN_V: 3.0, TANK_T: 150,
 };
-const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19, GUP: 20, GDN: 21, WON: 22, WOFF: 23 };
-const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19, 'U': 20, 'D': 21, 'Y': 22, 'Z': 23 };
+const TL = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, SCRIBBLE: 4, PERF: 5, LA: 6, LB: 7, GLOSS: 8, WIND: 9, PO: 10, PG: 11, PV: 12, ICE: 13, RAIN: 14, WATER: 15, SHADOW: 16, SPIKEDN: 17, FANL: 18, FANR: 19, GUP: 20, GDN: 21, WON: 22, WOFF: 23, FROST: 24, ICICLE: 25 };
+const CHAR_TILE = { '#': 1, '=': 2, '^': 3, 'S': 4, 'P': 5, 'A': 6, 'B': 7, 'G': 8, 'W': 9, 'O': 10, 'N': 11, 'V': 12, 'I': 13, 'R': 14, '~': 15, '%': 16, '!': 17, '<': 18, '>': 19, 'U': 20, 'D': 21, 'Y': 22, 'Z': 23, 'X': 24, 'K': 25 };
 const POT_OF = { '1': 1, '2': 2, '3': 3 };
 const DOOR_CH = 'qruvwxyzgj'; // story door letters (World 5)
 const POWER_OF = { e: 'erase', p: 'pencil', d: 'dash', f: 'flip', t: 'tape', a: 'plane', b: 'brush', n: 'magnet', l: 'card', s: 'spring', i: 'umbrella', '4': 'snorkel', '5': 'flashlight', '6': 'mittens', '7': 'balloon', '8': 'boots' };
@@ -1329,329 +1330,327 @@ const ROOMS8 = [
   ] },
 ];
 
-/* World 9: The Attic.  % = shadow: a solid wall of darkness until you have the flashlight (5); then it melts
-   in your light, floors included, and some shadow floors hide nails. */
+/* World 9: The Attic (reworked).  % = shadow: solid wherever no light falls on it.  L = lamp, J = night light; every lamp is on one circuit, so pulling any cord swaps which ones are lit.  The flashlight (5) melts shadow where you point it: ahead of you, what you touch, and down while you hold down */
 const ROOMS9 = [
   { id: 'hatch', name: "The Attic Hatch", paper: 'hatch', cx: 1, cy: 1, cw: 1, ch: 1, map: [
-    '###########..==#####',
+    '############..==####',
     '#..................#',
-    '#..........====....#',
+    '#...........====...#',
     '#..................#',
-    '#...*......====....#',
-    '#.#####............#',
-    '#..........====....#',
+    '#.%%%.......====...#',
+    '#.%*%.L............#',
+    '########....====...#',
     '#..................#',
-    '...........====.....',
-    '....@......k..c.#...',
-    '#######%%%##########',
-    '#######%%%##########',
+    '.===........====....',
+    '....@......k........',
+    '#===################',
+    '#...################',
   ] },
   { id: 'boxes', name: "Cardboard Boxes", paper: 'boxes', cx: 0, cy: 1, cw: 1, ch: 1, map: [
     '#==#################',
-    '#..................#',
-    '#====..............#',
-    '#.........%%%%%%...#',
-    '#====.....%....%...#',
-    '#.........%.*..%...#',
-    '#====.....%%%%%%...#',
-    '#.......*..........#',
-    '#====..####.........',
-    '#......####.........',
-    '###%%%%%%###########',
-    '###%%%%%%###########',
+    '#...............%%%#',
+    '#====...........%%%#',
+    '#...............%q%#',
+    '#====......L...#####',
+    '#........#%%%%#....#',
+    '#====....#....#....#',
+    '#........#....#....#',
+    '#====....#....#.....',
+    '#........#.*.L#.....',
+    '###======###########',
+    '###......###########',
   ] },
   { id: 'rafters', name: "The Rafters", paper: 'rafters', cx: 0, cy: 0, cw: 2, ch: 1, map: [
     '########################################',
-    '#....................................%%#',
-    '#....................................%%#',
-    '#.....................*..........o...%%#',
-    '#.......====.......#######...........%%#',
-    '#....................................%%#',
-    '#...====.......^^^........====.......%%#',
-    '#.............#####..................%%#',
-    '#.......====.................====....%%.',
-    '#..k.................................%%.',
-    '#..############################....#####',
-    '#..############################....#####',
+    '#.......%..%..%......%.................#',
+    '#..###..%..%..%......%.................#',
+    '#.......%..%..%......%.................#',
+    '#==.....%..%..%......%.................#',
+    '#.......%..%..%......%.................#',
+    '#==...^^^^^^^^^^...*.%.................#',
+    '#..############################........#',
+    '#==..............................===....',
+    '#...................k...................',
+    '#..#############################....####',
+    '#..#############################....####',
   ] },
   { id: 'trunk', name: "The Old Trunk", paper: 'trunk', cx: 2, cy: 1, cw: 1, ch: 1, map: [
     '###########..#######',
-    '#................%%#',
-    '#................%%#',
-    '#.*..............%%#',
-    '#####............%%#',
-    '#................%%#',
-    '#.....====.......%%#',
-    '#..............5.%%#',
-    '............#####%%.',
-    '...k........#####%%.',
-    '#####%%%%%##########',
-    '#####^^^^^##########',
+    '#..............#...#',
+    '#..............#q.*#',
+    '#........###########',
+    '#........#..L...####',
+    '#........#......####',
+    '#........#......#..#',
+    '#........#.====.#..#',
+    '.......L.%......%.J.',
+    '.k.......%..*...%...',
+    '####################',
+    '####################',
   ] },
   { id: 'roundwin', name: "The Round Window", paper: 'roundwin', cx: 2, cy: 0, cw: 1, ch: 1, map: [
     '####################',
     '#..................#',
-    '#.....h............#',
-    '#..............*...#',
-    '#............#####.#',
+    '#..............#####',
+    '#..............%...#',
+    '#..............%...#',
+    '#..............%.*.#',
+    '#.#####........#####',
     '#..................#',
-    '#........====......#',
-    '#..................#',
-    '..........====......',
-    '....................',
-    '####%%%####..#######',
-    '####^^^####%%#######',
+    '..===..............#',
+    '.......^^^^..^^....#',
+    '###########..#######',
+    '###########..#######',
   ] },
   { id: 'chimney', name: "The Chimney", paper: 'chimney', cx: 3, cy: 0, cw: 1, ch: 2, map: [
     '####################',
-    '#..................#',
-    '#..................#',
-    '#..*...............#',
-    '#.####.............#',
-    '#..................#',
-    '#......====........#',
-    '#..................#',
-    '.....====..........#',
-    '...................#',
-    '####...........#####',
-    '#..................#',
-    '#....====..........#',
-    '#..................#',
-    '#.........====.....#',
-    '#...............*..#',
-    '#....====.....####.#',
-    '#..................#',
-    '#.........====.....#',
-    '#..................#',
-    '...............====#',
-    '.........k.........#',
-    '#%%%#########..#####',
-    '#^^^#########..#####',
+    '#............#######',
+    '#.5..........%%....#',
+    '#####........%%..*.#',
+    '#.......====########',
+    '#............#######',
+    '#....====....#######',
+    '#............#######',
+    '#........====#######',
+    '#..L.........#######',
+    '#....====....#######',
+    '##%%%###############',
+    '#.====...........###',
+    '#............#...###',
+    '#.......====.#%%%###',
+    '#............#...###',
+    '#..====......#...###',
+    '#............#%%%###',
+    '#.......====.#...###',
+    '#L...........#...###',
+    '....====.....%...###',
+    '.........k...%.*.###',
+    '####G===G###########',
+    '####G...G###########',
   ] },
   { id: 'wardrobe', name: "The Wardrobe", paper: 'wardrobe', cx: 1, cy: 2, cw: 1, ch: 1, map: [
-    '#######===##########',
-    '#..................#',
-    '#......====........#',
-    '#..............h...#',
-    '#..........====....#',
-    '#.*................#',
-    '#####..====........#',
-    '#..................#',
-    '...........====.....',
+    '#...################',
+    '#....%.........#####',
+    '#....%.........#####',
+    '#....%.........#####',
+    '#....%.........#####',
+    '#....%..m...*..#####',
+    '#==##%^^^^^###.#####',
+    '#..#################',
+    '.==.................',
     '....k...............',
     '####################',
     '####################',
   ] },
   { id: 'cobwebs', name: "Cobweb Corner", paper: 'cobwebs', cx: 0, cy: 2, cw: 1, ch: 1, map: [
-    '###======###########',
+    '###......###########',
     '#..................#',
-    '#.....====.........#',
     '#..................#',
-    '#.........====.....#',
-    '#..............*...#',
-    '#.....====....####.#',
     '#..................#',
-    '#.........====......',
-    '#..........c........',
-    '#%%%################',
-    '#^^^################',
+    '#..%%%%%%%%%%%%#####',
+    '#.#............#...#',
+    '#.#^^^^^^*.^^^^#...#',
+    '#.#######%%#####...#',
+    '#...................',
+    '#...................',
+    '####################',
+    '####################',
   ] },
   { id: 'horse', name: "Rocking Horse", paper: 'horse', cx: 2, cy: 2, cw: 1, ch: 1, map: [
     '####################',
     '#..................#',
     '#..................#',
-    '#..*...............#',
-    '#####..............#',
-    '#..................#',
-    '#.....====.........#',
-    '#..................#',
-    '..........====......',
-    '.....c..............',
-    '###############%%%##',
-    '###############^^^##',
+    '#===####%%%G########',
+    '#===###G......######',
+    '#...###G.....*######',
+    '#===###G^^^^%%######',
+    '#...########..######',
+    '.===................',
+    '....................',
+    '####################',
+    '####################',
   ] },
   { id: 'oldlamp', name: "The Old Lamp", paper: 'oldlamp', cx: 3, cy: 2, cw: 1, ch: 1, map: [
-    '#############==#####',
+    '####G...G###########',
     '#..................#',
-    '#............====..#',
-    '#....*.............#',
-    '#..#####.....====..#',
     '#..................#',
-    '#.......===..====..#',
     '#..................#',
-    '........####.====..#',
-    '........####.......#',
-    '####%%%#############',
-    '####^^^#############',
+    '#.........######===#',
+    '#.........#.L.#....#',
+    '#.........#.*.#.===#',
+    '#.........#%%%#....#',
+    '.......J.%.....#===#',
+    '...k.....%.....#...#',
+    '####################',
+    '####################',
   ] },
 ];
 
-/* World 10: Snow Day.  I = ice: slippery, and tape will not stick to it until you have the mittens (6);
-   with mittens you climb ice walls.  The top row of the world sits up ice cliffs too tall for any other tool. */
+/* World 10: Snow Day (reworked).  Q = snow globe: touch it to swap the weather everywhere.  While it snows, X (pond water) is ice and K (icicles and snow) hangs solid; while the sun is out X is water and K is gone.  I = ice that never melts: slippery, and only the mittens (6) can climb it */
 const ROOMS10 = [
   { id: 'snowdoor', name: "The Back Door", paper: 'snowdoor', cx: 1, cy: 2, cw: 1, ch: 1, map: [
-    '##############..==##',
+    '############====####',
     '#..................#',
-    '#.............====.#',
+    '#...........====...#',
     '#..................#',
-    '#.............====.#',
-    '#..*...............#',
-    '#.####........====.#',
+    '#.......====.......#',
+    '#..Q...............#',
+    '#.####......====...#',
     '#..................#',
-    '..............====..',
-    '..@.....k..^^.......',
-    '####################',
+    '.......====.........',
+    '.@.k..##............',
+    '######X*XXXXXX######',
     '####################',
   ] },
   { id: 'icepond', name: "The Frozen Pond", paper: 'icepond', cx: 0, cy: 2, cw: 1, ch: 1, map: [
-    '##########====######',
-    '#..................#',
-    '#.........====.....#',
-    '#..................#',
-    '#...h.....====.....#',
-    '#..................#',
-    '#.........====.....#',
-    '#..*...............#',
-    '#.###.....====......',
-    '#...................',
-    '#IIIIIIIIIIIIIII####',
+    '#..#################',
+    '#..GGGGG...........#',
+    '#..G...G...........#',
+    '#..G.*.G....Q......#',
+    '#..GNNNG...====....#',
+    '#..G...G...........#',
+    '#..G...G.......====#',
+    '#..G...G...........#',
+    '#..G...G...====.....',
+    '#..............k....',
+    '##XXX2XXXXX#########',
     '####################',
   ] },
   { id: 'sled', name: "Sledding Hill", paper: 'sled', cx: 2, cy: 2, cw: 1, ch: 1, map: [
-    '###############===##',
+    '####################',
+    '#....KKK..GGG.GGGGG#',
+    '#....KmK.*GGG.G...G#',
+    '#Q...KKK###GG.Gu.*G#',
+    'GG..........G.GGGGG#',
+    '#...GGGGGGGGG.....Q#',
+    '#.............=====#',
     '#..................#',
-    '#.............====.#',
-    '#..................#',
-    '#.............====.#',
-    '#..*...............#',
-    '#.####........====.#',
-    '#..................#',
-    '......====....====..',
-    '................c...',
-    '#########IIIII######',
+    '...........====.....',
+    '............k.......',
+    '#XXXXXXXX###########',
     '####################',
   ] },
   { id: 'pines', name: "The Pine Trees", paper: 'pines', cx: 3, cy: 2, cw: 1, ch: 1, map: [
-    '####====############',
+    '####....############',
     '#..................#',
-    '#...====...........#',
-    '#..................#',
-    '#.......====.......#',
-    '#..............*...#',
-    '#...====......####.#',
-    '#..................#',
-    '........====.......#',
-    '...k...........c...#',
-    '####################',
+    '#..............Q...#',
+    '#........####KK#####',
+    '#....====...I..I####',
+    '#...........IQ.I####',
+    '#====.......I...*###',
+    '#...........IKKI####',
+    '....====....I..I####',
+    '..k......c..I..I####',
+    '#############^^#####',
     '####################',
   ] },
   { id: 'snowman', name: "Snowman Hill", paper: 'snowman', cx: 1, cy: 1, cw: 1, ch: 1, map: [
-    '#######I...I########',
-    '#######I...I########',
-    '#######I...I########',
-    '#######I...I########',
-    '#......I...I.......#',
-    '#......I...I.......#',
-    '#......I...I.......#',
-    '#.###..I...I.......#',
-    '....................',
-    '........k....c......',
-    '##############....##',
-    '##############....##',
+    '####################',
+    '#GGGGG..XX.........#',
+    '#....G..XX.........#',
+    '#q..*G..XX.........#',
+    '#GGGGG..XX.........#',
+    '#.......Xq.........#',
+    '#.......XX.........#',
+    '#.......XX.........#',
+    '#...................',
+    '#....k........c.....',
+    '############====####',
+    '############....####',
   ] },
   { id: 'fort', name: "The Snow Fort", paper: 'fort', cx: 2, cy: 1, cw: 1, ch: 1, map: [
+    '############X..X####',
+    '#..........G.......#',
+    '#..........G6......#',
+    '#..........GGGGGKGG#',
+    '#..............GKGG#',
+    '#..............GKGG#',
+    '#..............GKGG#',
+    '#..............GKGG#',
+    '...............GQGG#',
+    '...k...........GKGG#',
+    '###########XXXXXXXX#',
     '####################',
-    '#..................#',
-    '#..................#',
-    '#.......#.#6#......#',
-    '#..====.#####......#',
-    '#.......#####......#',
-    '#...====#####......#',
-    '#.......#####......#',
-    '..====..#####.......',
-    '........#####.......',
-    '###############...##',
-    '###############...##',
   ] },
   { id: 'icicles', name: "Icicle Cave", paper: 'icicles', cx: 0, cy: 0, cw: 1, ch: 2, map: [
     '####################',
-    '#..................#',
-    '#..................#',
-    '#..*...............#',
-    '#.####.............#',
-    '#.............*....#',
-    '#.....====...####..#',
-    '#..................#',
-    '#.......====........',
-    '#...................',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#I...I##############',
-    '#..................#',
-    '#..................#',
-    '#...................',
-    '#.....k.........c...',
-    '##########....######',
-    '##########....######',
+    '#......K.......G...#',
+    '#......K.......G...#',
+    '#....Q.K.......G...#',
+    '#..KKKKK.......G...#',
+    'I..I...K.....*.G...#',
+    'I..I...GGGGGGGGG...#',
+    'I..I...............#',
+    'I..I................',
+    'I..I.............k..',
+    'I..I^^^^^^^^^^^^####',
+    'I..I################',
+    'I..I################',
+    'I..I################',
+    'I...*###############',
+    'I.II################',
+    'I.!I################',
+    'I..I################',
+    'II.I################',
+    'I!.I################',
+    'I..I################',
+    'I.II################',
+    'I.!I################',
+    'I..I################',
   ] },
   { id: 'summit', name: "Snowy Summit", paper: 'summit', cx: 1, cy: 0, cw: 1, ch: 1, map: [
     '####################',
-    '#..............*...#',
-    '#.............####.#',
-    '#..*...............#',
-    '#.####......====...#',
     '#..................#',
-    '#.......====.......#',
-    '#..................#',
-    '..............###...',
-    '...k................',
-    '#######I...I########',
-    '#######I...I########',
+    '#.............m..*.#',
+    '#........XX.....GGG#',
+    '#........XX.....GGG#',
+    '#........XX.....GGG#',
+    '#....m...XX.....GGG#',
+    '#........XX.....GGG#',
+    '.........XX.........',
+    '...k.....XX.........',
+    '####^^^^^^^^^^^^####',
+    '####################',
   ] },
   { id: 'igloo', name: "The Igloo", paper: 'igloo', cx: 2, cy: 0, cw: 1, ch: 1, map: [
     '####################',
-    '#....h.............#',
-    '#.........*........#',
-    '#......IIIII.......#',
-    '#.....II...II......#',
-    '#....II.....II.....#',
-    '#....I.......I.....#',
-    '#....I...*...I.....#',
-    '.....I..............',
-    '.....I..........^^..',
-    '####################',
-    '####################',
+    '#..................#',
+    '#...II..II.......Q.#',
+    '#..I......I.X..XGGG#',
+    '#..I%%%%%%I.X..X...#',
+    '#..I......I.X..X...#',
+    '#..I......I.X..X...#',
+    '#..IIK%%%%I.X..X...#',
+    '...I*K....I.*..X....',
+    '...I%%%%%%I.X..X..k.',
+    '#.........##X..X####',
+    '############X..X####',
   ] },
   { id: 'glacier', name: "The Ice Wall", paper: 'glacier', cx: 3, cy: 0, cw: 1, ch: 2, map: [
     '####################',
     '#..................#',
-    '#.............*....#',
-    '#............####..#',
-    '#........====......#',
-    '#..*...............#',
-    '#.####.====........#',
-    '#..................#',
-    '...........====....#',
-    '...................#',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '###############I...I',
-    '#..................I',
-    '#..................I',
-    '...................I',
-    '.......k...........I',
-    '####....###########I',
-    '####....###########I',
+    '#................u.#',
+    '#..............IIII#',
+    '#..............IIII#',
+    '#..............IIII#',
+    '#..G..*.G......IIII#',
+    '#..G....G......IIII#',
+    '...G....G......IIII#',
+    '...G....G......IIII#',
+    '###G....G..k...IIII#',
+    '###G....G######IIII#',
+    '###GQ...G###########',
+    '###IXXXXI###########',
+    '###IXXXXI###########',
+    '###IQ...I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
+    '###I....I###########',
   ] },
 ];
 
@@ -1978,8 +1977,8 @@ const WORLDS = [
   { id: 'toybox', name: 'The Toy Box', rooms: ROOMS6 },
   { id: 'backyard', name: 'Backyard at Night', rooms: ROOMS7 },
   { id: 'bath', name: 'Bath Time', rooms: ROOMS8, rev: 2, fillEnts: true, tapsGlobal: true },
-  { id: 'attic', name: 'The Attic', rooms: ROOMS9 },
-  { id: 'snow', name: 'Snow Day', rooms: ROOMS10 },
+  { id: 'attic', name: 'The Attic', rooms: ROOMS9, rev: 2 },
+  { id: 'snow', name: 'Snow Day', rooms: ROOMS10, rev: 2, fillEnts: true },
   { id: 'party', name: 'Birthday Party', rooms: ROOMS11, rev: 2 },
   { id: 'space', name: 'Outer Space', rooms: ROOMS12, noAir: true, rev: 2 },
 ];
@@ -1991,7 +1990,7 @@ function buildWorld(rooms, opts) {
   const W = GW * RW, H = GH * RH;
   const tiles = new Uint8Array(W * H).fill(1);
   const cellRoom = new Int8Array(GW * GH).fill(-1);
-  const ents = []; let scrapN = 0, bookN = 0, tankN = 0, tapN = 0, start = null;
+  const ents = []; let scrapN = 0, bookN = 0, tankN = 0, tapN = 0, lampN = 0, globeN = 0, start = null;
   rooms.forEach((r, ri) => {
     const rw = r.cw * RW, rh = r.ch * RH;
     if (r.map.length !== rh) throw new Error(`room ${r.id}: ${r.map.length} rows, expected ${rh}`);
@@ -2017,6 +2016,8 @@ function buildWorld(rooms, opts) {
         else if (c === 'm') ents.push({ k: 'bolt', x: px + 2, y: py + 2, w: 12, h: 12, room: ri });
         else if (c === 'H') ents.push({ k: 'tank', id: tankN++, x: px + 2, y: py + 1, w: 12, h: 14, room: ri });
         else if (c === 'T') ents.push({ k: 'tap', id: tapN++, x: px + 2, y: py + 2, w: 12, h: 14, room: ri });
+        else if (c === 'L' || c === 'J') ents.push({ k: 'lamp', id: lampN++, night: c === 'J', x: px + 2, y: py, w: 12, h: 16, room: ri });
+        else if (c === 'Q') ents.push({ k: 'globe', id: globeN++, x: px + 2, y: py + 1, w: 12, h: 15, room: ri });
         else if (POT_OF[c]) ents.push({ k: 'pot', color: POT_OF[c], x: px + 1, y: py + 1, w: 14, h: 14, room: ri });
         else if (c === 'k') ents.push({ k: 'book', id: bookN++, x: px + 3, y: py - 16, w: 10, h: 32, room: ri, sx: px + 2, sy: py + 2 });
         else if (c === 'c') ents.push({ k: 'enemy', type: 'crawl', x: px + 2, y: py + 8, w: 12, h: 8, room: ri });
@@ -2029,7 +2030,7 @@ function buildWorld(rooms, opts) {
   });
   if (opts && opts.fillEnts) {
     // an entity drawn in the middle of water (two or more watery neighbours of one kind) is under water
-    const WET = [TL.WATER, TL.WON, TL.WOFF], at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : tiles[y * W + x];
+    const WET = [TL.WATER, TL.WON, TL.WOFF, TL.FROST, TL.ICICLE], at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : tiles[y * W + x];
     for (const e of ents) {
       const tx = Math.floor((e.x + e.w / 2) / T), ty = Math.floor((e.k === 'door' || e.k === 'book' ? e.y + e.h - 8 : e.y + e.h / 2) / T);
       if (at(tx, ty) !== TL.EMPTY) continue;
@@ -2037,9 +2038,24 @@ function buildWorld(rooms, opts) {
     }
   }
   const byRoom = rooms.map((_, ri) => ents.filter(e => e.room === ri));
+  // attic lamps: which shadow each kind of lamp melts (the circuit on lights L lamps, off lights J lamps)
+  let litOn = null, litOff = null;
+  if (lampN) {
+    litOn = new Uint8Array(W * H); litOff = new Uint8Array(W * H);
+    const R = PH.LAMP_R * T;
+    for (const e of ents) if (e.k === 'lamp') {
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, m = e.night ? litOff : litOn;
+      for (let ty = Math.max(0, Math.floor((cy - R) / T)); ty <= Math.min(H - 1, Math.floor((cy + R) / T)); ty++)
+        for (let tx = Math.max(0, Math.floor((cx - R) / T)); tx <= Math.min(W - 1, Math.floor((cx + R) / T)); tx++)
+          if (Math.hypot(tx * T + T / 2 - cx, ty * T + T / 2 - cy) <= R) m[ty * W + tx] = 1;
+    }
+  }
   // bath taps: the cells of tap water in each room
   const tapCells = rooms.map(() => []);
   for (let i = 0; i < tiles.length; i++) if (tiles[i] === TL.WON || tiles[i] === TL.WOFF) tapCells[cellRoom[Math.floor(Math.floor(i / W) / RH) * GW + Math.floor((i % W) / RW)]].push(i);
+  // snow day: the cells that change with the weather
+  const frostCells = [], frostAt = new Uint8Array(W * H);
+  for (let i = 0; i < tiles.length; i++) if (tiles[i] === TL.FROST || tiles[i] === TL.ICICLE) { frostCells.push(i); frostAt[i] = 1; }
   const bolts = ents.filter(e => e.k === 'bolt'), doors = ents.filter(e => e.k === 'door');
   for (const d of doors) d.to = doors.find(o => o !== d && o.ch === d.ch) || null;
   if (opts && opts.noAir) for (const d of doors) {
@@ -2047,7 +2063,7 @@ function buildWorld(rooms, opts) {
     const tx = Math.floor((d.x + 6) / T), ty = Math.floor((d.y + 14) / T), at = (x, y) => tiles[y * W + x];
     if (ty > 0 && ty + 1 < H && at(tx, ty - 1) === TL.SOLID && at(tx, ty + 1) !== TL.SOLID) { d.up = true; d.y = ty * T; }
   }
-  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, tapN, tapCells, tapsGlobal: !!(opts && opts.tapsGlobal), noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
+  return { W, H, GW, GH, tiles, cellRoom, rooms, ents, byRoom, bolts, doors, start, scrapN, bookN, tankN, tapN, lampN, globeN, frostCells, frostAt, litOn, litOff, tapCells, tapsGlobal: !!(opts && opts.tapsGlobal), noAir: !!(opts && opts.noAir), rev: (opts && opts.rev) || 1 };
 }
 
 /* ---------- state ---------- */
@@ -2065,10 +2081,11 @@ function newState(world, save, powers) {
     powers: Object.fromEntries(ALL_POWERS.map(k => [k, false])),
     got: new Set(), broken: [], book: -1, explored: new Set(),
     frame: 0, time: 0, deaths: 0, events: [], plats: [], enemies: [], room: -1, tankT: new Array(world.tankN || 0).fill(0),
-    taps: new Array(world.rooms.length).fill(0),
+    taps: new Array(world.rooms.length).fill(0), lamps: 0, beam: null, thaw: 0,
     dead: 0, freeze: 0, won: false, done: false, noEnemies: false, p: newPlayer(),
   };
   for (let ri = 0; ri < world.rooms.length; ri++) applyTaps(s, ri);
+  applyFrost(s);
   if (save) applySave(s, save);
   if (powers) for (const k of ALL_POWERS) s.powers[k] = !!powers[k];
   if (s.layer === 1 && !s.powers.flip) s.layer = 0;
@@ -2087,19 +2104,38 @@ function applySave(s, d) {
     s.explored = new Set(d.explored || []);
     s.time = d.time || 0; s.deaths = d.deaths || 0;
     s.done = !!d.done;
+    s.lamps = d.lamps ? 1 : 0;
+    s.thaw = d.thaw ? 1 : 0; applyFrost(s);
     if (Array.isArray(d.taps)) for (let ri = 0; ri < s.taps.length; ri++) { s.taps[ri] = d.taps[ri] ? 1 : 0; applyTaps(s, ri); }
   } catch (e) { /* a broken save starts a fresh game */ }
 }
 
 function makeSave(s) {
   return { v: 1, rev: s.world.rev || 1, powers: { ...s.powers }, got: [...s.got], broken: s.broken.slice(), book: s.book, layer: s.layer,
-    explored: [...s.explored], time: s.time, deaths: s.deaths, done: s.done, taps: s.taps.slice() };
+    explored: [...s.explored], time: s.time, deaths: s.deaths, done: s.done, taps: s.taps.slice(), lamps: s.lamps, thaw: s.thaw };
 }
 
 /* bath taps: set a room's tap water to match its taps (Y is water while on, Z while off) */
 function applyTaps(s, ri) {
   const w = s.world, on = !!s.taps[ri];
   for (const i of (w.tapCells && w.tapCells[ri]) || []) s.tiles[i] = (w.tiles[i] === TL.WON) === on ? TL.WATER : TL.EMPTY;
+}
+/* snow day: while it snows (thaw 0) pond water is ice and icicles hang; while the sun is out the ice is water and the icicles are gone */
+function applyFrost(s) {
+  const w = s.world;
+  if (!w.frostCells) return;
+  for (const i of w.frostCells) s.tiles[i] = w.tiles[i] === TL.FROST ? (s.thaw ? TL.WATER : TL.ICE) : (s.thaw ? TL.EMPTY : TL.ICE);
+}
+/* the weather froze around you: rise up through the new ice to the top of it (never up through rock) */
+function frostOut(s) {
+  const p = s.p;
+  for (let n = 1; n <= 12 * T; n++) {
+    const y = p.y - n;
+    if (!rectSolid(s, p.x, y, p.w, p.h)) { p.y = y; p.vy = 0; p.onGround = false; ev(s, 'lift', n); return true; }
+    const tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T), ty0 = Math.floor(y / T), ty1 = Math.floor((y + p.h - 0.001) / T);
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { const c = tileAt(s, tx, ty); if (c !== TL.ICE && solidCode(s, c)) return false; }
+  }
+  return false;
 }
 /* until you can swim, water is solid: if it rises around you, it carries you up to its surface */
 function liftOut(s) {
@@ -2132,12 +2168,31 @@ function tileAt(s, tx, ty) {
   const w = s.world;
   if (tx < 0 || tx >= w.W || ty < 0) return TL.SOLID;
   if (ty >= w.H) return TL.EMPTY;
-  return s.tiles[ty * w.W + tx];
+  const i = ty * w.W + tx, c = s.tiles[i];
+  if (c === TL.SHADOW && litAt(s, tx, ty, i)) return TL.EMPTY; // light melts darkness
+  return c;
+}
+/* is this shadow cell lit, by the attic lamps or by your flashlight? */
+function litAt(s, tx, ty, i) {
+  const w = s.world;
+  if (w.litOn && (s.lamps ? w.litOn[i] : w.litOff[i])) return true;
+  const b = s.beam;
+  if (!b) return false;
+  for (const r of b) if (tx >= r[0] && tx <= r[1] && ty >= r[2] && ty <= r[3]) return true;
+  return false;
+}
+/* the flashlight: what you touch, a few tiles ahead of you, and (holding down) below your feet */
+function beamOf(s, down) {
+  const p = s.p, tx0 = Math.floor(p.x / T), tx1 = Math.floor((p.x + p.w - 0.001) / T), ty0 = Math.floor(p.y / T), ty1 = Math.floor((p.y + p.h - 0.001) / T);
+  const out = [[tx0, tx1, ty0, ty1]];
+  if (p.face > 0) out.push([tx1 + 1, tx1 + PH.BEAM_LEN, ty0, ty1]); else out.push([tx0 - PH.BEAM_LEN, tx0 - 1, ty0, ty1]);
+  if (down) { const fy = Math.floor((p.y + p.h + 0.5) / T); out.push([tx0, tx1, fy, fy + PH.BEAM_DOWN - 1]); }
+  return out;
 }
 function solidCode(s, c) {
   if (c >= TL.PO && c <= TL.PV) return !(s.powers.brush && s.p.color === c - TL.PO + 1);
   if (c === TL.WATER) return !s.powers.snorkel; // paper floats: water is solid ground until you can swim
-  if (c === TL.SHADOW) return !s.powers.flashlight; // darkness is a wall until your light melts it
+  if (c === TL.SHADOW) return true; // darkness is a wall wherever no light falls on it
   return c === TL.SOLID || c === TL.GLOSS || c === TL.ICE || c === TL.SCRIBBLE || c === TL.PERF || (c === TL.LA && s.layer === 0) || (c === TL.LB && s.layer === 1);
 }
 function overlapsCode(s, x, y, w, h, code) {
@@ -2344,6 +2399,8 @@ function updateSafe(s) {
   if (!(p.onGround && p.gk === 'tile' && p.dashT === 0 && p.kb === 0)) return;
   const up = s.world.noAir && s.layer === 1, by = up ? Math.floor((p.y - 1) / T) : Math.floor((p.y + p.h + 1) / T);
   const l = tileAt(s, Math.floor(p.x / T), by), r = tileAt(s, Math.floor((p.x + p.w - 0.001) / T), by);
+  const fa = s.world.frostAt;
+  if (fa && (fa[by * s.world.W + Math.floor(p.x / T)] || fa[by * s.world.W + Math.floor((p.x + p.w - 0.001) / T)])) return;
   const ok = c => c === TL.SOLID || c === TL.ONEWAY || c === TL.GLOSS || c === TL.ICE || (c === TL.WATER && !s.powers.snorkel) || (c === TL.SHADOW && !s.powers.flashlight);
   if (ok(l) && ok(r) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKE) && !overlapsCode(s, p.x - 4, p.y, p.w + 8, p.h, TL.SPIKEDN)) { p.safeX = p.x; p.safeY = p.y; p.safeL = s.layer; }
 }
@@ -2446,6 +2503,7 @@ function step(s, inp) {
     if (want !== s.layer) { s.layer = want; p.onGround = false; p.coyote = 0; p.wallDir = 0; p.jumpBuf = 0; ev(s, 'gstrip', want); }
   }
   const g = w.noAir && s.layer === 1 ? -1 : 1; p.gf = g; // moon boots: gravity points up while flipped
+  s.beam = s.powers.flashlight && !s.noBeam ? beamOf(s, inp.down) : null;
   if (p.inv > 0) p.inv--;
   if (p.dashCD > 0) p.dashCD--;
   if (p.eraseCD > 0) p.eraseCD--;
@@ -2635,9 +2693,25 @@ function step(s, inp) {
   if (p.inv === 0) for (const e of s.enemies) if (!e.gone && hit(pr, hurtBox(e))) { hurt(s, e.x + e.w / 2); if (s.dead) return; break; }
 
   // pickups
-  let atTap = null;
+  let atTap = null, atLamp = null, atGlobe = null;
   for (const e of w.byRoom[s.room] || []) {
     if (!hit(pr, e)) continue;
+    if (e.k === 'lamp') {
+      atLamp = e;
+      if (p.lampLock !== e) {
+        p.lampLock = e; s.lamps ^= 1; ev(s, 'lamp', { id: e.id, on: s.lamps });
+        if (rectSolid(s, p.x, p.y, p.w, p.h) && !liftOut(s)) { p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; liftOut(s); } // darkness closing in pushes you out
+      }
+      continue;
+    }
+    if (e.k === 'globe') {
+      atGlobe = e;
+      if (p.globeLock !== e) {
+        p.globeLock = e; s.thaw ^= 1; applyFrost(s); ev(s, 'globe', { id: e.id, thaw: s.thaw });
+        if (rectSolid(s, p.x, p.y, p.w, p.h) && !frostOut(s)) { p.x = p.safeX; p.y = p.safeY; p.vx = p.vy = 0; liftOut(s); } // frozen in: up through the ice, or back to safety
+      }
+      continue;
+    }
     if (e.k === 'tap') {
       atTap = e;
       if (p.tapLock !== e) {
@@ -2666,9 +2740,12 @@ function step(s, inp) {
       if (p.hp < p.maxHp) { p.hp = p.maxHp; ev(s, 'heal'); }
     }
   }
-  if (!atTap) p.tapLock = null;
+  // a tap or a lamp cord only turns again once you have been away from it for a moment (so a hop does not undo it)
+  if (atTap) p.tapAway = 0; else if (p.tapLock && ++p.tapAway > 20) p.tapLock = null;
+  if (atLamp) p.lampAway = 0; else if (p.lampLock && ++p.lampAway > 20) p.lampLock = null;
+  if (atGlobe) p.globeAway = 0; else if (p.globeLock && ++p.globeAway > 20) p.globeLock = null;
   useDoors(s);
   trackRoom(s);
 }
 
-if (typeof module !== 'undefined') module.exports = { onOneWay, pickBolt, doorTouching, T, RW, RH, PH, TL, ROOMS, ROOMS2, WORLDS, ALL_POWERS, wallAt, buildWorld, newState, step, makeSave, applySave, scrapCount, eraseBox, hurtBox, spikeBox, tileAt, solidCode, rectSolid, overlapsCode, respawn, tryFlip, applyTaps };
+if (typeof module !== 'undefined') module.exports = { onOneWay, pickBolt, doorTouching, T, RW, RH, PH, TL, ROOMS, ROOMS2, WORLDS, ALL_POWERS, wallAt, buildWorld, newState, step, makeSave, applySave, scrapCount, eraseBox, hurtBox, spikeBox, tileAt, solidCode, rectSolid, overlapsCode, respawn, tryFlip, applyTaps, litAt, applyFrost };

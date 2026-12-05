@@ -35,7 +35,7 @@
     { solid: '#6f7c9c', spikes: 'thorns', enemy: 'night', mapBg: '#e6eaf4', fireflies: true },
     { solid: '#b7d6e0', spikes: 'urchins', enemy: 'bath', mapBg: '#eef7fa' },
     { solid: '#a08a72', spikes: 'nails', enemy: 'attic', mapBg: '#f1ebe1', dark: true, dust: true },
-    { solid: '#e9eff6', spikes: 'holly', enemy: 'snow', mapBg: '#f3f7fb', snowfall: true, snowcap: true },
+    { solid: '#e9eff6', spikes: 'holly', enemy: 'snow', mapBg: '#f3f7fb', snowfall: true, snowcap: true, gloss: 'snow' },
     { solid: '#f1c9d6', spikes: 'candles', enemy: 'party', mapBg: '#fff4f7', gloss: 'party', confetti: true },
     { solid: '#9497ae', spikes: 'crystals', enemy: 'space', mapBg: '#eceaf6', twinkle: true, space: true },
   ];
@@ -860,27 +860,27 @@
     lights: [['note', 1.4, 6.2, 'catch a tank!']],
     ceiling: [['note', 25.6, 2.2, 'up by the ceiling!'], ['note', 25.6, 3.2, 'pins pop balloons']],
     // world 10: snow day
-    snowdoor: [['note', 1.5, 1.9, 'snow day! 12 more scraps'], ['note', 1.5, 2.85, 'bundle up, it is cold out here'], ['note', 9.4, 7.2, 'holly is prickly']],
-    icepond: [['note', 4.4, 1.2, 'the pond is frozen solid']],
-    sled: [['note', 7, 1.9, 'wheee!'], ['sledge', 3.6, 9.3]],
-    pines: [['note', 8.6, 1.2, 'shhh, the woods are asleep']],
-    snowman: [['note', 12.6, 4.9, 'too slippery to climb'], ['snowman', 16.5, 10]],
-    fort: [['note', 1.4, 1.9, 'no grown-ups allowed'], ['note', 13.4, 1.9, 'the snow fort']],
-    icicles: [['note', 7, 1.2, 'the top of the cave'], ['note', 7, 18.2, 'icicle cave'], ['note', 6.4, 19.9, 'ice all the way up...']],
-    summit: [['note', 6.6, 1.2, 'the top of the hill!']],
-    igloo: [['note', 14.2, 2.9, 'brrr!']],
-    glacier: [['note', 1.5, 1.2, 'the big ice wall'], ['note', 1.5, 18.9, 'way, way up there...']],
+    snowdoor: [['note', 5.4, 1.4, 'snow day! 12 more scraps'], ['note', 5.4, 2.35, 'shake a snow globe...']],
+    icepond: [['note', 8.6, 1.4, 'the frozen pond'], ['note', 8.6, 2.35, 'something green is under the ice']],
+    sled: [['note', 1.6, 7.2, 'a bolt stuck in a snowball!'], ['sledge', 15.4, 9.3]],
+    pines: [['note', 1.5, 1.4, 'shhh, the woods are asleep'], ['note', 1.5, 2.35, 'icicles grow back when it snows']],
+    snowman: [['note', 10.6, 2.2, 'a frozen waterfall'], ['snowman', 17.2, 10]],
+    fort: [['note', 1.4, 1.9, 'no grown-ups allowed'], ['note', 1.4, 2.85, 'the snow fort'], ['note', 1.4, 5.2, 'a globe frozen in the icicle?']],
+    icicles: [['note', 7.6, 8.2, 'icicle cave']],
+    summit: [['note', 1.6, 1.4, 'the top of the hill!']],
+    igloo: [['note', 1.5, 1.2, 'it is dark in the igloo']],
+    glacier: [['note', 1.5, 1.2, 'the big ice wall'], ['note', 9.2, 7.2, 'a door, way up there']],
     // world 9: the attic
-    hatch: [['note', 1.5, 1.9, 'the attic! 12 more scraps'], ['note', 1.5, 2.85, 'it is so dark up here'], ['note', 5.2, 7.3, 'shadows everywhere...']],
-    boxes: [['note', 5.6, 1.2, 'something is hidden in the shadows'], ['web', 19, 1, 30, 1]],
-    rafters: [['note', 11, 1.9, 'the rafters'], ['note', 30.4, 1.9, 'a wall of shadow,'], ['note', 30.4, 2.85, 'too dark to get through'], ['web', 1, 1, 40, 0]],
-    trunk: [['note', 6, 1.9, "grandpa's old trunk"], ['note', 6, 2.85, 'what could be inside?']],
-    roundwin: [['note', 1.6, 4.9, 'the round window']],
-    chimney: [['note', 6.5, 1.9, 'the old chimney'], ['note', 6, 10.95, 'soot melts in the light too'], ['web', 19, 11, 30, 1]],
-    wardrobe: [['note', 11, 1.2, 'mothballs. phew!']],
-    cobwebs: [['note', 10.5, 1.2, 'cobweb corner'], ['note', 5.2, 9.2, 'careful...']],
-    horse: [['note', 7, 1.9, 'giddy up!'], ['rhorse', 15, 6.6]],
-    oldlamp: [['note', 1.5, 1.2, "grandpa's reading lamp"], ['lampG', 9.5, 7.25]],
+    hatch: [['note', 7.5, 1.2, 'the attic! 12 more scraps'], ['note', 7.5, 7.2, 'light melts shadow']],
+    boxes: [['note', 5.4, 1.2, 'so many boxes'], ['web', 19, 1, 30, 1]],
+    rafters: [['note', 22.5, 8.2, 'the rafters'], ['note', 31.2, 1.4, 'too dark to'], ['note', 31.2, 2.35, 'glide through'], ['web', 1, 1, 40, 0]],
+    trunk: [['note', 1.5, 4.2, "grandpa's old trunk"], ['note', 1.5, 5.15, 'lights on, lights off']],
+    roundwin: [['note', 1.6, 1.4, 'the round window']],
+    chimney: [['note', 6.5, 13.2, 'the old chimney'], ['note', 1.6, 18.2, 'pull the cord']],
+    wardrobe: [['note', 6, 8.2, 'mothballs. phew!']],
+    cobwebs: [['note', 5, 1.4, 'cobweb corner'], ['note', 5, 2.35, 'mind the nails']],
+    horse: [['note', 5.2, 1.4, 'giddy up!'], ['rhorse', 16, 8.6]],
+    oldlamp: [['note', 1.5, 1.4, "grandpa's reading lamp"], ['note', 1.5, 2.35, 'and his night light']],
     // world 8: bath time
     bathmat: [['note', 5.5, 1.9, 'bath time! 12 more scraps'], ['note', 5.5, 2.85, 'taps turn the water on and off'], ['duck', 14.5, 9.4]],
     basin: [['note', 6, 1.9, 'the sink and the drainpipe'], ['note', 6, 2.85, 'share their taps'], ['bubbles', 11, 8.4]],
@@ -1727,6 +1727,24 @@
         c.stroke();
         continue;
       }
+      if (theme().gloss === 'snow') {
+        // packed snow bricks: too crumbly for tape or mittens to hold
+        const x = tx * T, y = ty * T, off = (ty & 1) ? 8 : 0;
+        c.fillStyle = '#f8fbfd'; c.fillRect(x, y, T, T);
+        c.fillStyle = 'rgba(150,170,190,.18)'; c.fillRect(x, y + T - 3, T, 3);
+        c.strokeStyle = 'rgba(140,160,182,.55)'; c.lineWidth = 0.8; c.beginPath();
+        c.moveTo(x, y + T - 0.4); c.lineTo(x + T, y + T - 0.4);
+        const vx = x + ((off + 4) % T) + 4; c.moveTo(vx, y); c.lineTo(vx, y + T);
+        c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x + 4, y + 4, 1.2, 0, 7); c.fill();
+        c.strokeStyle = '#7d8da0'; c.lineWidth = 1.3; c.beginPath();
+        if (at(tx, ty - 1) !== 8) { c.moveTo(x, y + 0.7); c.lineTo(x + T, y + 0.7); }
+        if (at(tx, ty + 1) !== 8) { c.moveTo(x, y + T - 0.7); c.lineTo(x + T, y + T - 0.7); }
+        if (at(tx - 1, ty) !== 8) { c.moveTo(x + 0.7, y); c.lineTo(x + 0.7, y + T); }
+        if (at(tx + 1, ty) !== 8) { c.moveTo(x + T - 0.7, y); c.lineTo(x + T - 0.7, y + T); }
+        c.stroke();
+        continue;
+      }
       if (theme().gloss === 'toy') {
         // shiny plastic toy bricks, with studs on top
         const x = tx * T, y = ty * T, cols = [['#e2554b', '#a8322a'], ['#f2c230', '#b88a10'], ['#3f7be0', '#2a529c'], ['#4bb36a', '#2f7a46']], [col, dk] = cols[((tx >> 1) + ty * 3) & 3];
@@ -2288,6 +2306,123 @@
     if (tileAt(s, tx, ty - 1) !== code) c.fillRect(x, y, T, 1);
     if (tileAt(s, tx, ty + 1) !== code) c.fillRect(x, y + T - 1, T, 1);
   }
+  function lampLit(e) { return e.night ? !s.lamps : !!s.lamps; }
+  function drawLampGlows(c) {
+    // the warm circle each lit lamp throws (drawn under the shadows, so it shows where darkness has melted)
+    for (const e of world.ents) if (e.k === 'lamp' && lampLit(e)) {
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, R = PH.LAMP_R * T;
+      const g = c.createRadialGradient(cx, cy, 2, cx, cy, R);
+      g.addColorStop(0, e.night ? 'rgba(170,200,255,.38)' : 'rgba(255,226,140,.42)'); g.addColorStop(1, 'rgba(255,226,140,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill();
+    }
+  }
+  function drawLamp(c, e, frame) {
+    // a little lamp with a pull cord; a night light (J) is a small moon-shaped lamp that glows when the others are off
+    const on = lampLit(e), x = e.x, y = e.y, sw = REDUCED ? 0 : Math.sin(frame * 0.06 + e.id) * 0.8;
+    c.save(); c.strokeStyle = COL.graphite; c.lineWidth = 0.9;
+    if (e.night) {
+      c.fillStyle = on ? '#cfe0ff' : '#8d8a9c'; c.beginPath(); c.arc(x + 6, y + 6, 4.6, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = on ? '#fffbe6' : '#6f6c7d'; c.beginPath(); c.arc(x + 7.6, y + 4.8, 3.4, 0, 7); c.fill();
+      c.fillStyle = '#7a6a55'; c.fillRect(x + 4, y + 10.5, 4, 5); c.strokeRect(x + 4, y + 10.5, 4, 5);
+    } else {
+      c.fillStyle = '#7a6a55'; c.fillRect(x + 5.2, y + 6, 1.6, 8); c.fillRect(x + 2.5, y + 14, 7, 2);
+      c.fillStyle = on ? '#ffe28c' : '#b9ad92';
+      c.beginPath(); c.moveTo(x + 2, y + 7); c.lineTo(x + 10, y + 7); c.lineTo(x + 8.4, y + 1); c.lineTo(x + 3.6, y + 1); c.closePath(); c.fill(); c.stroke();
+      if (on) { c.fillStyle = '#fff6cf'; c.beginPath(); c.arc(x + 6, y + 7.6, 1.6, 0, 7); c.fill(); }
+    }
+    // the pull cord
+    c.strokeStyle = '#8b7a62'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x + 9.5, y + 6); c.quadraticCurveTo(x + 10 + sw, y + 9, x + 9.6 + sw, y + 11.5); c.stroke();
+    c.fillStyle = '#c99a3c'; c.beginPath(); c.arc(x + 9.6 + sw, y + 12, 1.1, 0, 7); c.fill();
+    c.restore();
+  }
+  function drawBeam(c) {
+    // the flashlight's light: a soft cone ahead of you, and a pool below while you shine down
+    if (!s.beam || !s.powers.flashlight) return;
+    const p = s.p, cx = p.x + p.w / 2, cy = p.y + p.h / 2, f = p.face > 0 ? 1 : -1, L = PH.BEAM_LEN * T + 6;
+    c.save();
+    const g = c.createLinearGradient(cx, cy, cx + f * L, cy);
+    g.addColorStop(0, 'rgba(255,244,190,.34)'); g.addColorStop(1, 'rgba(255,244,190,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(cx + f * 4, cy - 3); c.lineTo(cx + f * L, cy - 11); c.lineTo(cx + f * L, cy + 9); c.lineTo(cx + f * 4, cy + 3); c.closePath(); c.fill();
+    if (s.beam.length > 2) {
+      const d = PH.BEAM_DOWN * T, g2 = c.createLinearGradient(cx, p.y + p.h, cx, p.y + p.h + d);
+      g2.addColorStop(0, 'rgba(255,244,190,.38)'); g2.addColorStop(1, 'rgba(255,244,190,0)');
+      c.fillStyle = g2; c.beginPath(); c.moveTo(cx - 4, p.y + p.h - 2); c.lineTo(cx + 4, p.y + p.h - 2); c.lineTo(cx + 10, p.y + p.h + d); c.lineTo(cx - 10, p.y + p.h + d); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  function drawGlobe(c, e, frame) {
+    // a snow globe on a little wooden stand: snow swirling inside while it snows, a small sun while it is sunny
+    const x = e.x, y = e.y, cx = x + 6, cy = y + 6.4, sunny = !!s.thaw;
+    c.save();
+    c.fillStyle = '#8a4b2e'; c.beginPath(); c.moveTo(x + 1, y + 15); c.lineTo(x + 11, y + 15); c.lineTo(x + 9.6, y + 11.2); c.lineTo(x + 2.4, y + 11.2); c.closePath(); c.fill();
+    c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.stroke();
+    c.fillStyle = '#c9925d'; c.fillRect(x + 2.6, y + 12.4, 6.8, 1);
+    const g = c.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 6.4);
+    g.addColorStop(0, sunny ? 'rgba(255,248,214,.95)' : 'rgba(240,250,255,.95)'); g.addColorStop(1, sunny ? 'rgba(255,214,140,.75)' : 'rgba(150,200,235,.75)');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 5.6, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(cx, cy, 5.6, 0, 7); c.clip();
+    c.fillStyle = '#ffffff'; c.fillRect(x, cy + 2.6, 12, 4);
+    c.fillStyle = '#3f8f4e'; c.beginPath(); c.moveTo(cx - 2.4, cy + 2.8); c.lineTo(cx + 2.4, cy + 2.8); c.lineTo(cx, cy - 2.6); c.closePath(); c.fill();
+    if (sunny) {
+      c.fillStyle = '#f5b72f'; c.beginPath(); c.arc(cx + 2.6, cy - 2.6, 1.5, 0, 7); c.fill();
+    } else {
+      c.fillStyle = '#ffffff';
+      for (let i = 0; i < 6; i++) { const a = i * 1.05 + (REDUCED ? 0 : frame * 0.03), r = 1.5 + (i % 3) * 1.3; c.beginPath(); c.arc(cx + Math.cos(a) * r, cy - 0.8 + Math.sin(a) * r * 0.8, 0.55, 0, 7); c.fill(); }
+    }
+    c.restore();
+    c.strokeStyle = COL.graphite; c.lineWidth = 0.8; c.beginPath(); c.arc(cx, cy, 5.6, 0, 7); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.9; c.beginPath(); c.arc(cx - 1.2, cy - 1.4, 3.4, Math.PI * 1.05, Math.PI * 1.45); c.stroke();
+    c.restore();
+  }
+  function drawFrost(c, tx, ty, code, frame) {
+    // weather tiles: pond ice (water while it is sunny) and icicles (gone while it is sunny, a faint outline shows where)
+    const i = ty * world.W + tx, base = world.tiles[i], x = tx * T, y = ty * T;
+    const iceAt = (a, b) => { const v = tileAt(s, a, b); return v === TL.ICE || v === TL.SOLID; };
+    if (code === TL.EMPTY) {
+      if (base !== TL.ICICLE) return;
+      c.save(); c.setLineDash([2, 2]); c.strokeStyle = 'rgba(110,170,215,.45)'; c.lineWidth = 0.7; c.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1); c.restore();
+      return;
+    }
+    if (code !== TL.ICE) return;
+    const er = mulberry(tx * 613 + ty * 997);
+    if (base === TL.FROST) {
+      const g = c.createLinearGradient(x, y, x, y + T);
+      g.addColorStop(0, '#e3f4fd'); g.addColorStop(1, '#a9d4ee');
+      c.fillStyle = g; c.fillRect(x, y, T, T);
+      // frozen ripples, so it reads as a pond that froze
+      c.strokeStyle = 'rgba(70,140,190,.35)'; c.lineWidth = 0.7; c.beginPath();
+      const yy = y + 5 + er() * 6; c.moveTo(x + 1, yy); c.quadraticCurveTo(x + 5, yy - 2, x + 8, yy); c.quadraticCurveTo(x + 11, yy + 2, x + 15, yy); c.stroke();
+      if (er() < 0.4) { c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x + 3 + er() * 10, y + 4 + er() * 8, 0.9, 0, 7); c.fill(); }
+    } else {
+      const g = c.createLinearGradient(x, y, x + T, y + T);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfe8f6');
+      c.fillStyle = g; c.fillRect(x, y, T, T);
+      c.strokeStyle = 'rgba(120,175,210,.4)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x + 3 + er() * 4, y + 2); c.lineTo(x + 4 + er() * 4, y + 13); c.stroke();
+      if (!iceAt(tx, ty + 1)) {
+        // icicles hanging off the bottom
+        c.fillStyle = '#e6f4fc'; c.strokeStyle = '#6d9fbf'; c.lineWidth = 0.6;
+        for (const ix of [2.5, 7.5, 12]) { const L = 3 + er() * 3; c.beginPath(); c.moveTo(x + ix - 1.6, y + T - 0.5); c.lineTo(x + ix + 1.6, y + T - 0.5); c.lineTo(x + ix, y + T + L); c.closePath(); c.fill(); c.stroke(); }
+      }
+    }
+    c.strokeStyle = '#4f7f98'; c.lineWidth = 1.2; c.beginPath();
+    if (!iceAt(tx, ty - 1)) { c.moveTo(x, y + 0.6); c.lineTo(x + T, y + 0.6); }
+    if (!iceAt(tx, ty + 1)) { c.moveTo(x, y + T - 0.6); c.lineTo(x + T, y + T - 0.6); }
+    if (!iceAt(tx - 1, ty)) { c.moveTo(x + 0.6, y); c.lineTo(x + 0.6, y + T); }
+    if (!iceAt(tx + 1, ty)) { c.moveTo(x + T - 0.6, y); c.lineTo(x + T - 0.6, y + T); }
+    c.stroke();
+    if (!iceAt(tx, ty - 1)) { c.fillStyle = '#ffffff'; for (let k = 1; k < T; k += 4) { c.beginPath(); c.arc(x + k + 1, y + 1, 1.5, 0, 7); c.fill(); } }
+  }
+  function drawSunny(c, camX, camY, VW, VH, frame) {
+    // the sun is out: a warm wash and a few drips of meltwater
+    c.fillStyle = 'rgba(255,214,120,.09)'; c.fillRect(camX, camY, VW, VH);
+    if (REDUCED) return;
+    c.fillStyle = 'rgba(120,190,235,.7)';
+    world.rooms.forEach((r, ri) => {
+      if (r.px >= camX + VW || r.px + r.pw <= camX || r.py >= camY + VH || r.py + r.ph <= camY) return;
+      const rr = mulberry(ri * 977 + 11), n = Math.round(r.pw * r.ph / 9000);
+      for (let i = 0; i < n; i++) { const bx = r.px + rr() * r.pw, ph = rr() * r.ph, fy = r.py + ((ph + frame * 1.6) % r.ph); c.fillRect(bx, fy, 0.9, 2.4); }
+    });
+  }
   function drawTap(c, e, frame) {
     // a bath tap: chrome spout and a cross handle, red while it is on (and pouring), blue while it is off
     const on = !!s.taps[e.room], x = e.x, y = e.y, wob = REDUCED ? 0 : Math.sin(frame * 0.3) * 0.4;
@@ -2436,8 +2571,7 @@
   function drawShadow(c, tx, ty, frame) {
     // a block of solid darkness; your flashlight melts the ones near you
     const x = tx * T, y = ty * T, p = s.p;
-    let a = 0.94;
-    if (s.powers.flashlight) a = clamp((Math.hypot(x + 8 - (p.x + p.w / 2), y + 8 - (p.y + p.h / 2)) - 26) / 70, 0.08, 0.8);
+    const a = 0.94;
     c.fillStyle = `rgba(30,22,52,${a})`; c.fillRect(x, y, T, T);
     const r = mulberry(tx * 3571 + ty * 7919), wob = REDUCED ? 0 : Math.sin(frame * 0.05 + tx * 1.3 + ty * 2.1);
     const open = (code) => code !== TL.SHADOW && code !== TL.SOLID;
@@ -2567,7 +2701,7 @@
     }
   }
   function drawWater(c, view, frame) {
-    if (world.hasWater === undefined) world.hasWater = world.tiles.indexOf(TL.WATER) >= 0 || world.tiles.indexOf(TL.WON) >= 0 || world.tiles.indexOf(TL.WOFF) >= 0;
+    if (world.hasWater === undefined) world.hasWater = world.tiles.indexOf(TL.WATER) >= 0 || world.tiles.indexOf(TL.WON) >= 0 || world.tiles.indexOf(TL.WOFF) >= 0 || world.tiles.indexOf(TL.FROST) >= 0;
     if (!world.hasWater) return;
     const path = new Path2D(), tops = [], bub = [];
     for (let ty = view.ty0; ty <= view.ty1; ty++) for (let tx = view.tx0; tx <= view.tx1; tx++) {
@@ -2926,6 +3060,9 @@
       splash() { noise(0.18, 0.2, 500, 0.9, 1400); tone(520, 880, 0.12, 'triangle', 0.06); },
       gflip() { tone(260, 620, 0.22, 'sine', 0.06); tone(520, 1240, 0.18, 'triangle', 0.03, 0.04); },
       float() { tone(380, 900, 0.28, 'sine', 0.05); noise(0.2, 0.05, 1800, 1, 2600); },
+      lamp() { tone(1400, 900, 0.05, 'square', 0.03); tone(500, 500, 0.06, 'triangle', 0.03); },
+      globeThaw() { tone(660, 990, 0.09, 'triangle', 0.035); setTimeout(() => tone(990, 1480, 0.12, 'triangle', 0.03), 70); },
+      globeFreeze() { tone(1760, 1320, 0.07, 'sine', 0.035); setTimeout(() => tone(1320, 880, 0.12, 'sine', 0.03), 70); },
       tapOn() { tone(700, 1100, 0.08, 'square', 0.03); noise(0.45, 0.1, 1400, 0.5, 600); },
       tapOff() { tone(1000, 600, 0.08, 'square', 0.03); },
       lift() { tone(300, 700, 0.25, 'sine', 0.05); noise(0.2, 0.08, 900, 0.4, 400); },
@@ -3076,7 +3213,7 @@
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -3178,6 +3315,9 @@
       case 'gflip': SFX.play('gflip'); renderHud(); burst(cx, s.layer ? p.y : fy, 10, { cols: ['#7fe0ff', '#b08cff', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.2, g: 0, life: 20 }); break;
       case 'gflipNo': SFX.play('nope'); if (!s.powers.boots && !flipHinted) { flipHinted = true; toast('Out here in space, the page will not flip.', 2400); } break;
       case 'float': SFX.play('float'); break;
+      case 'globe': SFX.play(e.data.thaw ? 'globeThaw' : 'globeFreeze'); { const gl = world.ents.find(o => o.k === 'globe' && o.id === e.data.id); if (gl) burst(gl.x + 6, gl.y + 6, 10, { cols: e.data.thaw ? ['#ffd36b', '#fff4c9'] : ['#ffffff', '#cfe8f6'], kind: 'spark', size: 1.4, sp: 1, g: 0.03, life: 24 }); }
+        if (!globeHinted) { globeHinted = true; toast(e.data.thaw ? 'You shook the snow globe and the sun came out! Every frozen pond is water now, and the icicles have melted. Shake a globe again to make it snow.' : 'You shook the snow globe and it started to snow! The water froze and the icicles grew back. Shake a globe again for sunshine.', 4600); } break;
+      case 'lamp': SFX.play('lamp'); if (!lampHinted) { lampHinted = true; toast('You pulled a lamp cord! Every lamp in the attic is on one switch: the lamps light up and the night lights go dark (or the other way round). Light melts shadow.', 4200); } break;
       case 'tap': SFX.play(e.data.on ? 'tapOn' : 'tapOff'); { const t = world.ents.find(o => o.k === 'tap' && o.id === e.data.id); if (t) burst(t.x + 11, t.y + 8, 6, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.3, sp: 0.8, g: 0.06, life: 18 }); }
         if (!tapHinted) { tapHinted = true; toast(world.tapsGlobal ? 'You turned the taps ' + (e.data.on ? 'on' : 'off') + '! Every tap in the bathroom is connected: the dotted water fills up and the full water drains.' : (e.data.on ? 'You turned a tap on!' : 'You turned a tap off!'), 3600); } break;
       case 'lift': SFX.play('lift'); burst(cx, p.y + p.h, 10, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.5, sp: 1.2, g: 0.05, life: 22 }); break;
@@ -3212,21 +3352,26 @@
       c.drawImage(roomCanvas(ri), r.px, r.py, r.pw, r.ph);
     });
     if (s.layer === 1 && !world.noAir) { c.fillStyle = 'rgba(212,71,61,.07)'; c.fillRect(camX, camY, VW, VH); }
+    if (world.lampN) drawLampGlows(c);
     for (let ty = view.ty0; ty <= view.ty1; ty++) for (let tx = view.tx0; tx <= view.tx1; tx++) {
       const code = tileAt(s, tx, ty);
-      if (code === TL.WIND) drawWind(c, tx, ty, frame);
+      if (world.frostAt && world.frostAt[ty * world.W + tx]) { if (code !== TL.WATER) drawFrost(c, tx, ty, code, frame); }
+      else if (code === TL.WIND) drawWind(c, tx, ty, frame);
       else if (code === TL.SCRIBBLE) drawScribble(c, tx, ty, frame);
       else if (code === TL.PERF) drawPerf(c, tx, ty, s);
       else if (code === TL.LA || code === TL.LB) drawLayerTile(c, tx, ty, code, s);
       else if (code >= TL.PO && code <= TL.PV) drawPaintTile(c, tx, ty, code, s, frame);
       else if (code === TL.RAIN) drawRain(c, tx, ty, frame);
       else if (code === TL.SHADOW) drawShadow(c, tx, ty, frame);
+      else if (code === TL.EMPTY && world.litOn !== undefined && s.tiles[ty * world.W + tx] === TL.SHADOW) { c.fillStyle = 'rgba(30,22,52,.1)'; c.fillRect(tx * T, ty * T, T, T); c.save(); c.setLineDash([2, 2]); c.strokeStyle = 'rgba(90,70,150,.35)'; c.lineWidth = 0.7; c.strokeRect(tx * T + 0.5, ty * T + 0.5, T - 1, T - 1); c.restore(); } // melted by light
       else if (code === TL.FANR || code === TL.FANL) drawFan(c, tx, ty, code, frame);
       else if (code === TL.GUP || code === TL.GDN) drawStrip(c, tx, ty, code, frame);
     }
+    drawBeam(c);
     if (theme().fireflies && !REDUCED) drawFireflies(c, camX, camY, VW, VH, frame);
     if (theme().dust && !REDUCED) drawDust(c, camX, camY, VW, VH, frame);
-    if (theme().snowfall && !REDUCED) drawSnow(c, camX, camY, VW, VH, frame);
+    if (theme().snowfall && !REDUCED && !s.thaw) drawSnow(c, camX, camY, VW, VH, frame);
+    if (theme().snowfall && s.thaw) drawSunny(c, camX, camY, VW, VH, frame);
     if (theme().confetti && !REDUCED) drawConfetti(c, camX, camY, VW, VH, frame);
     if (theme().twinkle && !REDUCED) drawTwinkle(c, camX, camY, VW, VH, frame);
     for (const e of world.ents) {
@@ -3242,6 +3387,8 @@
       else if (e.k === 'door') { if (e.up) { c.save(); c.translate(0, 2 * e.y + e.h); c.scale(1, -1); } drawDoor(c, e, !!s.powers.card, frame); if (e.up) c.restore(); }
       else if (e.k === 'tank') drawTank(c, e, frame);
       else if (e.k === 'tap') drawTap(c, e, frame);
+      else if (e.k === 'lamp') drawLamp(c, e, frame);
+      else if (e.k === 'globe') drawGlobe(c, e, frame);
     }
     drawPlats(c, s);
     for (const e of s.enemies) drawEnemy(c, e, frame);
@@ -3337,7 +3484,7 @@
     boots: { name: 'Moon Boots', how: 'Out in space, these boots flip gravity! Stand on something and press Flip: you fall up, land on the ceiling and walk around upside down. Press Flip again while standing to fall back down. Gravity strips still win: while you are in one, its arrows decide which way is down. There is no air up here, so the paper airplane and the balloon will not work.', kb: 'Press F while standing to flip gravity.', touch: 'Tap Flip while standing to flip gravity.' },
     balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
-    flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts them away, so you can walk, jump and fall right through. Careful: shadow floors melt under your feet too, and some of them hide nails.', kb: 'Nothing to press. It is always on.', touch: 'Nothing to press. It is always on.' },
+    flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts the shadow you point it at: a few steps ahead of you, whatever you are touching, and the floor below while you hold down. It cannot shine upward, so shadowy ceilings still need a lamp.', kb: 'Always on. Hold ↓ to shine it down.', touch: 'Always on. Hold ↓ to shine it down.' },
     snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out. Taps still work, but rising water will not lift you any more: you swim in it.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
     umbrella: { name: 'The Umbrella', how: 'Downpours are falling all over the backyard. Without cover, the rain shoves you straight down, so you cannot jump, climb, glide or draw your way up through it. With your umbrella, the rain cannot touch you. It opens by itself whenever you step into a downpour.', kb: 'Nothing to press. Just walk into the rain.', touch: 'Nothing to press. Just walk into the rain.' },
     spring: { name: 'Spring Shoes', how: 'Bouncy shoes! Jump again the moment you land and you bounce higher. Do it a third time in a row for the biggest bounce of all. Stand still too long and the bounce resets. Toy blocks are shiny plastic, so tape will not help you climb them.', kb: 'Press Space again the moment you land. Three in a row for the big one.', touch: 'Tap Jump again the moment you land. Three in a row for the big one.' },
@@ -3462,6 +3609,10 @@
         powerIcon(c, e.pw, ex - 0.9, ey - 0.9, 1.8);
       } else if (e.k === 'door') {
         c.fillStyle = (DOOR_LOOK[e.ch] || ['#888'])[0]; c.fillRect(ex - 0.45, ey - 0.9, 0.9, 1.8); c.strokeStyle = COL.graphite; c.lineWidth = 0.12; c.strokeRect(ex - 0.45, ey - 0.9, 0.9, 1.8);
+      } else if (e.k === 'lamp') {
+        c.fillStyle = lampLit(e) ? '#f2c230' : '#8d8a9c'; c.beginPath(); c.arc(ex, ey, 0.55, 0, 7); c.fill();
+      } else if (e.k === 'globe') {
+        c.fillStyle = s.thaw ? '#f5b72f' : '#cfe8f6'; c.beginPath(); c.arc(ex, ey, 0.7, 0, 7); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.15; c.stroke();
       } else if (e.k === 'tap') {
         c.fillStyle = s.taps[e.room] ? '#e2554b' : '#3f7be0'; c.beginPath(); c.arc(ex, ey, 0.55, 0, 7); c.fill();
       } else if (e.k === 'tank') {
@@ -3526,7 +3677,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; lampHinted = false; globeHinted = false; }
 
   function openTitle() {
     screen = 'title';
