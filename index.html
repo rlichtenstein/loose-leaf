@@ -130,7 +130,7 @@ button { font: inherit; color: inherit; }
 .padl { grid-area: padl; align-self: end; justify-self: start; padding-bottom: 6px; }
 .padr {
   grid-area: padr; align-self: end; justify-self: end; padding-bottom: 6px;
-  grid-template-columns: auto auto; grid-template-areas: "flip dash" "erase jump";
+  grid-template-columns: auto auto; grid-template-areas: "flip dash" "glide jump" "erase jump";
   gap: 10px 10px; align-items: center; justify-items: center;
 }
 #app.m-side .padl, #app.m-side .padr { justify-self: center; }
@@ -158,10 +158,10 @@ button { font: inherit; color: inherit; }
 .tb-jump { --tb: 74px; grid-area: jump; background: var(--hilite); font-size: 15px; }
 .tb-jump svg { width: 32px; height: 32px; }
 .tb-erase { grid-area: erase; background: var(--eraser); }
-.tb-jump .ic-draw, .tb-jump .lb-draw, .tb-jump .ic-glide, .tb-jump .lb-glide,
-.tb-jump.drawmode .ic-jump, .tb-jump.drawmode .lb-jump, .tb-jump.glidemode .ic-jump, .tb-jump.glidemode .lb-jump { display: none; }
-.tb-jump.drawmode .ic-draw, .tb-jump.drawmode .lb-draw, .tb-jump.glidemode .ic-glide, .tb-jump.glidemode .lb-glide { display: block; }
-.tb-jump.glidemode { background: #cfe3ff; }
+.tb-jump .ic-draw, .tb-jump .lb-draw,
+.tb-jump.drawmode .ic-jump, .tb-jump.drawmode .lb-jump { display: none; }
+.tb-jump.drawmode .ic-draw, .tb-jump.drawmode .lb-draw { display: block; }
+.tb-glide { grid-area: glide; background: #cfe3ff; }
 .tb-jump.drawmode { background: var(--wood); }
 .tb-dash { grid-area: dash; background: #a9c2f5; }
 .tb-dash .ic-mag, .tb-dash .lb-mag, .tb-dash.magmode .ic-dash, .tb-dash.magmode .lb-dash { display: none; }
@@ -377,8 +377,11 @@ kbd {
       <button class="tb tb-jump" data-act="jump" tabindex="-1" aria-label="Jump">
         <svg class="ic-jump" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23 V7 M7 13.5 L14 6.2 L21 13.5"/></svg>
         <svg class="ic-draw" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 23.5 L6.5 17.5 L18.5 5.5 L22.5 9.5 L10.5 21.5 Z" fill="#ffe14a"/><path d="M6.5 17.5 L10.5 21.5 M16.3 7.7 L20.3 11.7"/><path d="M4.5 23.5 L7.8 22.4 L5.6 20.2 Z" fill="currentColor"/></svg>
-        <svg class="ic-glide" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M25 9 L3 5 L10 12 Z" fill="#fff"/><path d="M25 9 L10 12 L6 19 Z" fill="#d9dcef"/><path d="M5 23 H15 M9 26 H19" stroke-linecap="round" stroke-width="1.6"/></svg>
-        <span class="lb-jump">Jump</span><span class="lb-draw">Draw</span><span class="lb-glide">Glide</span>
+        <span class="lb-jump">Jump</span><span class="lb-draw">Draw</span>
+      </button>
+      <button class="tb tb-glide locked" data-act="glide" tabindex="-1" aria-label="Glide">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M25 9 L3 5 L10 12 Z" fill="#fff"/><path d="M25 9 L10 12 L6 19 Z" fill="#d9dcef"/><path d="M5 23 H15 M9 26 H19" stroke-linecap="round" stroke-width="1.6"/></svg>
+        <span>Glide</span>
       </button>
     </div>
   </main>
@@ -3075,9 +3078,9 @@ function step(s, inp) {
   let popped = false;
   if (p.float && sharpHit(s, { x: p.x + p.w / 2 - 5, y: p.y - 17, w: 10, h: 14 })) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
   if (!p.float && wasFloat && p.air <= 0 && !popped) ev(s, 'deflate');
-  // paper airplane: hold jump while falling to glide
+  // paper airplane: hold the glide button while falling to glide (its own button, so it never fights jump, the pencil or the balloon)
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && !w.noAir && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && !w.noAir && inp.glide && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
@@ -4483,7 +4486,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     coffee: [['note', 7.0, 8.3, 'the page flips here too'], ['star', 15, 7]],
     fan: [['note', 13.3, 4.3, 'updrafts only lift'], ['note', 13.3, 5.25, 'a paper airplane']],
     lamp: [['lampArm', 3, 5], ['note', 13.4, 1.7, 'almost there']],
-    shelf: [['note', 16.5, 2.0, 'hold jump to glide across'], ['clip', 24, 7.4]],
+    shelf: [['note', 16.5, 2.0, 'glide across!'], ['clip', 24, 7.4]],
     // world 3: art class
     art: [['note', 1.3, 1.9, 'Art Class! 12 more scraps'], ['note', 1.3, 2.85, 'and a paintbrush somewhere'], ['arrow', 9.5, 2.6, -Math.PI / 2], ['splat', 15, 8.6]],
     easel: [['note', 7.3, 1.9, 'wet paint! only'], ['note', 7.3, 2.85, 'that color gets through'], ['splat', 4, 7.4]],
@@ -4594,7 +4597,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     spice: [['note', 1.5, 4.2, 'a pinch of salt'], ['note', 1.5, 5.15, 'and a dash of magnet']],
     fridgetop: [['note', 9, 6.2, 'so dusty up here'], ['fmag', 13, 2.4]],
     jars: [['note', 7, 2.2, 'jam jars, all sealed shut'], ['fmag', 16, 6]],
-    tray: [['note', 1.3, 1.9, 'hold jump while you fall'], ['note', 1.3, 2.85, 'to glide'], ['note', 7.6, 5.0, 'shiny plastic: no tape']],
+    tray: [['note', 1.3, 1.9, 'hold glide while you fall'], ['note', 1.3, 2.85, 'to drift across'], ['note', 7.6, 5.0, 'shiny plastic: no tape']],
     cork: [['note', 4.6, 1.75, 'glide, stick, climb, repeat'], ['pins', 16, 6], ['pins', 5.5, 16], ['pins', 16.4, 15], ['note', 15.2, 10.3, 'tacks below!']],
   };
   function paintPaper(c, r) {
@@ -6741,7 +6744,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
   })();
 
   /* ================= input ================= */
-  const ACTS = ['left', 'right', 'down', 'jump', 'erase', 'dash', 'flip'];
+  const ACTS = ['left', 'right', 'down', 'jump', 'erase', 'dash', 'flip', 'glide'];
   const src = { kb: {}, touch: {}, pad: {} };
   const held = {}, pressed = {};
   let lastLR = 'right';
@@ -6755,7 +6758,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
   const KEYS = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down',
     Space: 'jump', KeyZ: 'jump', ArrowUp: 'jump', KeyW: 'jump',
-    KeyX: 'erase', KeyJ: 'erase', KeyV: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyF: 'flip',
+    KeyX: 'erase', KeyJ: 'erase', KeyV: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyF: 'flip', KeyC: 'glide', KeyG: 'glide', KeyK: 'glide',
   };
   window.addEventListener('keydown', (e) => {
     SFX.unlock();
@@ -6839,7 +6842,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (!g) return;
     const b = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0;
     setSrc('pad', 'left', b(14) || ax < -0.4); setSrc('pad', 'right', b(15) || ax > 0.4); setSrc('pad', 'down', b(13) || (g.axes[1] || 0) > 0.6);
-    setSrc('pad', 'jump', b(0)); setSrc('pad', 'erase', b(2)); setSrc('pad', 'dash', b(1) || b(5) || b(7)); setSrc('pad', 'flip', b(4) || b(6));
+    setSrc('pad', 'jump', b(0)); setSrc('pad', 'erase', b(2)); setSrc('pad', 'dash', b(1) || b(5) || b(7)); setSrc('pad', 'flip', b(4) || b(6)); setSrc('pad', 'glide', b(3));
     const st = b(9);
     if (st && !padStart) { if (screen === 'play') openMenu(); else if (screen === 'menu') closeMenu(); else if (screen === 'power') closePower(); }
     if (screen === 'power' && b(0) && !src.pad._a) closePower();
@@ -6871,17 +6874,19 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     cam.shake *= 0.82; if (cam.shake < 0.05) cam.shake = 0;
   }
 
+  let glideTip = false, glideTipT = 0;
   let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
     const both = held.left && held.right;
-    const inp = { l: held.left && !(both && lastLR === 'right'), r: held.right && !(both && lastLR === 'left'), down: held.down, jump: held.jump, jumpP: pressed.jump, erase: pressed.erase, dash: pressed.dash, flip: pressed.flip };
+    const inp = { l: held.left && !(both && lastLR === 'right'), r: held.right && !(both && lastLR === 'left'), down: held.down, jump: held.jump, jumpP: pressed.jump, erase: pressed.erase, dash: pressed.dash, flip: pressed.flip, glide: held.glide };
     ACTS.forEach(a => { pressed[a] = false; });
     const p0 = s.p, onBolt = !!(p0.hangB || p0.zipB), drawReady = !!(s.powers.pencil && p0.pencil && !p0.swim && !p0.onGround && p0.coyote === 0 && !p0.wallDir && !onBolt && !s.dead && !s.freeze);
-    const glideReady = !!(!drawReady && s.powers.plane && !p0.swim && !p0.onGround && p0.coyote === 0 && !p0.wallDir && !onBolt && !s.dead && !s.freeze);
-    const jm = drawReady ? 'draw' : glideReady ? 'glide' : 'jump';
-    if (jm !== jumpMode) { jumpMode = jm; jumpBtn.classList.toggle('drawmode', jm === 'draw'); jumpBtn.classList.toggle('glidemode', jm === 'glide'); }
+    const jm = drawReady ? 'draw' : 'jump';
+    if (jm !== jumpMode) { jumpMode = jm; jumpBtn.classList.toggle('drawmode', jm === 'draw'); }
+    // gliding used to be "hold jump": if someone with the airplane keeps falling with jump held, point them at the glide button once
+    if (s.powers.plane && !world.noAir && !glideTip && held.jump && !held.glide && !p0.onGround && !p0.swim && !p0.float && !p0.wallDir && !onBolt && p0.vy > 1.5) { if (++glideTipT > 30) { glideTip = true; toast(touchMode ? 'Gliding has its own button now: hold Glide while you fall.' : 'Gliding has its own button now: hold C (or G) while you fall.', 3600); } } else glideTipT = 0;
     const prevBook = s.book;
     step(s, inp);
     const canDrop = !s.dead && (onOneWay(s) || s.p.swim);
@@ -6897,7 +6902,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (s.p.swim && !s.dead && s.frame % 22 === 0) { burst(s.p.x + s.p.w / 2 + s.p.face * 4, s.p.y + 3, 1, { cols: ['rgba(255,255,255,.95)', 'rgba(200,235,255,.95)'], kind: 'bubble', size: 1.2 + Math.random(), sp: 0.2, a0: -Math.PI / 2 - 0.3, spread: 0.6, g: -0.03, life: 50 }); if (Math.random() < 0.3) SFX.play('bubble'); }
     if (!s.powers.snorkel && !waterHinted && s.p.onGround && tileAt(s, Math.floor((s.p.x + s.p.w / 2) / T), Math.floor((s.p.y + s.p.h + 1) / T)) === TL.WATER) { waterHinted = true; SFX.play('drip'); toast('The water is too deep to dive into, so you float on top. You need something to breathe with.', 3200); }
     // trying to glide or float in space gets explained once
-    if (world.noAir && !airHinted && !s.dead && held.jump && !s.p.onGround && s.p.vy * (s.p.gf || 1) > 1 && (s.powers.plane || s.powers.balloon)) { airHinted = true; toast('No air in space, so the paper airplane and the balloon do not work up here.', 3000); }
+    if (world.noAir && !airHinted && !s.dead && !s.p.onGround && s.p.vy * (s.p.gf || 1) > 1 && ((held.glide && s.powers.plane) || (held.jump && s.powers.balloon))) { airHinted = true; toast('No air in space, so the paper airplane and the balloon do not work up here.', 3000); }
     // trying to tape onto ice in the snow gets explained once
     if (theme().snowcap && !s.powers.mittens && !iceHinted && !s.dead && !s.p.onGround && (held.left || held.right)) {
       const p = s.p, side = held.left ? Math.floor((p.x - 1) / T) : Math.floor((p.x + p.w + 1) / T);
@@ -7090,7 +7095,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     const th = $('thumb'), tc = th.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, th.width, th.height); drawPuzzle(tc, 0, 0, th.width, th.height, gotPieces(s));
     $('where').textContent = ROOM_NAME(s.room);
     const chip = $('layerChip'); chip.hidden = world.noAir ? !(s.powers.boots || s.layer) : !s.powers.flip; chip.innerHTML = world.noAir ? (s.layer ? 'Upside down' : 'Right way up') : (s.layer ? 'Back' : 'Front') + '<span class="chiplong"> of page</span>'; chip.classList.toggle('back', s.layer === 1);
-    const lock = { erase: s.powers.erase, dash: s.powers.dash, flip: s.powers.flip };
+    const lock = { erase: s.powers.erase, dash: s.powers.dash, flip: s.powers.flip, glide: s.powers.plane && !world.noAir };
     document.querySelectorAll('.tb[data-act]').forEach((b) => { const a = b.dataset.act; if (a in lock) b.classList.toggle('locked', !lock[a]); });
     renderKeys();
   }
@@ -7102,7 +7107,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     const here = (k) => (TOOLS_BY_WORLD[wi] || []).includes(k);
     if (toolSeen('tape')) items.push(['Space', P.mittens ? 'on a wall or ice: climb' : 'on a wall: climb', P.tape]);
     if (here('mittens') && !P.mittens) items.push(['Space', 'on ice: climb', false]);
-    if (toolSeen('plane') && !world.noAir) items.push(['Hold Space', 'glide', P.plane]);
+    if (toolSeen('plane') && !world.noAir) items.push(['Hold C', 'glide', P.plane]);
     if (here('magnet')) items.push(['V', 'near a bolt: zip', P.magnet]);
     if (here('card')) items.push(['← →', 'into a door: travel', P.card]);
     if (here('spring')) items.push(['Space ×3', 'bounce higher', P.spring]);
@@ -7140,7 +7145,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     tape: { name: 'Sticky Tape', how: 'Push against a wall while you are in the air and you stick to it, sliding down slowly. Keep holding toward the wall and press jump to hop up it. Push away and jump to leap off. Tape will not stick to shiny plastic.', kb: 'Hold ← or → into a wall, then press Space to climb.', touch: 'Hold the arrow toward a wall, then tap Jump to climb.' },
     brush: { name: 'The Paintbrush', how: 'Walk into a paint pot to paint yourself its color. Then you can walk straight through wet paint walls of that same color. Walls of the other colors stay solid, so think about which pot to visit next.', kb: 'Walk into a paint pot to change color.', touch: 'Walk into a paint pot to change color.' },
     boots: { name: 'Moon Boots', how: 'Out in space, these boots flip gravity! Stand on something and press Flip: you fall up, land on the ceiling and walk around upside down. Press Flip again while standing to fall back down. Gravity strips still win: while you are in one, its arrows decide which way is down. There is no air up here, so the paper airplane and the balloon will not work.', kb: 'Press F while standing to flip gravity.', touch: 'Tap Flip while standing to flip gravity.' },
-    balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop, or keep holding after it runs out to glide.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
+    balloon: { name: 'The Balloon', how: 'A big red party balloon! While you are in the air, hold jump and the balloon carries you straight up. It only has so much puff, so watch it shrink as you rise. Land on solid ground and it fills right back up, or grab a helium tank in midair. Party fans blow you sideways, and pins pop it! Let go to drop. When it runs out, hold glide to drift back down.', kb: 'Jump, then keep holding Space to float up.', touch: 'Jump, then keep holding Jump to float up.' },
     mittens: { name: 'Mittens', how: 'Warm, grippy mittens! Tape will not stick to ice, but with mittens on you can grab an icy wall and climb it, just like climbing with tape. Push into an ice wall while you are in the air to grab on, then keep holding toward it and press jump to climb.', kb: 'Hold ← or → into an ice wall, then press Space to climb.', touch: 'Hold the arrow toward an ice wall, then tap Jump to climb.' },
     flashlight: { name: 'The Flashlight', how: 'The attic is full of shadows so thick they are as solid as walls. Your flashlight melts the shadow you point it at: a few steps ahead of you, whatever you are touching, and the floor below while you hold down. It cannot shine upward, so shadowy ceilings still need a lamp.', kb: 'Always on. Hold ↓ to shine it down.', touch: 'Always on. Hold ↓ to shine it down.' },
     snorkel: { name: 'The Snorkel', how: 'The water in the bathroom is deep. Without a snorkel you just float on top, as if it were solid ground. With it you can dive right in and swim anywhere underwater. Hold jump to swim up, hold down to dive, and let go to sink slowly. Swim up to the surface and keep holding jump to leap out. Taps still work, but rising water will not lift you any more: you swim in it.', kb: 'In water: hold Space to swim up and ↓ to dive. Keep holding Space at the surface to jump out.', touch: 'In water: hold Jump to swim up and hold ↓ to dive. Keep holding Jump at the surface to jump out.' },
@@ -7148,7 +7153,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     spring: { name: 'Spring Shoes', how: 'Bouncy shoes! Jump again the moment you land and you bounce higher. Do it a third time in a row for the biggest bounce of all. Stand still too long and the bounce resets. Toy blocks are shiny plastic, so tape will not help you climb them.', kb: 'Press Space again the moment you land. Three in a row for the big one.', touch: 'Tap Jump again the moment you land. Three in a row for the big one.' },
     card: { name: 'Library Card', how: 'Story doors are hidden all over the library, and every door has a twin with the same color and mark. With your library card, walk into a door and you step out of its twin, still moving the way you were going. Some doors lead to places you could never reach any other way.', kb: 'Walk into an open door. Step out of it and back in to go back.', touch: 'Walk into an open door. Step out of it and back in to go back.' },
     magnet: { name: 'Fridge Magnet', how: 'Metal bolts are all over the kitchen. Press Dash near one and you zip straight to it and hang there, even on ice or shiny plastic that tape cannot grip. From a bolt, press Dash again to zip to the next one, or jump to let go. A red ring shows which bolt you will zip to.', kb: 'Press V or Shift near a bolt to zip. Space lets go with a jump.', touch: 'Tap Dash near a bolt to zip. The button turns into a magnet when one is in reach. Tap Jump to let go.' },
-    plane: { name: 'Paper Airplane', how: 'Hold jump while you are falling to glide. You drift down slowly and fly faster sideways. Glide into an updraft and it carries you up.', kb: 'Hold Space while you fall.', touch: 'Hold Jump while you fall. The button shows a plane when you can glide.' },
+    plane: { name: 'Paper Airplane', how: 'Gliding has its own button. Hold it while you are falling and you drift down slowly and fly faster sideways. Hold it before you jump and you glide as soon as you start to fall. Glide into an updraft and it carries you up.', kb: 'Hold C (or G) while you fall.', touch: 'Hold the Glide button while you fall.' },
   };
   function openPower(pw) {
     const d = POWERS[pw]; if (!d) return;
@@ -7202,7 +7207,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       [P.dash, 'Ink dash', t ? 'Dash' : 'V or Shift'],
       [P.flip, 'Flip the page', t ? 'Flip' : 'F'],
       ...(toolSeen('tape') ? [[P.tape, 'Climb a wall', t ? 'hold the arrow into a wall, tap Jump' : 'hold ← or → into a wall, press Space']] : []),
-      ...(toolSeen('plane') ? [[P.plane, 'Glide', 'hold jump while you fall']] : []),
+      ...(toolSeen('plane') ? [[P.plane, 'Glide', t ? 'hold Glide while you fall' : 'hold C or G while you fall (Y on a gamepad)']] : []),
       ...(toolSeen('brush') ? [[P.brush, 'Paint', 'walk into a paint pot, then through walls of that color']] : []),
       ...(toolSeen('boots') ? [[P.boots, 'Flip gravity', (t ? 'tap Flip' : 'F') + ' while standing, out in space']] : []),
       ...(toolSeen('balloon') ? [[P.balloon, 'Float up', t ? 'jump, then keep holding Jump' : 'jump, then keep holding Space']] : []),
@@ -7469,7 +7474,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     const innerH = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const hudH = hud.offsetHeight + 10, chrome = 14;
     let aw, ah;
-    if (mode === 'stack') { aw = innerW; ah = innerH - hudH - 190 - chrome; }
+    if (mode === 'stack') { aw = innerW; ah = innerH - hudH - 210 - chrome; }
     else if (mode === 'side') { const pw = Math.max($('padL').offsetWidth, $('padR').offsetWidth, 140); aw = innerW - pw * 2 - 32; ah = innerH - hudH - chrome - 6; }
     else { const kh = $('keys').offsetHeight + 10; aw = innerW; ah = innerH - hudH - kh - chrome - 8; }
     let vt = 20;

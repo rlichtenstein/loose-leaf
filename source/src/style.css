@@ -118,7 +118,7 @@ button { font: inherit; color: inherit; }
 .padl { grid-area: padl; align-self: end; justify-self: start; padding-bottom: 6px; }
 .padr {
   grid-area: padr; align-self: end; justify-self: end; padding-bottom: 6px;
-  grid-template-columns: auto auto; grid-template-areas: "flip dash" "erase jump";
+  grid-template-columns: auto auto; grid-template-areas: "flip dash" "glide jump" "erase jump";
   gap: 10px 10px; align-items: center; justify-items: center;
 }
 #app.m-side .padl, #app.m-side .padr { justify-self: center; }
@@ -146,10 +146,10 @@ button { font: inherit; color: inherit; }
 .tb-jump { --tb: 74px; grid-area: jump; background: var(--hilite); font-size: 15px; }
 .tb-jump svg { width: 32px; height: 32px; }
 .tb-erase { grid-area: erase; background: var(--eraser); }
-.tb-jump .ic-draw, .tb-jump .lb-draw, .tb-jump .ic-glide, .tb-jump .lb-glide,
-.tb-jump.drawmode .ic-jump, .tb-jump.drawmode .lb-jump, .tb-jump.glidemode .ic-jump, .tb-jump.glidemode .lb-jump { display: none; }
-.tb-jump.drawmode .ic-draw, .tb-jump.drawmode .lb-draw, .tb-jump.glidemode .ic-glide, .tb-jump.glidemode .lb-glide { display: block; }
-.tb-jump.glidemode { background: #cfe3ff; }
+.tb-jump .ic-draw, .tb-jump .lb-draw,
+.tb-jump.drawmode .ic-jump, .tb-jump.drawmode .lb-jump { display: none; }
+.tb-jump.drawmode .ic-draw, .tb-jump.drawmode .lb-draw { display: block; }
+.tb-glide { grid-area: glide; background: #cfe3ff; }
 .tb-jump.drawmode { background: var(--wood); }
 .tb-dash { grid-area: dash; background: #a9c2f5; }
 .tb-dash .ic-mag, .tb-dash .lb-mag, .tb-dash.magmode .ic-dash, .tb-dash.magmode .lb-dash { display: none; }

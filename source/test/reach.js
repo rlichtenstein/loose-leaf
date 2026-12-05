@@ -343,6 +343,7 @@ function run(s, st, sc, found) {
       }
     }
     inp.l = d < 0 ? 1 : 0; inp.r = d > 0 ? 1 : 0;
+    inp.glide = inp.jump; // the scripts glide by holding jump, as the game used to
     C.step(s, inp);
     if (s.freeze > 0 || s.dead > 0) return null;
     const pr = { x: p.x, y: p.y, w: p.w, h: p.h };

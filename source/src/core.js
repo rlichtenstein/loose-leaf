@@ -2595,9 +2595,9 @@ function step(s, inp) {
   let popped = false;
   if (p.float && sharpHit(s, { x: p.x + p.w / 2 - 5, y: p.y - 17, w: 10, h: 14 })) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
   if (!p.float && wasFloat && p.air <= 0 && !popped) ev(s, 'deflate');
-  // paper airplane: hold jump while falling to glide
+  // paper airplane: hold the glide button while falling to glide (its own button, so it never fights jump, the pencil or the balloon)
   const wasGlide = p.glide;
-  p.glide = s.powers.plane && !w.noAir && inp.jump && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  p.glide = s.powers.plane && !w.noAir && inp.glide && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
