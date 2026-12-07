@@ -861,7 +861,7 @@
     ceiling: [['note', 25.6, 2.2, 'up by the ceiling!'], ['note', 25.6, 3.2, 'pins pop balloons']],
     // world 10: snow day
     snowdoor: [['note', 5.4, 1.4, 'snow day! 12 more scraps'], ['note', 5.4, 2.35, 'shake a snow globe...']],
-    icepond: [['note', 8.6, 1.4, 'the frozen pond'], ['note', 8.6, 2.35, 'something green is under the ice']],
+    icepond: [['note', 8.6, 1.4, 'the frozen pond'], ['note', 8.6, 2.35, 'something green is under the ice'], ['note', 4.4, 9.25, '<- the icicle cave: too slippery for tape']],
     sled: [['note', 1.6, 7.2, 'a bolt stuck in a snowball!'], ['sledge', 15.4, 9.3]],
     pines: [['note', 1.5, 1.4, 'shhh, the woods are asleep'], ['note', 1.5, 2.35, 'icicles grow back when it snows']],
     snowman: [['note', 10.6, 2.2, 'a frozen waterfall'], ['snowman', 17.2, 10]],
@@ -3214,7 +3214,7 @@
   }
 
   let glideTip = false, glideTipT = 0;
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false, puffHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -3325,6 +3325,7 @@
       case 'lift': SFX.play('lift'); burst(cx, p.y + p.h, 10, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.5, sp: 1.2, g: 0.05, life: 22 }); break;
       case 'pop': SFX.play('pop'); burst(cx, p.y - 10, 14, { cols: ['#e2554b', '#ffd54a', '#3f7be0', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.6, g: 0.05, life: 24 }); if (!popHinted) { popHinted = true; toast('Pop! Pins burst your balloon. Land on solid ground to get it back.', 2800); } break;
       case 'tank': SFX.play('tank'); burst(cx, p.y - 8, 10, { cols: ['#7fc6ff', '#ffffff', '#ff8cc6'], kind: 'spark', size: 1.4, sp: 1.1, g: -0.02, life: 22 }); break;
+      case 'glidepuff': SFX.play('deflate'); if (!puffHinted) { puffHinted = true; toast('Gliding lets the air out of your balloon. It fills up again when you land or grab a helium tank.', 3800); } break;
       case 'deflate': SFX.play('deflate'); burst(cx, p.y - 10, 6, { cols: ['#e2554b', '#ffffff'], kind: 'spark', size: 1.4, sp: 0.8, g: 0, life: 16 }); break;
       case 'dive': SFX.play('dive'); burst(cx, p.y + 2, 10, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.4, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 22 }); break;
       case 'surface': SFX.play('surface'); burst(cx, fy, 12, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.6, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 24 }); break;
@@ -3679,7 +3680,7 @@
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; lampHinted = false; globeHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; lampHinted = false; globeHinted = false; puffHinted = false; }
 
   function openTitle() {
     screen = 'title';

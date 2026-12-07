@@ -1585,18 +1585,18 @@ const ROOMS10 = [
     'I..I.............k..',
     'I..I^^^^^^^^^^^^####',
     'I..I################',
-    'I..I################',
-    'I..I################',
-    'I...*###############',
-    'I.II################',
-    'I.!I################',
-    'I..I################',
-    'II.I################',
-    'I!.I################',
-    'I..I################',
-    'I.II################',
-    'I.!I################',
-    'I..I################',
+    'I.....##############',
+    'I....*##############',
+    'I...I###############',
+    'I..^I###############',
+    'I..II###############',
+    'I..!I###############',
+    'I...I###############',
+    'I^..I###############',
+    'II..I###############',
+    'I!..I###############',
+    'I...I###############',
+    'I..II###############',
   ] },
   { id: 'summit', name: "Snowy Summit", paper: 'summit', cx: 1, cy: 0, cw: 1, ch: 1, map: [
     '####################',
@@ -1765,8 +1765,8 @@ const ROOMS11 = [
     '#..........S.*.G...G',
     '#..........GGGGG...G',
     '#..............G...G',
-    '...............G...G',
-    '...k...........G.H.G',
+    '#..............G...G',
+    '#..k...........G.H.G',
     '##########G...GG...G',
     '##########G...GG...G',
     '##########G...GG...G',
@@ -1784,15 +1784,15 @@ const ROOMS11 = [
   ] },
   { id: 'lights', name: "String Lights", paper: 'lights', cx: 2, cy: 0, cw: 1, ch: 1, map: [
     '####################',
+    '#>>>>>>>>>>>*>>>...#',
     '#>>>>>>>>>>>>>>>...#',
-    '#>>>>>>>>>>>>>>>...#',
-    '#>>>>>>>>>>>>>>>.*u#',
+    '#>>>>>>>>>>>>>>>..u#',
     '#...^^^^^^^^^^^^GGG#',
     '#...GGGGGGGGGGGGGGG#',
-    '#..........*.......#',
-    '#.......H....H.....#',
-    '....................',
-    '..k.^^^^^^^^^^^^^...',
+    '#................*.#',
+    '#.......H....H....##',
+    '...................#',
+    '..k.^^^^^^^^^^^^^^^#',
     '####################',
     '####################',
   ] },
@@ -2321,6 +2321,15 @@ function eraseBox(p) {
 }
 function hurtBox(e) { return { x: e.x + 1, y: e.y + 1, w: e.w - 2, h: e.h - 2 }; }
 function spikeBox(tx, ty) { return { x: tx * T + 2, y: ty * T + 9, w: 12, h: 7 }; }
+/* the balloon floats above your head: does it touch anything sharp? It squashes against a ceiling, so nothing on the
+   far side of a solid tile can pop it */
+function balloonHit(s, p) {
+  const cx = Math.floor((p.x + p.w / 2) / T);
+  let top = p.y - 17;
+  for (let ty = Math.floor((p.y - 1) / T); ty >= Math.floor(top / T); ty--) if (solidCode(s, tileAt(s, cx, ty))) { top = (ty + 1) * T; break; }
+  if (top >= p.y - 3) return false;
+  return sharpHit(s, { x: p.x + p.w / 2 - 5, y: top, w: 10, h: p.y - 3 - top });
+}
 /* does a box touch the sharp part of any spikes or pins? (used for popping the balloon) */
 function sharpHit(s, b) {
   for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++) for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) {
@@ -2593,11 +2602,14 @@ function step(s, inp) {
   if (p.float && !wasFloat) ev(s, 'float');
   // the balloon rides above your head: floating it into pins or candles pops it until you land again
   let popped = false;
-  if (p.float && sharpHit(s, { x: p.x + p.w / 2 - 5, y: p.y - 17, w: 10, h: 14 })) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
+  if (p.float && balloonHit(s, p)) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
   if (!p.float && wasFloat && p.air <= 0 && !popped) ev(s, 'deflate');
   // paper airplane: hold the glide button while falling to glide (its own button, so it never fights jump, the pencil or the balloon)
   const wasGlide = p.glide;
   p.glide = s.powers.plane && !w.noAir && inp.glide && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  // the airplane and the balloon don't mix: start gliding and the balloon lets its puff go until you land or catch a helium tank
+  // (so you cannot float, glide, float, glide your way across a whole room on one puff)
+  if (p.glide && !wasGlide && s.powers.balloon && p.air > 0) { p.air = 0; ev(s, 'glidepuff'); }
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 

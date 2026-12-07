@@ -2068,18 +2068,18 @@ const ROOMS10 = [
     'I..I.............k..',
     'I..I^^^^^^^^^^^^####',
     'I..I################',
-    'I..I################',
-    'I..I################',
-    'I...*###############',
-    'I.II################',
-    'I.!I################',
-    'I..I################',
-    'II.I################',
-    'I!.I################',
-    'I..I################',
-    'I.II################',
-    'I.!I################',
-    'I..I################',
+    'I.....##############',
+    'I....*##############',
+    'I...I###############',
+    'I..^I###############',
+    'I..II###############',
+    'I..!I###############',
+    'I...I###############',
+    'I^..I###############',
+    'II..I###############',
+    'I!..I###############',
+    'I...I###############',
+    'I..II###############',
   ] },
   { id: 'summit', name: "Snowy Summit", paper: 'summit', cx: 1, cy: 0, cw: 1, ch: 1, map: [
     '####################',
@@ -2248,8 +2248,8 @@ const ROOMS11 = [
     '#..........S.*.G...G',
     '#..........GGGGG...G',
     '#..............G...G',
-    '...............G...G',
-    '...k...........G.H.G',
+    '#..............G...G',
+    '#..k...........G.H.G',
     '##########G...GG...G',
     '##########G...GG...G',
     '##########G...GG...G',
@@ -2267,15 +2267,15 @@ const ROOMS11 = [
   ] },
   { id: 'lights', name: "String Lights", paper: 'lights', cx: 2, cy: 0, cw: 1, ch: 1, map: [
     '####################',
+    '#>>>>>>>>>>>*>>>...#',
     '#>>>>>>>>>>>>>>>...#',
-    '#>>>>>>>>>>>>>>>...#',
-    '#>>>>>>>>>>>>>>>.*u#',
+    '#>>>>>>>>>>>>>>>..u#',
     '#...^^^^^^^^^^^^GGG#',
     '#...GGGGGGGGGGGGGGG#',
-    '#..........*.......#',
-    '#.......H....H.....#',
-    '....................',
-    '..k.^^^^^^^^^^^^^...',
+    '#................*.#',
+    '#.......H....H....##',
+    '...................#',
+    '..k.^^^^^^^^^^^^^^^#',
     '####################',
     '####################',
   ] },
@@ -2804,6 +2804,15 @@ function eraseBox(p) {
 }
 function hurtBox(e) { return { x: e.x + 1, y: e.y + 1, w: e.w - 2, h: e.h - 2 }; }
 function spikeBox(tx, ty) { return { x: tx * T + 2, y: ty * T + 9, w: 12, h: 7 }; }
+/* the balloon floats above your head: does it touch anything sharp? It squashes against a ceiling, so nothing on the
+   far side of a solid tile can pop it */
+function balloonHit(s, p) {
+  const cx = Math.floor((p.x + p.w / 2) / T);
+  let top = p.y - 17;
+  for (let ty = Math.floor((p.y - 1) / T); ty >= Math.floor(top / T); ty--) if (solidCode(s, tileAt(s, cx, ty))) { top = (ty + 1) * T; break; }
+  if (top >= p.y - 3) return false;
+  return sharpHit(s, { x: p.x + p.w / 2 - 5, y: top, w: 10, h: p.y - 3 - top });
+}
 /* does a box touch the sharp part of any spikes or pins? (used for popping the balloon) */
 function sharpHit(s, b) {
   for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++) for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - 0.001) / T); tx++) {
@@ -3076,11 +3085,14 @@ function step(s, inp) {
   if (p.float && !wasFloat) ev(s, 'float');
   // the balloon rides above your head: floating it into pins or candles pops it until you land again
   let popped = false;
-  if (p.float && sharpHit(s, { x: p.x + p.w / 2 - 5, y: p.y - 17, w: 10, h: 14 })) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
+  if (p.float && balloonHit(s, p)) { p.float = false; p.air = 0; popped = true; ev(s, 'pop'); }
   if (!p.float && wasFloat && p.air <= 0 && !popped) ev(s, 'deflate');
   // paper airplane: hold the glide button while falling to glide (its own button, so it never fights jump, the pencil or the balloon)
   const wasGlide = p.glide;
   p.glide = s.powers.plane && !w.noAir && inp.glide && !p.float && !drew && !soaked && !swim && !p.onGround && !p.wallDir && p.dashT === 0 && p.kb === 0 && (p.glide || p.vy >= 0);
+  // the airplane and the balloon don't mix: start gliding and the balloon lets its puff go until you land or catch a helium tank
+  // (so you cannot float, glide, float, glide your way across a whole room on one puff)
+  if (p.glide && !wasGlide && s.powers.balloon && p.air > 0) { p.air = 0; ev(s, 'glidepuff'); }
   if (p.glide && !wasGlide) ev(s, 'glide');
   const windy = overlapsCode(s, p.x + 2, p.y + 2, p.w - 4, p.h - 4, TL.WIND);
 
@@ -4522,7 +4534,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     ceiling: [['note', 25.6, 2.2, 'up by the ceiling!'], ['note', 25.6, 3.2, 'pins pop balloons']],
     // world 10: snow day
     snowdoor: [['note', 5.4, 1.4, 'snow day! 12 more scraps'], ['note', 5.4, 2.35, 'shake a snow globe...']],
-    icepond: [['note', 8.6, 1.4, 'the frozen pond'], ['note', 8.6, 2.35, 'something green is under the ice']],
+    icepond: [['note', 8.6, 1.4, 'the frozen pond'], ['note', 8.6, 2.35, 'something green is under the ice'], ['note', 4.4, 9.25, '<- the icicle cave: too slippery for tape']],
     sled: [['note', 1.6, 7.2, 'a bolt stuck in a snowball!'], ['sledge', 15.4, 9.3]],
     pines: [['note', 1.5, 1.4, 'shhh, the woods are asleep'], ['note', 1.5, 2.35, 'icicles grow back when it snows']],
     snowman: [['note', 10.6, 2.2, 'a frozen waterfall'], ['snowman', 17.2, 10]],
@@ -6875,7 +6887,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
   }
 
   let glideTip = false, glideTipT = 0;
-  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false;
+  let jumpMode = 'jump', dashMode = false, magTarget = null, lockedDoor = null, rainHinted = false, waterHinted = false, shadowHinted = false, iceHinted = false, flipHinted = false, airHinted = false, popHinted = false, stripHinted = false, tapHinted = false, lampHinted = false, globeHinted = false, puffHinted = false;
   const jumpBtn = document.querySelector('.tb-jump'), dashBtn = document.querySelector('.tb-dash'), downBtn = document.querySelector('.tb-down');
   let dropMode = true;
   function tick() {
@@ -6986,6 +6998,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
       case 'lift': SFX.play('lift'); burst(cx, p.y + p.h, 10, { cols: ['#9fd3f5', '#ffffff'], kind: 'spark', size: 1.5, sp: 1.2, g: 0.05, life: 22 }); break;
       case 'pop': SFX.play('pop'); burst(cx, p.y - 10, 14, { cols: ['#e2554b', '#ffd54a', '#3f7be0', '#ffffff'], kind: 'spark', size: 1.6, sp: 1.6, g: 0.05, life: 24 }); if (!popHinted) { popHinted = true; toast('Pop! Pins burst your balloon. Land on solid ground to get it back.', 2800); } break;
       case 'tank': SFX.play('tank'); burst(cx, p.y - 8, 10, { cols: ['#7fc6ff', '#ffffff', '#ff8cc6'], kind: 'spark', size: 1.4, sp: 1.1, g: -0.02, life: 22 }); break;
+      case 'glidepuff': SFX.play('deflate'); if (!puffHinted) { puffHinted = true; toast('Gliding lets the air out of your balloon. It fills up again when you land or grab a helium tank.', 3800); } break;
       case 'deflate': SFX.play('deflate'); burst(cx, p.y - 10, 6, { cols: ['#e2554b', '#ffffff'], kind: 'spark', size: 1.4, sp: 0.8, g: 0, life: 16 }); break;
       case 'dive': SFX.play('dive'); burst(cx, p.y + 2, 10, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.4, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 22 }); break;
       case 'surface': SFX.play('surface'); burst(cx, fy, 12, { cols: ['#ffffff', '#bfe3f7', '#7fc0ea'], kind: 'ink', size: 1.1, sp: 1.6, a0: -Math.PI, spread: Math.PI, g: 0.12, life: 24 }); break;
@@ -7340,7 +7353,7 @@ if (typeof module !== 'undefined') module.exports = { TRACKS, compileTrack, note
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
     store.set(SAVE_KEY, game);
   }
-  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; lampHinted = false; globeHinted = false; }
+  function setWorld(w) { wi = w; world = BUILT[w]; roomCache.clear(); hudKey = ''; jumpMode = ''; magTarget = null; rainHinted = false; waterHinted = false; shadowHinted = false; iceHinted = false; flipHinted = false; airHinted = false; popHinted = false; stripHinted = false; tapHinted = false; lampHinted = false; globeHinted = false; puffHinted = false; }
 
   function openTitle() {
     screen = 'title';
