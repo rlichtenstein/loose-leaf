@@ -242,6 +242,8 @@ kbd {
 .maplegend i { display: inline-block; flex: none; }
 .lg-you { width: 10px; height: 12px; background: var(--hilite); border: 1.5px solid var(--graphite); box-shadow: 0 0 0 2px rgba(212, 71, 61, .55); }
 .lg-scrap { width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--graphite); box-shadow: 0 0 0 3px rgba(255, 225, 74, .85); }
+.lg-secret { width: 15px; height: 15px; background: #ffbe28; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.maplegend li[hidden] { display: none; }
 .lg-power { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, var(--eraser) 0 3px, rgba(255, 225, 74, .85) 3.5px); }
 .lg-book { width: 6px; height: 13px; background: var(--red); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); }
 .lg-unseen { width: 16px; height: 11px; border: 1.5px dashed rgba(46, 45, 53, .45); }

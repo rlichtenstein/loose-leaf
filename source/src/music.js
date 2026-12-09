@@ -21,7 +21,7 @@ const atOrAbove = (pc, lo) => lo + (((pc - lo) % 12) + 12) % 12;
    lead:   one token per step: a note (C5, G#4, Bb3), "-" holds the previous note, "." is a rest, "|" is ignored.
    bass / comp / arp: a one-bar pattern applied to each bar's chord.
      R root  T third  F fifth  S seventh (or fifth)  O root an octave up  X whole chord  (or a literal note)
-   drums: one character per step. k kick, t pencil tap, h hi-hat, r paper rustle, . rest */
+   drums: one character per step. k kick, t pencil tap, h hi-hat, j sleigh bells, r paper rustle, . rest */
 const TRACKS = {
   margin: {
     title: 'Margin Notes', bpm: 112, div: 2, barLen: 8, swing: 0.07,
@@ -176,17 +176,18 @@ const TRACKS = {
       A: 'k.h.t.h.k.h.t.h.', B: 'k.h.t.hhk.k.t.h.', F: 'k.h.t.h.k.t.rrrr' } },
   },
   snowday: {
-    title: 'Snow Day!', bpm: 120, div: 2, barLen: 8, swing: 0.1,
+    title: 'Snow Day!', bpm: 152, div: 2, barLen: 8, swing: 0.03,
     chords: 'D Bm G A D Bm Em A G A F#m Bm Em A D D',
-    lead: { inst: 'box', vol: 0.27, notes: `
-      F#5 . A5 . D6 - A5 . | B5 . F#5 . D5 - - . | G5 . B5 . D6 . B5 . | A5 - - . E5 . C#5 . |
-      D5 . F#5 . A5 . D6 . | F#5 - D5 . B4 - - . | E5 . G5 . B5 . G5 . | A5 - - . C#6 . E6 . |
-      D6 . B5 . G5 . B5 . | C#6 . A5 . E5 . A5 . | F#5 . A5 . C#6 - A5 . | B5 - - . F#5 . D5 . |
-      E5 . G5 . B5 . E6 . | C#6 . A5 . E5 . C#5 . | D5 - F#5 - A5 - D6 . | D6 . A5 . F#5 . D5 . ` },
-    bass: { inst: 'bass', vol: 0.22, bar: 'R . F . R . F .' },
+    lead: { inst: 'box', vol: 0.26, notes: `
+      F#5 . A5 D6 . A5 F#5 A5 | B5 . F#5 D5 . F#5 B5 D6 | G5 . B5 D6 . B5 G5 B5 | A5 . E5 C#5 . E5 A5 C#6 |
+      D6 . A5 F#5 . A5 D6 F#6 | F#6 - D6 . B5 . F#5 . | E5 . G5 B5 . G5 E5 G5 | A5 . C#6 E6 - . A5 . |
+      B4 . D5 G5 . D5 B4 D5 | C#5 . E5 A5 . E5 C#5 E5 | A4 . C#5 F#5 . C#5 A4 C#5 | B4 - - . F#5 . D5 . |
+      E5 . G5 B5 . G5 E5 G5 | E5 . A5 C#6 . A5 E5 A5 | F#5 . A5 D6 . A5 F#5 A5 | D6 - - . A5 . F#5 . ` },
+    bass: { inst: 'bass', vol: 0.23, bar: 'R . O . F . O .' },
     comp: { inst: 'chk', vol: 0.07, bar: '. X . X . X . X' },
-    drums: { div: 4, vol: 0.6, seq: 'A A A A A A A F A A A A A A A F', pats: {
-      A: 'k.hhh.hhk.hhh.hh', F: 'k.hhh.hhk.t.rrrr' } },
+    arp: { inst: 'pluck', vol: 0.06, bar: 'O F T F O F T F' },
+    drums: { div: 4, vol: 0.8, seq: 'A A A B A A A F A A A B A A A F', pats: {
+      A: 'k.jjt.jjk.jjt.jj', B: 'k.jjt.jjk.k.t.jj', F: 'k.jjt.jjk.t.rrrr' } },
   },
   dusty: {
     title: 'Dust and Moonbeams', bpm: 92, div: 2, barLen: 6, swing: 0,
@@ -325,7 +326,7 @@ const INST = {
       o.connect(g); g.connect(out);
       return;
     }
-    const spec = { t: ['bandpass', 3300, 3, 0.2, 0.035], h: ['highpass', 7200, 0.7, 0.075, 0.028], r: ['bandpass', 1700, 0.7, 0.15, 0.1] }[kind];
+    const spec = { t: ['bandpass', 3300, 3, 0.2, 0.035], h: ['highpass', 7200, 0.7, 0.075, 0.028], j: ['bandpass', 8800, 1.4, 0.11, 0.045], r: ['bandpass', 1700, 0.7, 0.15, 0.1] }[kind];
     if (!spec) return;
     const s = noiseSrc(A, t, t + spec[4] * 5), fl = c.createBiquadFilter(), g = c.createGain();
     fl.type = spec[0]; fl.frequency.value = spec[1]; fl.Q.value = spec[2];

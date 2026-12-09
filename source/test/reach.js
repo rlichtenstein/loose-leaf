@@ -8,10 +8,13 @@ const world = C.buildWorld(C.WORLDS[WIDX - 1].rooms, C.WORLDS[WIDX - 1]);
 // checker world: same tiles, no pickups/enemies inside the engine (we detect items ourselves)
 // paint pots stay live in the engine, since dipping into one changes what is solid
 const cw = Object.assign({}, world, { byRoom: world.byRoom.map(list => list.filter(e => e.k === 'pot' || e.k === 'tank' || e.k === 'tap' || e.k === 'lamp' || e.k === 'globe')), ents: world.ents });
-const ITEMS = world.ents.filter(e => e.k === 'scrap' || e.k === 'power' || e.k === 'book');
-const itemName = e => e.k === 'scrap' ? 's' + e.id : e.k === 'power' ? e.pw : 'k' + e.id;
+const ITEMS = world.ents.filter(e => e.k === 'scrap' || e.k === 'power' || e.k === 'book' || e.k === 'secret');
+const itemName = e => e.k === 'scrap' ? 's' + e.id : e.k === 'power' ? e.pw : e.k === 'secret' ? 'z' : 'k' + e.id;
 
 const W1 = { erase: 1, pencil: 1, dash: 1, flip: 1 };
+// after the game: every tool at once (the secret scraps appear only then)
+const ALL = Object.fromEntries(C.ALL_POWERS.map(k => [k, 1]));
+const POST = { name: 'after the game: every tool', powers: ALL, expect: ['z'] };
 const STAGE_SETS = {
   1: [
     { name: 'no powers', powers: {}, expect: ['s1', 's2', 's5', 'erase'] },
@@ -19,51 +22,61 @@ const STAGE_SETS = {
     { name: 'eraser+pencil', powers: { erase: 1, pencil: 1 }, expect: ['s0', 's6', 'dash'] },
     { name: '+dash', powers: { erase: 1, pencil: 1, dash: 1 }, expect: ['s3', 's7', 's8', 'flip'] },
     { name: '+flip', powers: W1, expect: ['s9', 's10', 's11'] },
+    POST,
   ],
   2: [
     { name: 'sketchbook tools', powers: W1, expect: ['s0', 's4', 's5', 's7', 'tape'] },
     { name: '+tape', powers: { tape: 1 }, expect: ['s1', 's2', 's3', 's6', 'plane'] },
     { name: '+airplane', powers: { plane: 1 }, expect: ['s8', 's9', 's10', 's11'] },
+    POST,
   ],
   3: [
     { name: 'sketchbook + desk tools', powers: Object.assign({ tape: 1, plane: 1 }, W1), expect: ['s0', 's5', 's9', 's10', 'brush'] },
     { name: '+paintbrush', powers: { brush: 1 }, expect: ['s1', 's2', 's3', 's4', 's6', 's7', 's8', 's11'] },
+    POST,
   ],
   4: [
     { name: 'tools from worlds 1-3', powers: Object.assign({ tape: 1, plane: 1, brush: 1 }, W1), expect: ['s0', 's1', 's6', 's8', 'magnet'] },
     { name: '+fridge magnet', powers: { magnet: 1 }, expect: ['s2', 's3', 's4', 's5', 's7', 's9', 's10', 's11'] },
+    POST,
   ],
   6: [
     { name: 'tools from worlds 1-5', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1 }, W1), expect: ['s0', 's1', 's2', 's3', 'spring'] },
     { name: '+spring shoes', powers: { spring: 1 }, expect: ['s4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    POST,
   ],
   7: [
     { name: 'tools from worlds 1-6', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'umbrella'] },
     { name: '+umbrella', powers: { umbrella: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    POST,
   ],
   8: [
     { name: 'tools from worlds 1-7', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1 }, W1), expect: ['s0', 's1', 's4', 's5', 'snorkel'] },
     { name: '+snorkel', powers: { snorkel: 1 }, expect: ['s2', 's3', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    POST,
   ],
   9: [
     { name: 'tools from worlds 1-8', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1 }, W1), expect: ['s0', 's1', 's4', 'flashlight'] },
     { name: '+flashlight', powers: { flashlight: 1 }, expect: ['s2', 's3', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    POST,
   ],
   10: [
     { name: 'tools from worlds 1-9', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1 }, W1), expect: ['s0', 's1', 's2', 's4', 's5', 'mittens'] },
     { name: '+mittens', powers: { mittens: 1 }, expect: ['s3', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    POST,
   ],
   11: [
-    { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'balloon'] },
+    { name: 'tools from worlds 1-10', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'balloon', 'z'] },
     { name: '+balloon', powers: { balloon: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
   ],
   12: [
     { name: 'tools from worlds 1-11', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1, card: 1, spring: 1, umbrella: 1, snorkel: 1, flashlight: 1, mittens: 1, balloon: 1 }, W1), expect: ['s0', 's1', 's3', 's4', 'boots'] },
-    { name: '+moon boots', powers: { boots: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11'] },
+    { name: '+moon boots', powers: { boots: 1 }, expect: ['s2', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 'z'] },
   ],
   5: [
     { name: 'tools from worlds 1-4', powers: Object.assign({ tape: 1, plane: 1, brush: 1, magnet: 1 }, W1), expect: ['s0', 's2', 's5', 's8', 'card'] },
     { name: '+library card', powers: { card: 1 }, expect: ['s1', 's3', 's4', 's6', 's7', 's9', 's10', 's11'] },
+    POST,
   ],
 };
 const STAGES = STAGE_SETS[WIDX];
@@ -386,7 +399,9 @@ function explore(stageIdx, opts) {
   const bookSeeded = new Set();
   let sims = 0;
   const t0 = Date.now();
+  const stopWhen = opts && opts.stopWhen;
   while (queue.length) {
+    if (stopWhen && [...stopWhen].every(n => [...found].some(it => itemName(it) === n))) break;
     const key = queue.shift();
     if (key[0] === 'b') {
       const [, layer, color, bi] = key.split(':').map(Number), b = BOLTS[bi];
@@ -434,8 +449,10 @@ if (require.main === module) {
   let ok = true;
   console.log(`World ${WIDX}: ${C.WORLDS[WIDX - 1].name}`);
   for (const i of only) {
-    const r = explore(i, { trace, bolts: process.argv.includes('--bolts') });
-    const allExpected = new Set(); for (let j = 0; j <= i; j++) STAGES[j].expect.forEach(n => allExpected.add(n));
+    // the after-the-game stage only has to show that the secret scrap can be reached with every tool
+    const quick = STAGES[i] === POST;
+    const r = explore(i, { trace, bolts: process.argv.includes('--bolts'), stopWhen: quick ? new Set(['z']) : null });
+    const allExpected = new Set(); if (quick) allExpected.add('z'); else for (let j = 0; j <= i; j++) STAGES[j].expect.forEach(n => allExpected.add(n));
     const missing = [...allExpected].filter(n => !r.names.has(n));
     const later = new Set(); for (let j = i + 1; j < STAGES.length; j++) STAGES[j].expect.forEach(n => later.add(n));
     const early = [...r.names].filter(n => later.has(n));

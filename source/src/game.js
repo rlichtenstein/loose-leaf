@@ -65,7 +65,7 @@
 
   /* ================= the drawing (the picture you are rebuilding) ================= */
   const PIC = { W: 240, H: 150, C: 4, R: 3 };
-  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4], [3, 8, 0, 6, 11, 1, 9, 4, 10, 2, 7, 5], [9, 4, 11, 1, 7, 2, 10, 5, 0, 8, 3, 6], [6, 1, 9, 3, 11, 5, 0, 8, 2, 10, 4, 7]]; // scrap id -> piece of each world's picture
+  const PIECE_OFS = [[5, 0, 10, 3, 8, 1, 6, 11, 2, 9, 4, 7], [7, 2, 9, 0, 11, 4, 1, 6, 10, 3, 8, 5], [3, 10, 6, 1, 8, 11, 0, 5, 9, 2, 7, 4], [8, 1, 11, 4, 6, 0, 9, 2, 5, 10, 3, 7], [6, 11, 2, 9, 0, 7, 4, 1, 10, 5, 8, 3], [2, 9, 5, 0, 11, 6, 3, 10, 7, 1, 8, 4], [10, 3, 7, 0, 5, 11, 1, 8, 4, 9, 2, 6], [4, 9, 1, 11, 6, 2, 8, 0, 10, 5, 3, 7], [7, 2, 10, 5, 0, 9, 3, 11, 6, 1, 8, 4], [3, 8, 0, 6, 11, 1, 9, 4, 10, 2, 7, 5], [9, 4, 11, 1, 7, 2, 10, 5, 0, 8, 3, 6], [6, 1, 9, 3, 11, 5, 0, 8, 2, 10, 4, 7], [4, 9, 1, 6, 11, 2, 7, 0, 10, 5, 3, 8]]; // scrap id -> piece of each world's picture (the 13th: world -> piece)
   function buildPieces(seed) {
     const r = mulberry(seed), cw = PIC.W / PIC.C, ch = PIC.H / PIC.R, V = [];
     for (let i = 0; i <= PIC.C; i++) {
@@ -100,6 +100,7 @@
     return { polys, boxes };
   }
   const PIECES = [buildPieces(4242), buildPieces(9157), buildPieces(2718), buildPieces(6151), buildPieces(3319), buildPieces(8086), buildPieces(7777), buildPieces(8808), buildPieces(9393), buildPieces(1010), buildPieces(1111), buildPieces(1212)];
+  PIECES.push(buildPieces(1313)); // the very last drawing
   const piecePath = (i, w) => { const p = new Path2D(), poly = PIECES[w].polys[i]; p.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) p.lineTo(poly[k][0], poly[k][1]); p.closePath(); return p; };
 
   function crayon(c, path, color, o) {
@@ -775,7 +776,47 @@
     // signature heart
     c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
   }
-  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9, paintPicture10, paintPicture11, paintPicture12];
+  function paintPicture13(c) {
+    // the very last drawing: every picture you put back together, stuck on the fridge, and the doodle sitting on top
+    const W = PIC.W, H = PIC.H;
+    c.fillStyle = '#f6e7b8'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(206,172,104,.32)'; c.lineWidth = 0.7;
+    for (let x = 5; x < W; x += 11) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    c.fillStyle = '#d6b98a'; c.fillRect(0, 140, W, 10); c.strokeStyle = COL.graphite; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, 140); c.lineTo(W, 140); c.stroke();
+    const fx = 34, fy = 22, fw = 172, fh = 120;
+    c.fillStyle = '#ffffff'; rrect(c, fx, fy, fw, fh, 8); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 1.4; c.stroke();
+    c.lineWidth = 1; c.beginPath(); c.moveTo(fx + 1, fy + 33); c.lineTo(fx + fw - 1, fy + 33); c.stroke();
+    c.fillStyle = '#c9ced8'; c.fillRect(fx + fw - 9, fy + 9, 3, 16); c.fillRect(fx + fw - 9, fy + 42, 3, 24);
+    c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.strokeRect(fx + fw - 9, fy + 9, 3, 16); c.strokeRect(fx + fw - 9, fy + 42, 3, 24);
+    const mags = ['#e2554b', '#3f7be0', '#4bb36a', '#f2c230', '#9b6ef0', '#ff8cc6'];
+    for (let i = 0; i < 12; i++) {
+      const col = i % 4, row = Math.floor(i / 4), w = 34, h = 22;
+      const x = fx + 9 + col * 38 + w / 2, y = fy + 5 + (row ? 31 + (row - 1) * 28 : 0) + h / 2;
+      c.save(); c.translate(x, y); c.rotate((((i * 5) % 7) - 3) * 0.03);
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(-w / 2 + 1.2, -h / 2 + 1.4, w, h);
+      c.fillStyle = '#fffdf6'; c.fillRect(-w / 2, -h / 2, w, h);
+      c.drawImage(picture(i), -w / 2 + 1.3, -h / 2 + 1.3, w - 2.6, h - 2.6);
+      c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.strokeRect(-w / 2, -h / 2, w, h);
+      c.fillStyle = mags[i % mags.length]; c.beginPath(); c.arc(0, -h / 2, 2.4, 0, 7); c.fill(); c.lineWidth = 0.6; c.stroke();
+      c.restore();
+    }
+    // a crayon note at the bottom of the fridge
+    c.save(); c.translate(fx + 20, fy + 100); c.rotate(-0.04);
+    c.fillStyle = '#fff6a8'; c.fillRect(0, 0, 84, 15); c.strokeStyle = COL.graphite; c.lineWidth = 0.6; c.strokeRect(0, 0, 84, 15);
+    c.fillStyle = '#3566cf'; c.font = 'bold 7px Kalam, cursive'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText('ALL BACK TOGETHER!', 42, 8, 78);
+    c.restore();
+    c.save(); c.translate(32, 0); c.fillStyle = COL.red; c.beginPath(); c.moveTo(130, 126); c.bezierCurveTo(118, 117, 121, 107, 127, 109); c.bezierCurveTo(129, 109.5, 130, 111, 130, 113); c.bezierCurveTo(130, 111, 131, 109.5, 133, 109); c.bezierCurveTo(139, 107, 142, 117, 130, 126); c.fill(); c.restore();
+    // the doodle on top of the fridge, waving
+    const dx = 150, dy = 8;
+    c.fillStyle = COL.hilite; c.fillRect(dx, dy, 13, 14); c.strokeStyle = COL.graphite; c.lineWidth = 1.2; c.strokeRect(dx + 0.6, dy + 0.6, 11.8, 12.8);
+    c.fillStyle = COL.graphite; c.fillRect(dx + 3.5, dy + 4, 1.5, 2.2); c.fillRect(dx + 8, dy + 4, 1.5, 2.2);
+    c.lineWidth = 0.9; c.beginPath(); c.arc(dx + 6.5, dy + 8, 2.4, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.beginPath(); c.moveTo(dx + 13, dy + 5); c.lineTo(dx + 18, dy - 1); c.stroke();
+    c.beginPath(); c.moveTo(dx, dy + 6); c.lineTo(dx - 4, dy + 10); c.stroke();
+    // signature heart
+    c.fillStyle = COL.red; c.beginPath(); c.moveTo(231, 146); c.bezierCurveTo(224, 141, 226, 136, 229, 137); c.bezierCurveTo(230, 137, 231, 138, 231, 139); c.bezierCurveTo(231, 138, 232, 137, 233, 137); c.bezierCurveTo(236, 136, 238, 141, 231, 146); c.fill();
+  }
+  const PAINTERS = [paintPicture, paintPicture2, paintPicture3, paintPicture4, paintPicture5, paintPicture6, paintPicture7, paintPicture8, paintPicture9, paintPicture10, paintPicture11, paintPicture12, paintPicture13];
   const picCanvases = [];
   function picture(w) {
     if (!picCanvases[w]) {
@@ -2051,6 +2092,19 @@
     }
     c.restore();
   }
+  function drawSecret(c, e, frame) {
+    // a secret scrap: gold edges, a rainbow shimmer, and a piece of the very last drawing on it
+    const bb = PIECES[12].boxes[PIECE_OFS[12][wi]], pic = picture(12), t = frame * 0.05;
+    c.save(); c.translate(e.x + 7, e.y + 7);
+    const glow = 0.5 + 0.5 * Math.sin(t * 1.7), hue = (frame * 2) % 360;
+    c.fillStyle = `hsla(${hue},90%,66%,${0.28 + glow * 0.22})`; c.beginPath(); c.arc(0, 0, 11.5, 0, 7); c.fill();
+    c.rotate(Math.sin(t) * 0.14);
+    c.fillStyle = '#fffdf8'; c.fillRect(-6.5, -6.5, 13, 13);
+    c.save(); c.beginPath(); c.rect(-6.5, -6.5, 13, 13); c.clip(); c.drawImage(pic, bb[0] * 3, bb[1] * 3, bb[2] * 3, bb[3] * 3, -5.5, -5.5, 11, 11); c.restore();
+    c.strokeStyle = '#d9a514'; c.lineWidth = 1.8; c.strokeRect(-6.5, -6.5, 13, 13);
+    for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.1, r = 9.5; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r, 1.1, 0, 7); c.fill(); }
+    c.restore();
+  }
   function drawBook(c, e, active, frame) {
     const x = e.x, y = e.y;
     c.save();
@@ -2336,17 +2390,18 @@
     c.restore();
   }
   function drawBeam(c) {
-    // the flashlight's light: a soft cone ahead of you, and a pool below while you shine down
+    // the flashlight's light: a soft cone ahead of you, or a pool below while you shine down
     if (!s.beam || !s.powers.flashlight) return;
     const p = s.p, cx = p.x + p.w / 2, cy = p.y + p.h / 2, f = p.face > 0 ? 1 : -1, L = PH.BEAM_LEN * T + 6;
     c.save();
-    const g = c.createLinearGradient(cx, cy, cx + f * L, cy);
-    g.addColorStop(0, 'rgba(255,244,190,.34)'); g.addColorStop(1, 'rgba(255,244,190,0)');
-    c.fillStyle = g; c.beginPath(); c.moveTo(cx + f * 4, cy - 3); c.lineTo(cx + f * L, cy - 11); c.lineTo(cx + f * L, cy + 9); c.lineTo(cx + f * 4, cy + 3); c.closePath(); c.fill();
-    if (s.beam.length > 2) {
-      const d = PH.BEAM_DOWN * T, g2 = c.createLinearGradient(cx, p.y + p.h, cx, p.y + p.h + d);
+    if (!s.beam.down) {
+      const g = c.createLinearGradient(cx, cy, cx + f * L, cy);
+      g.addColorStop(0, 'rgba(255,244,190,.34)'); g.addColorStop(1, 'rgba(255,244,190,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(cx + f * 4, cy - 3); c.lineTo(cx + f * L, cy - 11); c.lineTo(cx + f * L, cy + 9); c.lineTo(cx + f * 4, cy + 3); c.closePath(); c.fill();
+    } else {
+      const d = PH.BEAM_DOWN * T, bx = cx + f * 6, g2 = c.createLinearGradient(bx, p.y + p.h, bx, p.y + p.h + d);
       g2.addColorStop(0, 'rgba(255,244,190,.38)'); g2.addColorStop(1, 'rgba(255,244,190,0)');
-      c.fillStyle = g2; c.beginPath(); c.moveTo(cx - 4, p.y + p.h - 2); c.lineTo(cx + 4, p.y + p.h - 2); c.lineTo(cx + 10, p.y + p.h + d); c.lineTo(cx - 10, p.y + p.h + d); c.closePath(); c.fill();
+      c.fillStyle = g2; c.beginPath(); c.moveTo(bx - 3, p.y + p.h - 1); c.lineTo(bx + 3, p.y + p.h - 1); c.lineTo(bx + 10, p.y + p.h + d); c.lineTo(bx - 10, p.y + p.h + d); c.closePath(); c.fill();
     }
     c.restore();
   }
@@ -2597,12 +2652,14 @@
   }
   function drawDark(c, camX, camY, VW, VH) {
     // the attic is dim: a pool of light around the doodle, and a beam once you have the flashlight
-    const p = s.p, lit = !!s.powers.flashlight, cx = p.x + p.w / 2, cy = p.y + p.h / 2, fx = cx + (lit ? p.face * 24 : 0);
-    const g = c.createRadialGradient(fx, cy, lit ? 36 : 28, fx, cy, lit ? 150 : 108);
+    const p = s.p, lit = !!s.powers.flashlight, down = !!(s.beam && s.beam.down), cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    // shining down, the light pools under your feet instead of ahead of you
+    const fx = cx + (lit && !down ? p.face * 24 : 0), fy = cy + (lit && down ? 18 : 0);
+    const g = c.createRadialGradient(fx, fy, lit ? 36 : 28, fx, fy, lit ? 150 : 108);
     g.addColorStop(0, 'rgba(14,10,30,0)'); g.addColorStop(1, `rgba(14,10,30,${lit ? 0.4 : 0.52})`);
     c.fillStyle = g; c.fillRect(camX - 8, camY - 8, VW + 16, VH + 16);
     if (lit && !s.dead) {
-      const bx = cx + p.face * 7, by = p.y + 8, len = 112, sp = 0.4, a0 = p.face > 0 ? 0 : Math.PI;
+      const bx = cx + p.face * 7, by = down ? p.y + p.h : p.y + 8, len = down ? 72 : 112, sp = down ? 0.5 : 0.4, a0 = down ? Math.PI / 2 : p.face > 0 ? 0 : Math.PI;
       const bg = c.createRadialGradient(bx, by, 4, bx, by, len); bg.addColorStop(0, 'rgba(255,240,170,.3)'); bg.addColorStop(1, 'rgba(255,240,170,0)');
       c.fillStyle = bg; c.beginPath(); c.moveTo(bx, by); c.arc(bx, by, len, a0 - sp, a0 + sp); c.closePath(); c.fill();
     }
@@ -2864,8 +2921,9 @@
     }
     if (s.powers.flashlight && theme().dark && !p.swim) {
       // the flashlight, held out in front
-      const hx = f > 0 ? p.x + p.w - 1 : p.x + 1, hy = p.y + 8.5;
-      c.save(); c.translate(hx, hy); c.scale(f, 1);
+      // pointing down while you shine it at the floor
+      const down = !!(s.beam && s.beam.down), hx = down ? (f > 0 ? p.x + p.w + 0.6 : p.x - 0.6) : f > 0 ? p.x + p.w - 1 : p.x + 1, hy = down ? p.y + 7 : p.y + 8.5;
+      c.save(); c.translate(hx, hy); if (down) c.rotate(Math.PI / 2); else c.scale(f, 1);
       c.fillStyle = '#d64538'; c.fillRect(0, -1.6, 5, 3.2); c.strokeStyle = COL.graphite; c.lineWidth = 0.7; c.strokeRect(0, -1.6, 5, 3.2);
       c.fillStyle = '#fff3a0'; c.fillRect(5, -2.2, 1.6, 4.4); c.strokeRect(5, -2.2, 1.6, 4.4);
       c.restore();
@@ -3077,6 +3135,7 @@
       door() { noise(0.09, 0.16, 1300, 0.7); noise(0.12, 0.12, 2400, 0.7, 0, 0.08); tone(660, 990, 0.18, 'sine', 0.05, 0.05); },
       zip() { tone(300, 1100, 0.14, 'sine', 0.08); noise(0.12, 0.08, 1800, 1.4, 3600); },
       clank() { tone(1250, 900, 0.07, 'square', 0.045); tone(1880, 0, 0.12, 'triangle', 0.04, 0.01); noise(0.04, 0.12, 4200, 2); },
+      secret() { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, 0, 0.22, 'triangle', 0.08, i * 0.06)); },
       win() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0, 0.26, 'triangle', 0.09, i * 0.13)); },
     };
     return { unlock, sleep, play(n, a) { try { if (S[n]) S[n](a); } catch (e) { /* audio is optional */ } } };
@@ -3297,6 +3356,12 @@
         if (n < world.scrapN) scrapToast(e.data, n);
         saveSoon = true; renderHud(); break;
       }
+      case 'secret': {
+        SFX.play('secret'); burst(cx, p.y + 6, 30, { cols: ['#ffd23f', '#fff', '#ff8cc6', '#7bd3ff'], kind: 'spark', size: 2.6, sp: 2.2, g: 0.02, life: 44 });
+        saveGame(); const n = secretCount(); secretToast(n);
+        if (n >= BUILT.length) setTimeout(() => { if (screen === 'play') openTrueEnd(); }, 2200);
+        hudKey = ''; renderHud(); break;
+      }
       case 'win': Music.stop(); SFX.play('win'); winT = 1; burst(cx, p.y, 40, { cols: [COL.hilite, COL.red, COL.ink, '#5fb85b'], kind: 'flake', size: 2, sp: 2.6, g: 0.06, life: 70 }); saveSoon = true; renderHud(); break;
       case 'power': SFX.play('power'); burst(cx, p.y + 6, 24, { cols: [COL.hilite, '#fff'], kind: 'spark', size: 2.4, sp: 2.2, g: 0, life: 40 }); saveSoon = true; renderHud(); openPower(e.data); break;
       case 'book': SFX.play('book'); toast('Bookmarked. You come back here if you run out of hearts.', 2400); saveSoon = true; break;
@@ -3380,6 +3445,7 @@
     for (const e of world.ents) {
       if (e.x > camX + VW + 16 || e.x + e.w < camX - 16 || e.y > camY + VH + 16 || e.y + e.h < camY - 16) continue;
       if (e.k === 'scrap' && !s.got.has('s' + e.id)) drawScrapItem(c, e, frame);
+      else if (e.k === 'secret' && s.secretsOn && !s.got.has('z')) drawSecret(c, e, frame);
       else if (e.k === 'power' && !s.powers[e.pw]) {
         const g = 0.5 + 0.5 * Math.sin(frame * 0.07);
         c.fillStyle = `rgba(255,225,74,${0.3 + g * 0.3})`; c.beginPath(); c.arc(e.x + 7, e.y + 7, 10 + g * 1.5, 0, 7); c.fill();
@@ -3427,11 +3493,12 @@
   function renderHud() {
     if (!s) return;
     const n = scrapCount(s), p = s.p;
-    const key = [p.hp, n, s.room, s.layer, Object.keys(s.powers).filter(k => s.powers[k]).join(','), touchMode, mode].join('|');
+    const key = [p.hp, n, s.secretsOn && s.got.has('z'), s.room, s.layer, Object.keys(s.powers).filter(k => s.powers[k]).join(','), touchMode, mode].join('|');
     if (key === hudKey) return; hudKey = key;
     $('hearts').innerHTML = Array.from({ length: p.maxHp }, (_, i) => HEART(i < p.hp)).join('');
     $('hearts').setAttribute('aria-label', `${p.hp} of ${p.maxHp} hearts`);
-    $('scrapTxt').textContent = `${n} / ${world.scrapN}`;
+    $('scrapTxt').textContent = `${n} / ${world.scrapN}` + (s.secretsOn ? (s.got.has('z') ? ' \u2605' : ' \u2606') : '');
+    $('scrapTxt').title = s.secretsOn ? (s.got.has('z') ? 'You found this world\'s secret scrap' : 'This world is hiding a secret scrap') : '';
     const th = $('thumb'), tc = th.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, th.width, th.height); drawPuzzle(tc, 0, 0, th.width, th.height, gotPieces(s));
     $('where').textContent = ROOM_NAME(s.room);
     const chip = $('layerChip'); chip.hidden = world.noAir ? !(s.powers.boots || s.layer) : !s.powers.flip; chip.innerHTML = world.noAir ? (s.layer ? 'Upside down' : 'Right way up') : (s.layer ? 'Back' : 'Front') + '<span class="chiplong"> of page</span>'; chip.classList.toggle('back', s.layer === 1);
@@ -3521,7 +3588,9 @@
     $('sheetMenu').hidden = false; armRestart(false); Music.muffle(true); renderNowPlaying();
     $('mapTitle').textContent = 'Map · ' + ROOM_NAME(s.room);
     const n = scrapCount(s);
-    $('menuPicNote').textContent = n === world.scrapN ? 'Complete!' : `${n} of ${world.scrapN} scraps. ${world.scrapN - n} still out there.`;
+    $('menuPicNote').textContent = (n === world.scrapN ? 'Complete!' : `${n} of ${world.scrapN} scraps. ${world.scrapN - n} still out there.`)
+      + (s.secretsOn ? (s.got.has('z') ? ' Secret scrap found!' : ' A secret scrap is hiding here too.') : '');
+    $('lgSecret').hidden = !s.secretsOn;
     $('btnBookmark').textContent = s.book >= 0 ? 'Back to last bookmark' : 'Back to the start';
     $('btnWorldStart').hidden = s.book < 0; // a way out even if your bookmark is somewhere you are stuck
     renderHowto();
@@ -3607,6 +3676,8 @@
       if (e.k === 'scrap' && !s.got.has('s' + e.id)) {
         c.fillStyle = 'rgba(255,225,74,.85)'; c.beginPath(); c.arc(ex, ey, 1.35, 0, 7); c.fill();
         c.fillStyle = '#fff'; c.fillRect(ex - 0.6, ey - 0.6, 1.2, 1.2); c.strokeStyle = COL.graphite; c.lineWidth = 0.18; c.strokeRect(ex - 0.6, ey - 0.6, 1.2, 1.2);
+      } else if (e.k === 'secret' && s.secretsOn && !s.got.has('z')) {
+        c.fillStyle = 'rgba(255,190,40,.95)'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.75 : 1.8; c.lineTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r); } c.closePath(); c.fill(); c.strokeStyle = COL.graphite; c.lineWidth = 0.15; c.stroke();
       } else if (e.k === 'power' && !s.powers[e.pw]) {
         c.fillStyle = 'rgba(255,225,74,.85)'; c.beginPath(); c.arc(ex, ey, 1.5, 0, 7); c.fill();
         powerIcon(c, e.pw, ex - 0.9, ey - 0.9, 1.8);
@@ -3675,6 +3746,16 @@
     for (let i = 0; i < w; i++) for (const k of TOOLS_BY_WORLD[i] || []) p[k] = true;
     return p;
   }
+  // the game is beaten once the last world is finished: then every world shows its secret scrap
+  const beaten = () => !!(game.worlds[TOOLS_BY_WORLD.length - 1] && game.worlds[TOOLS_BY_WORLD.length - 1].done);
+  const hasSecret = (w) => (s && s.world === BUILT[w]) ? s.got.has('z') : !!(game.worlds[w] && game.worlds[w].got && game.worlds[w].got.includes('z'));
+  const secretCount = () => BUILT.reduce((n, _, w) => n + (hasSecret(w) ? 1 : 0), 0);
+  function secretPieces() { const g = new Set(); BUILT.forEach((_, w) => { if (hasSecret(w)) g.add(PIECE_OFS[12][w]); }); return g; }
+  function secretToast(n) {
+    const c = document.createElement('canvas'); c.width = 124; c.height = 78;
+    drawPuzzle(c.getContext('2d'), 0, 0, 124, 78, secretPieces(), PIECE_OFS[12][wi], 12);
+    toast(n >= BUILT.length ? 'The last secret scrap!' : `Secret scrap! ${n} of ${BUILT.length} for the very last drawing`, 3200, c);
+  }
   const hasProgress = (ws) => !!(ws && ((ws.got && ws.got.length) || (ws.explored && ws.explored.length > 1)));
   function saveGame() {
     if (s && s.world === world) { game.worlds[wi] = makeSave(s); for (const k of Object.keys(s.powers)) if (s.powers[k]) game.powers[k] = true; game.cur = wi; }
@@ -3690,9 +3771,15 @@
     renderLevelSelect();
     const ws = game.worlds[cur], ghost = ws ? newState(BUILT[cur], ws, powersFor(cur)) : null;
     const tp = $('titlePic'), c = tp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
-    drawPuzzle(c, 0, 0, tp.width, tp.height, gotPieces(ghost, cur), undefined, cur);
     const n = ghost ? scrapCount(ghost) : 0;
-    $('titlePicNote').textContent = (unlocked(1) ? WL[cur].name + ': ' : '') + (n ? `${n} of ${BUILT[cur].scrapN} scraps found` : 'your drawing, waiting for its scraps');
+    if (beaten()) {
+      const sn = secretCount();
+      drawPuzzle(c, 0, 0, tp.width, tp.height, secretPieces(), undefined, 12);
+      $('titlePicNote').textContent = sn >= BUILT.length ? 'The very last drawing: complete!' : `The very last drawing: ${sn} of ${BUILT.length} secret scraps found`;
+    } else {
+      drawPuzzle(c, 0, 0, tp.width, tp.height, gotPieces(ghost, cur), undefined, cur);
+      $('titlePicNote').textContent = (unlocked(1) ? WL[cur].name + ': ' : '') + (n ? `${n} of ${BUILT[cur].scrapN} scraps found` : 'your drawing, waiting for its scraps');
+    }
     $('titleHint').textContent = touchMode || matchMedia('(pointer: coarse)').matches
       ? 'Move with the arrow pad and tap Jump. New buttons show up as you find new tools. Pause shows the map.'
       : 'Arrow keys move, Space jumps. Esc pauses and shows the map. Your progress saves at every scrap and bookmark.';
@@ -3707,7 +3794,7 @@
   function enterWorld(w, intro) {
     if (!reached(w)) w = 0;
     setWorld(w);
-    s = newState(world, game.worlds[w], powersFor(w));
+    s = newState(world, game.worlds[w], powersFor(w)); s.secretsOn = beaten();
     seenRooms.clear(); s.explored.forEach(r => { if (r !== s.room) seenRooms.add(r); });
     parts.length = 0; trail.length = 0; caption = null; winT = 0; hudKey = '';
     $('sheetTitle').hidden = true; $('sheetEnd').hidden = true; $('sheetMenu').hidden = true;
@@ -3722,6 +3809,7 @@
   function openEnd() {
     screen = 'end';
     saveGame();
+    s.secretsOn = beaten(); // keep exploring after the last world: its secret shows up right away
     // the real ending is the last planned world; a world that is just the newest one so far teases the next page
     const final = wi === TOOLS_BY_WORLD.length - 1, last = wi === BUILT.length - 1;
     const TEASE = ['But past the edge of the page, more scraps are scattered across the desk.',
@@ -3737,26 +3825,43 @@
       'But one balloon floated off with the last scraps, all the way up into space.'];
     $('endTitle').textContent = final ? 'Every drawing is whole again.' : 'The drawing is whole again.';
     $('endLede').textContent = final
-      ? 'Every scrap from every world is back where it belongs. The doodle can finally take a rest.'
+      ? 'Every scrap from every world is back where it belongs. The doodle can finally take a rest.' + (secretCount() < BUILT.length ? ' Or can it? Now that you have every tool, each world is hiding one secret scrap you could not reach before. Find all twelve for one last drawing.' : '')
       : 'All twelve scraps are back where they belong. ' + (TEASE[wi] || '') + (last ? ' That page is still being drawn.' : '');
     $('btnNext').textContent = `Turn the page: World ${wi + 2}`;
     const ep = $('endPic'), c = ep.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
     drawPuzzle(c, 0, 0, ep.width, ep.height, gotPieces(s));
     // the real ending: every world's drawing, side by side
-    const gal = $('endGallery'); gal.hidden = !final; gal.innerHTML = '';
-    if (final) BUILT.forEach((bw, w) => {
-      const ws = game.worlds[w], ghost = ws ? newState(bw, ws, powersFor(w)) : null;
-      const cv2 = document.createElement('canvas'); cv2.width = 240; cv2.height = 150; cv2.style.setProperty('--r', ((w % 2 ? 1 : -1) * (1 + (w % 3))) + 'deg');
-      cv2.setAttribute('aria-label', WL[w].name); cv2.title = WL[w].name;
-      drawPuzzle(cv2.getContext('2d'), 0, 0, 240, 150, gotPieces(ghost, w), undefined, w);
-      gal.appendChild(cv2);
-    });
+    fillGallery(final);
     const secs = Math.round(s.time / 60), mm = Math.floor(secs / 60), ss = String(secs % 60).padStart(2, '0');
     $('stats').innerHTML = `<span>Time: <b>${mm}:${ss}</b></span><span>Crumpled: <b>${s.deaths}</b> ${s.deaths === 1 ? 'time' : 'times'}</span><span>Scraps: <b>${world.scrapN} / ${world.scrapN}</b></span>`;
     $('btnNext').hidden = last; $('btnAgain').hidden = false; $('btnAgain').classList.toggle('primary', final);
     $('sheetEnd').hidden = false;
     Music.want('finale');
     setTimeout(() => (final ? $('btnAgain') : last ? $('btnLook') : $('btnNext')).focus(), 30);
+  }
+  function fillGallery(show) {
+    const gal = $('endGallery'); gal.hidden = !show; gal.innerHTML = '';
+    if (show) BUILT.forEach((bw, w) => {
+      const ws = game.worlds[w], ghost = ws ? newState(bw, ws, powersFor(w)) : null;
+      const cv2 = document.createElement('canvas'); cv2.width = 240; cv2.height = 150; cv2.style.setProperty('--r', ((w % 2 ? 1 : -1) * (1 + (w % 3))) + 'deg');
+      cv2.setAttribute('aria-label', WL[w].name); cv2.title = WL[w].name;
+      drawPuzzle(cv2.getContext('2d'), 0, 0, 240, 150, gotPieces(ghost, w), undefined, w);
+      gal.appendChild(cv2);
+    });
+  }
+  // the true ending: all twelve secret scraps make one more drawing
+  function openTrueEnd() {
+    screen = 'end'; saveGame();
+    $('endTitle').textContent = 'The very last drawing.';
+    $('endLede').textContent = 'All twelve secret scraps fit together into one more drawing: every picture you put back together, up on the fridge, with the doodle sitting right on top. The doodle is home. Thank you for playing Loose Leaf!';
+    const ep = $('endPic'), c = ep.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
+    drawPuzzle(c, 0, 0, ep.width, ep.height, secretPieces(), undefined, 12);
+    fillGallery(true);
+    $('stats').innerHTML = `<span>Secret scraps: <b>${secretCount()} / ${BUILT.length}</b></span><span>Drawings: <b>13 / 13</b></span>`;
+    $('btnNext').hidden = true; $('btnAgain').hidden = false; $('btnAgain').classList.add('primary');
+    $('sheetEnd').hidden = false;
+    Music.want('finale');
+    setTimeout(() => $('btnAgain').focus(), 30);
   }
 
   /* ---------- buttons ---------- */
